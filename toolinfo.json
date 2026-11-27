@@ -1,10 +1,11 @@
 {
   "name": "wikisyllabus",
   "title": "WikiSyllabus",
-  "description": "Intelligent syllabus-based discovery and mapping of open educational resources across Wikimedia projects with multilingual fallback.",
+  "description": "Intelligent syllabus-based discovery and mapping of open educational resources across Wikimedia projects with multilingual fallback. Developed by Gautam Kumar Maurya.",
   "url": "https://wikisyllabus.toolforge.org",
   "repository": "https://gitlab.wikimedia.org/toolforge-repos/wikisyllabus",
-  "author": [
+  "author": "Gautam Kumar Maurya",
+  "maintainers": [
     "Gautam Kumar Maurya",
     "Suyash Dwivedi"
   ],

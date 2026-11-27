@@ -5,9 +5,10 @@
 [![Toolforge](https://img.shields.io/badge/hosted-Toolforge-990000.svg)](https://wikisyllabus.toolforge.org/)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 [![Powered by Wikidata](https://img.shields.io/badge/knowledge_graph-Wikidata-339966.svg)](https://www.wikidata.org/)
+[![Author: Gautam Kumar Maurya](https://img.shields.io/badge/Author-Gautam%20Kumar%20Maurya-blue)](https://meta.wikimedia.org/wiki/User:Gautam_Kumar_Maurya)
 
 ## Overview
-**WikiSyllabus** bridges academic education and the Wikimedia movement. Students and teachers paste or upload their curriculum syllabus, and WikiSyllabus automatically parses units and concepts, resolves their canonical **Wikidata Q-IDs**, and builds a structured, topic-wise learning pathway with curated Wikipedia articles, Wikibooks, Wikiversity modules, and Wikimedia Commons diagrams.
+**WikiSyllabus** is created and developed by **Gautam Kumar Maurya** to bridge academic curricula and the Wikimedia movement. Students and teachers paste or upload their curriculum syllabus, and WikiSyllabus automatically parses units and concepts, resolves their canonical **Wikidata Q-IDs**, and builds a structured, topic-wise learning pathway with curated Wikipedia articles, Wikibooks, Wikiversity modules, and Wikimedia Commons diagrams.
 
 ### Key Capabilities
 - **Universal Syllabus Parsing**: Automatically extracts Units, Modules, Chapters, and Topics from syllabus text.
@@ -76,6 +77,6 @@ Your tool is instantly live at `https://wikisyllabus.toolforge.org/`!
 
 ---
 
-## Authors & Maintainers
-- **Gautam Kumar Maurya** ([User:Gautam Kumar Maurya](https://meta.wikimedia.org/wiki/User:Gautam_Kumar_Maurya))
-- **Suyash Dwivedi** ([User:Suyash.dwivedi](https://meta.wikimedia.org/wiki/User:Suyash.dwivedi))
+## Authors & Credits
+- **Lead Creator & Developer**: **Gautam Kumar Maurya** ([User:Gautam Kumar Maurya](https://meta.wikimedia.org/wiki/User:Gautam_Kumar_Maurya))
+- **Project Mentor / Advisor**: **Suyash Dwivedi** ([User:Suyash.dwivedi](https://meta.wikimedia.org/wiki/User:Suyash.dwivedi))
