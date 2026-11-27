@@ -1,0 +1,3 @@
+# WikiSyllabus dependencies (Zero-dependency core using Python standard library)
+# Can optionally add gunicorn for production Toolforge deployments
+gunicorn>=21.2.0

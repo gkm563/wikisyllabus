@@ -1,0 +1,104 @@
+"""
+WikiSyllabus Web Application & API Server
+Serves the interactive UI and REST API endpoints.
+Compatible with standard Python http.server, WSGI (Gunicorn), and Toolforge.
+"""
+
+import sys
+import os
+import json
+from http.server import HTTPServer, BaseHTTPRequestHandler
+import urllib.parse
+
+# Ensure core package is in sys.path
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from core.engine import WikiSyllabusEngine
+
+engine = WikiSyllabusEngine()
+STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+
+class WikiSyllabusHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        parsed = urllib.parse.urlparse(self.path)
+        path = parsed.path
+
+        if path == "/" or path == "/index.html":
+            self._serve_file(os.path.join(STATIC_DIR, "index.html"), "text/html; charset=utf-8")
+        elif path == "/healthz":
+            self._send_json({"status": "ok", "app": "WikiSyllabus"})
+        else:
+            # Check if static asset exists
+            clean_path = path.lstrip('/')
+            file_path = os.path.join(STATIC_DIR, clean_path)
+            if os.path.isfile(file_path):
+                content_type = "text/plain"
+                if file_path.endswith(".css"): content_type = "text/css"
+                elif file_path.endswith(".js"): content_type = "application/javascript"
+                elif file_path.endswith(".svg"): content_type = "image/svg+xml"
+                elif file_path.endswith(".png"): content_type = "image/png"
+                self._serve_file(file_path, content_type)
+            else:
+                self.send_error(404, "Not Found")
+
+    def do_POST(self):
+        parsed = urllib.parse.urlparse(self.path)
+        if parsed.path == "/api/process":
+            content_length = int(self.headers.get('Content-Length', 0))
+            post_body = self.rfile.read(content_length).decode('utf-8')
+            try:
+                payload = json.loads(post_body)
+                raw_text = payload.get("syllabus_text", "")
+                target_lang = payload.get("target_lang", "hi")
+                fallback_lang = payload.get("fallback_lang", "en")
+
+                result = engine.process_syllabus(
+                    raw_text=raw_text,
+                    target_lang=target_lang,
+                    fallback_lang=fallback_lang
+                )
+                self._send_json(result)
+            except Exception as e:
+                self._send_json({"success": False, "error": str(e)}, status=500)
+        else:
+            self.send_error(404, "Not Found")
+
+    def _serve_file(self, filepath: str, content_type: str):
+        try:
+            with open(filepath, "rb") as f:
+                content = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(content)))
+            self.end_headers()
+            self.wfile.write(content)
+        except Exception as e:
+            self.send_error(500, f"Error reading file: {e}")
+
+    def _send_json(self, data: dict, status: int = 200):
+        body = json.dumps(data, ensure_ascii=False).encode('utf-8')
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, format, *args):
+        # Override to keep logs clean
+        sys.stderr.write(f"[{self.log_date_time_string()}] {format % args}\n")
+
+def run(port: int = 8000):
+    server_address = ('', port)
+    httpd = HTTPServer(server_address, WikiSyllabusHandler)
+    print(f"=======================================================")
+    print(f" WikiSyllabus Server running at http://localhost:{port}/")
+    print(f"=======================================================")
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        print("\nShutting down server...")
+        httpd.server_close()
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 8000))
+    run(port)

@@ -1,0 +1,40 @@
+{
+  "name": "wikisyllabus",
+  "title": "WikiSyllabus",
+  "description": "Intelligent syllabus-based discovery and mapping of open educational resources across Wikimedia projects with multilingual fallback.",
+  "url": "https://wikisyllabus.toolforge.org",
+  "repository": "https://gitlab.wikimedia.org/toolforge-repos/wikisyllabus",
+  "author": [
+    "Gautam Kumar Maurya",
+    "Suyash Dwivedi"
+  ],
+  "license": "GPL-3.0-or-later",
+  "tool_type": "web app",
+  "api_url": "https://wikisyllabus.toolforge.org/api/process",
+  "bugtracker_url": "https://phabricator.wikimedia.org/tag/tool-wikisyllabus/",
+  "user_docs_url": "https://meta.wikimedia.org/wiki/WikiSyllabus",
+  "feedback_url": "https://meta.wikimedia.org/wiki/Talk:WikiSyllabus",
+  "available_ui_languages": [
+    "en",
+    "hi"
+  ],
+  "audiences": [
+    "students",
+    "teachers",
+    "editors",
+    "researchers"
+  ],
+  "tasks": [
+    "curation",
+    "translation",
+    "analytics"
+  ],
+  "content_types": [
+    "wikitext",
+    "multimedia",
+    "structured data"
+  ],
+  "for_wikis": [
+    "all"
+  ]
+}
