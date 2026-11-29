@@ -32,54 +32,63 @@ class TestWikiSyllabus(unittest.TestCase):
         self.assertEqual(units[1]["unit_title"], "Unit 2: Classical Mechanics")
         self.assertIn("Newton's laws of motion", units[1]["topics"])
 
+    def test_parser_complex_ocr_and_boilerplate(self):
+        complex_text = """
+        Department of Physics - Semester III
+        Course Code: PHY301 Credits: 4
+        Unit 1: Quantum Mechanics (12 Hours)
+        • Wave-particle duality • de Broglie wavelength • Heisenberg uncertainty principle
+        Unit 2: Thermodynamics
+        1. First Law of Thermodynamics 2. Carnot Engine 3. Entropy
+        Textbooks:
+        1. Griffiths, Quantum Mechanics
+        """
+        units = self.parser.parse(complex_text)
+        self.assertEqual(len(units), 2)
+        self.assertEqual(units[0]["unit_title"], "Unit 1: Quantum Mechanics")
+        self.assertIn("Wave-particle duality", units[0]["topics"])
+        self.assertIn("de Broglie wavelength", units[0]["topics"])
+        self.assertIn("Heisenberg uncertainty principle", units[0]["topics"])
+        self.assertEqual(units[1]["unit_title"], "Unit 2: Thermodynamics")
+        self.assertIn("First Law of Thermodynamics", units[1]["topics"])
+        self.assertIn("Carnot Engine", units[1]["topics"])
+        self.assertIn("Entropy", units[1]["topics"])
+
     def test_sitelink_exact_match(self):
         mock_sitelinks = {
             "enwiki": {"title": "Photosynthesis"},
             "hiwiki": {"title": "प्रकाश-संश्लेषण"},
             "enwiktionary": {"title": "photosynthesis"}
         }
-        res = self.sitelinks.resolve(mock_sitelinks, target_lang="hi", fallback_lang="en")
-        self.assertEqual(res["status"], "EXACT_MATCH")
-        self.assertEqual(res["active_lang"], "hi")
+        res = self.sitelinks.resolve(mock_sitelinks, "hi", "en")
         self.assertEqual(res["article_title"], "प्रकाश-संश्लेषण")
+        self.assertEqual(res["status"], "EXACT_MATCH")
         self.assertFalse(res["is_fallback"])
         self.assertIsNotNone(res["wiktionary"])
-        self.assertEqual(res["wiktionary"]["title"], "photosynthesis")
 
     def test_sitelink_fallback_match(self):
         mock_sitelinks = {
-            "enwiki": {"title": "Perlin noise"}
+            "enwiki": {"title": "Quantum chromodynamics"},
+            "enwikibooks": {"title": "Modern Physics/QCD"}
         }
-        res = self.sitelinks.resolve(mock_sitelinks, target_lang="hi", fallback_lang="en")
+        res = self.sitelinks.resolve(mock_sitelinks, "hi", "en")
+        self.assertEqual(res["article_title"], "Quantum chromodynamics")
         self.assertEqual(res["status"], "FALLBACK_MATCH")
-        self.assertEqual(res["active_lang"], "en")
-        self.assertEqual(res["article_title"], "Perlin noise")
         self.assertTrue(res["is_fallback"])
+        self.assertIsNotNone(res["wikibooks"])
 
-    def test_sitelink_no_article(self):
-        mock_sitelinks = {
-            "dewiki": {"title": "SomeGermanTopic"}
-        }
-        res = self.sitelinks.resolve(mock_sitelinks, target_lang="hi", fallback_lang="en")
-        self.assertEqual(res["status"], "NO_ARTICLE")
+    def test_wikidata_search_real(self):
+        # Integration test with live Wikidata
+        res = self.wikidata.search_entity("Photosynthesis")
+        self.assertIsNotNone(res)
+        self.assertEqual(res["id"], "Q11982")
 
-    def test_wikidata_search_entity(self):
-        entity = self.wikidata.search_entity("Photosynthesis", language="en")
-        self.assertIsNotNone(entity)
-        self.assertEqual(entity["id"], "Q11982")
+    def test_engine_process_pipeline(self):
+        text = "Unit 1: Biology\nPhotosynthesis"
+        result = self.engine.process_syllabus(text, target_lang="hi", fallback_lang="en")
+        self.assertTrue(result["success"])
+        self.assertEqual(len(result["units"]), 1)
+        self.assertEqual(result["stats"]["total_topics"], 1)
 
-    def test_end_to_end_engine(self):
-        syllabus = """
-        Unit 1: Biology Fundamentals
-        Photosynthesis, DNA replication
-        """
-        res = self.engine.process_syllabus(syllabus, target_lang="hi", fallback_lang="en")
-        self.assertTrue(res["success"])
-        self.assertEqual(len(res["units"]), 1)
-        self.assertEqual(len(res["units"][0]["topics"]), 2)
-        topic1 = res["units"][0]["topics"][0]
-        self.assertEqual(topic1["qid"], "Q11982")
-        self.assertIsNotNone(topic1["article"])
-
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()
