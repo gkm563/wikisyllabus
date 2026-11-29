@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WikiSyllabus — Academic Curricula Mapped to Wikimedia Knowledge</title>
+  <link rel="icon" href="/logo.png">
+  
+  <!-- Inter Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Bootstrap 5 & Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <!-- Tesseract.js (Client-side WASM OCR) -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+  <style>
+    :root {
+      --wm-blue: #006699;
+      --wm-blue-hover: #004d73;
+      --wm-blue-light: #e8f4f8;
+      --wm-green: #00af89;
+      --wm-green-light: #e6f7f4;
+      --wm-yellow: #e67e22;
+      --wm-yellow-light: #fef5ea;
+      --wm-red: #d33;
+      --wm-red-light: #fbeae8;
+      --wm-border: #e2e8f0;
+      --wm-bg: #f8fafc;
+      --wm-card-bg: #ffffff;
+      --wm-text: #0f172a;
+      --wm-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--wm-bg);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--wm-text);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    /* Top Header */
+    .top-navbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--wm-border);
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--wm-border);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+      line-height: 1.1;
+    }
+
+    .brand-badge {
+      background: var(--wm-blue-light);
+      color: var(--wm-blue);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Wikimedia Tricolor Bar */
+    .wm-stripe {
+      height: 3px;
+      display: flex;
+      width: 100%;
+    }
+    .wm-stripe .st-red { background: #990000; flex: 1; }
+    .wm-stripe .st-green { background: #339966; flex: 1; }
+    .wm-stripe .st-blue { background: #006699; flex: 1; }
+
+    /* Main Container Cards */
+    .clean-card {
+      background: var(--wm-card-bg);
+      border: 1px solid var(--wm-border);
+      border-radius: 16px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -2px rgba(0, 0, 0, 0.02);
+      transition: box-shadow 0.2s ease;
+    }
+
+    /* Segmented Control for Tabs */
+    .segmented-control {
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 4px;
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .segmented-btn {
+      border: none;
+      background: transparent;
+      color: var(--wm-muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 8px 18px;
+      border-radius: 8px;
+      transition: all 0.18s ease;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .segmented-btn.active {
+      background: #ffffff;
+      color: var(--wm-blue);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    .segmented-btn:hover:not(.active) {
+      color: var(--wm-text);
+    }
+
+    /* Form Inputs */
+    .form-control, .form-select {
+      border-radius: 10px;
+      border: 1.5px solid var(--wm-border);
+      font-size: 0.95rem;
+      padding: 10px 14px;
+      transition: all 0.2s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: var(--wm-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 153, 0.15);
+    }
+
+    /* Sample Pills */
+    .sample-pill {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 20px;
+      background: #ffffff;
+      border: 1px solid var(--wm-border);
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sample-pill:hover {
+      background: var(--wm-blue-light);
+      border-color: var(--wm-blue);
+      color: var(--wm-blue);
+      transform: translateY(-1px);
+    }
+
+    /* Dropzone */
+    .modern-dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      background: #f8fafc;
+      padding: 32px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .modern-dropzone:hover, .modern-dropzone.dragover {
+      border-color: var(--wm-blue);
+      background: var(--wm-blue-light);
+    }
+
+    .preview-thumbnail {
+      max-height: 180px;
+      max-width: 100%;
+      border-radius: 10px;
+      object-fit: contain;
+      border: 1px solid var(--wm-border);
+      background: #ffffff;
+    }
+
+    /* Main Action Button */
+    .btn-action-primary {
+      background: var(--wm-blue);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1rem;
+      border-radius: 10px;
+      padding: 12px 24px;
+      border: none;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-action-primary:hover {
+      background: var(--wm-blue-hover);
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 102, 153, 0.25);
+    }
+
+    .btn-action-primary:active {
+      transform: translateY(0);
+    }
+
+    /* Unit Header */
+    .unit-badge-header {
+      background: #ffffff;
+      border: 1px solid var(--wm-border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #0f172a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    /* Topic Concept Card */
+    .concept-card {
+      background: #ffffff;
+      border: 1px solid var(--wm-border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 12px;
+      border-left: 5px solid var(--wm-blue);
+      transition: all 0.18s ease;
+    }
+
+    .concept-card:hover {
+      box-shadow: 0 6px 16px -2px rgba(0, 0, 0, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .concept-card.fallback-match {
+      border-left-color: var(--wm-yellow);
+    }
+
+    .concept-card.missing-match {
+      border-left-color: var(--wm-red);
+    }
+
+    /* Badges */
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-decoration: none;
+    }
+
+    .badge-exact-pill {
+      background: var(--wm-green-light);
+      color: #0b7a60;
+      border: 1px solid #c2ece2;
+    }
+
+    .badge-fallback-pill {
+      background: var(--wm-yellow-light);
+      color: #a85805;
+      border: 1px solid #f9dfbe;
+    }
+
+    .badge-missing-pill {
+      background: var(--wm-red-light);
+      color: #a71d1d;
+      border: 1px solid #f6caca;
+    }
+
+    .cross-project-chip {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .cross-project-chip:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .article-thumb {
+      width: 105px;
+      height: 85px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--wm-border);
+      flex-shrink: 0;
+    }
+
+    /* Skeleton Loading */
+    .skeleton-box {
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+      background-size: 200% 100%;
+      animation: skeletonPulse 1.5s infinite;
+      border-radius: 8px;
+    }
+
+    @keyframes skeletonPulse {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Horizontal Scrollable Ribbon for Mobile */
+    .scroll-ribbon {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding: 4px 2px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .scroll-ribbon::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Mobile Responsive Optimizations */
+    @media (max-width: 768px) {
+      body {
+        font-size: 0.93rem;
+      }
+      .container {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+      .clean-card {
+        padding: 16px !important;
+        border-radius: 12px;
+      }
+      .lang-card-wrapper {
+        padding: 14px !important;
+        border-radius: 12px;
+      }
+      .brand-title {
+        font-size: 1.15rem;
+      }
+      .brand-logo {
+        width: 32px;
+        height: 32px;
+      }
+      .form-control, .form-select {
+        font-size: 16px !important; /* Prevents auto-zoom on mobile devices */
+      }
+      .action-filter-bar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+      }
+      .action-filter-bar .input-group {
+        max-width: 100% !important;
+      }
+      .action-export-btns {
+        display: flex;
+        width: 100%;
+        gap: 6px;
+      }
+      .action-export-btns .btn {
+        flex: 1;
+        font-size: 0.8rem;
+        padding: 7px 4px;
+        text-align: center;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 991px) {
+      .lang-swap-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 1rem;
+        margin: 6px auto;
+      }
+      .lang-swap-btn i {
+        transform: rotate(90deg);
+        display: inline-block;
+      }
+      .lang-box {
+        padding: 12px 14px;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .segmented-control {
+        width: 100%;
+        display: flex;
+      }
+      .segmented-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 8px 6px;
+        font-size: 0.82rem;
+      }
+      .metric-card {
+        padding: 10px 8px;
+        border-radius: 10px;
+      }
+      .metric-val {
+        font-size: 1.45rem;
+      }
+      .metric-label {
+        font-size: 0.68rem;
+      }
+      .concept-card {
+        padding: 14px;
+        border-radius: 10px;
+      }
+      .unit-badge-header {
+        padding: 10px 14px;
+        font-size: 0.95rem;
+      }
+      .concept-article-layout {
+        flex-direction: column !important;
+        gap: 8px !important;
+      }
+      .concept-article-layout .article-thumb {
+        width: 100% !important;
+        height: 125px !important;
+        max-height: 140px !important;
+      }
+      .cross-project-chip {
+        font-size: 0.74rem;
+        padding: 3px 8px;
+      }
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--wm-border);
+      background: #ffffff;
+      padding: 24px 0;
+      color: var(--wm-muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header (Clean Wikimedia Toolforge Style) -->
+  <header class="top-navbar">
+    <div class="container py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <img src="/logo.png" alt="WikiSyllabus Logo" class="brand-logo shadow-sm">
+        <div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="brand-title">WikiSyllabus</span>
+            <span class="brand-badge">Toolforge</span>
+          </div>
+          <small class="text-muted d-block" style="font-size: 0.78rem; margin-top: -2px;">Map academic syllabi to Wikimedia educational resources</small>
+        </div>
+      </div>
+      
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-light text-muted border"><i class="bi bi-lightning-charge text-warning me-1"></i>Parallel Engine</span>
+      </div>
+    </div>
+    <div class="wm-stripe">
+      <div class="st-red"></div>
+      <div class="st-green"></div>
+      <div class="st-blue"></div>
+    </div>
+  </header>
+
+  <!-- Main App Container -->
+  <main class="container my-3">
+
+    <!-- Input Section Card -->
+    <div class="clean-card p-4 mb-4">
+      
+      <!-- Mode Switcher -->
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3 pb-3 border-bottom">
+        <div>
+          <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-file-earmark-text text-primary me-2"></i>Provide Syllabus Content</h5>
+          <small class="text-muted">Choose your preferred input method:</small>
+        </div>
+
+        <div class="segmented-control" role="tablist">
+          <button class="segmented-btn active" id="tab-btn-text" onclick="switchMode('text')">
+            <i class="bi bi-fonts"></i> Text / Paste
+          </button>
+          <button class="segmented-btn" id="tab-btn-image" onclick="switchMode('image')">
+            <i class="bi bi-camera"></i> Image / Photo (OCR)
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab 1: Text Mode -->
+      <div id="mode-text-container">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <label for="syllabusText" class="form-label fw-semibold text-dark mb-0">
+            <i class="bi bi-pencil-square text-primary me-1"></i> Enter academic topics or paste your syllabus:
+          </label>
+          <button class="btn btn-sm btn-link text-muted text-decoration-none p-0" onclick="clearText()" title="Clear text">
+            <i class="bi bi-x-circle me-1"></i>Clear
+          </button>
+        </div>
+        <textarea id="syllabusText" class="form-control mb-2" rows="7" placeholder="Paste your course syllabus, lecture outline, or list of academic topics here...&#10;&#10;Example format:&#10;Unit 1: Quantum Physics&#10;Wave-particle duality, De Broglie wavelength, Schrödinger equation, Uncertainty principle&#10;&#10;Unit 2: Classical Mechanics&#10;Newton's laws of motion, Conservation of momentum, Kinetic energy"></textarea>
+        <div class="d-flex justify-content-between align-items-center text-muted small flex-wrap gap-1">
+          <span><i class="bi bi-check2-circle text-success me-1"></i>Supports units, chapters, comma-separated concepts, or raw textbook outlines.</span>
+          <span><a href="javascript:void(0)" onclick="loadSample('physics')" class="text-decoration-none text-primary fw-semibold"><i class="bi bi-magic me-1"></i>Fill example template</a></span>
+        </div>
+      </div>
+
+      <!-- Tab 2: Image Mode (OCR) -->
+      <div id="mode-image-container" class="d-none">
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <div class="modern-dropzone" id="dropzone" onclick="document.getElementById('imageFileInput').click()">
+              <input type="file" id="imageFileInput" accept="image/*,.txt,.md" class="d-none" onchange="handleImageFile(this.files[0])">
+              <i class="bi bi-cloud-arrow-up display-5 text-primary mb-2 d-block"></i>
+              <h6 class="fw-bold mb-1 text-dark">Click to browse or drop syllabus image</h6>
+              <p class="small text-muted mb-3">Upload textbook photo, syllabus document scan, or screenshot (JPG, PNG, WEBP).<br>Or press <strong>Ctrl+V</strong> anywhere to paste an image from clipboard!</p>
+              
+              <div class="d-flex justify-content-center gap-2">
+                <button type="button" class="btn btn-sm btn-outline-primary fw-semibold" onclick="event.stopPropagation(); loadSampleImage();">
+                  <i class="bi bi-magic me-1"></i>Try Sample Syllabus Image
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div id="imagePreviewContainer" class="p-3 border rounded-3 bg-light text-center h-100 d-flex flex-column justify-content-center align-items-center">
+              <div id="noImagePrompt" class="text-muted small py-4">
+                <i class="bi bi-image display-6 d-block mb-2 text-secondary opacity-50"></i>
+                No image selected yet. Drop an image or try the sample button.
+              </div>
+
+              <div id="hasImageWrapper" class="d-none w-100">
+                <img id="imagePreview" class="preview-thumbnail mb-2" alt="Syllabus Preview">
+                <div class="d-flex justify-content-center gap-2 mb-2">
+                  <button class="btn btn-sm btn-outline-danger" onclick="resetImage()"><i class="bi bi-x-circle me-1"></i>Remove</button>
+                </div>
+
+                <div class="card p-3 border-0 shadow-sm text-start bg-white w-100 mt-2">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <label class="small fw-bold text-muted mb-0">OCR Language:</label>
+                    <select id="ocrLang" class="form-select form-select-sm w-auto">
+                      <option value="eng" selected>English (eng)</option>
+                      <option value="hin">Hindi (hin)</option>
+                      <option value="eng+hin">English + Hindi</option>
+                    </select>
+                  </div>
+                  <button id="ocrStartBtn" class="btn btn-primary btn-sm w-100 fw-semibold" onclick="startOcr()">
+                    <i class="bi bi-search me-1"></i> Scan & Extract Syllabus Text
+                  </button>
+
+                  <div id="ocrProgressWrapper" class="d-none mt-2">
+                    <div class="progress" style="height: 14px;">
+                      <div id="ocrProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-success" style="width: 0%">0%</div>
+                    </div>
+                    <small id="ocrStatusText" class="text-muted mt-1 d-block text-center" style="font-size: 0.78rem;">Initializing OCR engine...</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Simple Language Selection & Action -->
+      <div class="row g-3 align-items-end mt-3 pt-3 border-top">
+        <div class="col-md-5">
+          <label for="targetLang" class="form-label fw-semibold text-dark small mb-1">
+            <i class="bi bi-translate text-primary me-1"></i> Primary Language:
+          </label>
+          <select id="targetLang" class="form-select">
+            <optgroup label="Indian Languages (Indic)">
+              <option value="hi" selected>Hindi (हिन्दी)</option>
+              <option value="bn">Bengali (বাংলা)</option>
+              <option value="mr">Marathi (मराठी)</option>
+              <option value="te">Telugu (తెలుగు)</option>
+              <option value="ta">Tamil (தமிழ்)</option>
+              <option value="gu">Gujarati (ગુજરાતી)</option>
+              <option value="kn">Kannada (ಕನ್ನಡ)</option>
+              <option value="ml">Malayalam (മലയാളം)</option>
+              <option value="pa">Punjabi (ਪੰਜਾਬੀ)</option>
+              <option value="ur">Urdu (اردو)</option>
+              <option value="or">Odia (ଓଡ଼ିଆ)</option>
+              <option value="as">Assamese (অসমীয়া)</option>
+              <option value="sa">Sanskrit (संस्कृतम्)</option>
+            </optgroup>
+            <optgroup label="International Languages">
+              <option value="en">English</option>
+              <option value="es">Spanish (Español)</option>
+              <option value="fr">French (Français)</option>
+              <option value="de">German (Deutsch)</option>
+              <option value="ru">Russian (Русский)</option>
+              <option value="ar">Arabic (العربية)</option>
+              <option value="zh">Chinese (中文)</option>
+              <option value="ja">Japanese (日本語)</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label for="fallbackLang" class="form-label fw-semibold text-dark small mb-1">
+            <i class="bi bi-arrow-repeat text-warning me-1"></i> Alternative / Secondary Language:
+          </label>
+          <select id="fallbackLang" class="form-select">
+            <option value="en" selected>English</option>
+            <option value="hi">Hindi (हिन्दी)</option>
+            <option value="bn">Bengali (বাংলা)</option>
+            <option value="es">Spanish (Español)</option>
+            <option value="fr">French (Français)</option>
+            <option value="de">German (Deutsch)</option>
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <button id="processBtn" class="btn btn-action-primary w-100" onclick="processSyllabus()">
+            <i class="bi bi-lightning-charge-fill me-1"></i> Map Syllabus
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skeleton Loading State -->
+    <div id="loadingIndicator" class="clean-card p-5 mb-4 text-center d-none">
+      <div class="spinner-border text-primary mb-3" style="width: 2.8rem; height: 2.8rem;" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <h5 class="fw-bold mb-1">Mapping Concepts Across Wikimedia Knowledge Graph...</h5>
+      <p class="text-muted small mb-4">Resolving Wikidata Q-IDs, detecting sitelinks across languages, and retrieving Wikipedia abstracts.</p>
+      
+      <!-- Skeleton Cards -->
+      <div class="row g-3 text-start">
+        <div class="col-12"><div class="skeleton-box" style="height: 38px;"></div></div>
+        <div class="col-12"><div class="skeleton-box" style="height: 90px;"></div></div>
+        <div class="col-12"><div class="skeleton-box" style="height: 90px;"></div></div>
+      </div>
+    </div>
+
+    <!-- Results Section -->
+    <div id="resultsContainer" class="d-none">
+
+      <!-- Simplified Results Header -->
+      <div class="clean-card p-3 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="fw-bold text-dark fs-6" id="resultsSummaryText">Mapped Topics</span>
+          <span class="badge bg-success-subtle text-success border border-success-subtle" id="statExactBadge">0 in Primary</span>
+          <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle" id="statFallbackBadge">0 in Secondary</span>
+          <span class="badge bg-danger-subtle text-danger border border-danger-subtle" id="statMissingBadge">0 Missing</span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-sm btn-outline-dark" onclick="exportMarkdown()"><i class="bi bi-markdown me-1"></i>Markdown</button>
+          <button class="btn btn-sm btn-outline-dark" onclick="exportJSON()"><i class="bi bi-file-earmark-code me-1"></i>JSON</button>
+          <button class="btn btn-sm btn-outline-primary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
+        </div>
+      </div>
+
+      <!-- Units Container -->
+      <div id="unitsContainer"></div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="text-center mt-5">
+    <div class="container">
+      <p class="mb-1 fw-medium text-dark"><strong>WikiSyllabus</strong> — Created & Developed by <strong>Gautam Kumar Maurya</strong> | Project Mentor: <strong>Suyash Dwivedi</strong></p>
+      <p class="mb-0 text-muted small">Powered by Wikidata, Wikipedia, Wikibooks, Wikiversity, Wiktionary & Commons. Open Source under GPL-3.0-or-later.</p>
+    </div>
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    let currentData = null;
+    let selectedImageFile = null;
+    let ocrWorker = null;
+    const clientCache = new Map(); // Fast client-side cache for instant results
+
+    const SAMPLES = {
+      physics: `Unit 1: Quantum Physics
+Wave-particle duality, De Broglie wavelength, Heisenberg uncertainty principle, Schrödinger equation, Quantum superposition, Quantum entanglement
+
+Unit 2: Classical Mechanics
+Newton's laws of motion, Conservation of momentum, Kinetic energy, Gravitational field, Harmonic oscillator
+
+Unit 3: Thermodynamics
+First law of thermodynamics, Second law of thermodynamics, Entropy, Carnot heat engine`,
+
+      cs: `Unit 1: Data Structures and Algorithms
+Binary search tree, Quick sort, Dijkstra's algorithm, Dynamic programming, Hash table
+
+Unit 2: Artificial Intelligence and Machine Learning
+Artificial neural network, Convolutional neural network, Backpropagation, Support vector machine, Reinforcement learning
+
+Unit 3: Operating Systems
+Process management, Virtual memory, File system, Deadlock`,
+
+      bio: `Unit 1: Cell Biology and Genetics
+Photosynthesis, Cellular respiration, DNA replication, Mitosis, CRISPR gene editing
+
+Unit 2: Human Physiology
+Circulatory system, Nervous system, Immune system, Endocrine system`,
+
+      chem: `Unit 1: Chemical Bonding and Structure
+Covalent bond, Ionic bonding, Electronegativity, Hybridization
+
+Unit 2: Organic Chemistry
+Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
+    };
+
+    function switchMode(mode) {
+      const btnText = document.getElementById('tab-btn-text');
+      const btnImg = document.getElementById('tab-btn-image');
+      const containerText = document.getElementById('mode-text-container');
+      const containerImg = document.getElementById('mode-image-container');
+
+      if (mode === 'text') {
+        btnText.classList.add('active');
+        btnImg.classList.remove('active');
+        containerText.classList.remove('d-none');
+        containerImg.classList.add('d-none');
+      } else {
+        btnImg.classList.add('active');
+        btnText.classList.remove('active');
+        containerImg.classList.remove('d-none');
+        containerText.classList.add('d-none');
+      }
+    }
+
+    function loadSample(key) {
+      document.getElementById('syllabusText').value = SAMPLES[key] || '';
+      switchMode('text');
+    }
+
+    function clearText() {
+      document.getElementById('syllabusText').value = '';
+    }
+
+    // Drag & Drop Handling
+    const dropzone = document.getElementById('dropzone');
+    ['dragenter', 'dragover'].forEach(name => {
+      dropzone.addEventListener(name, (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach(name => {
+      dropzone.addEventListener(name, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+      });
+    });
+    dropzone.addEventListener('drop', (e) => {
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleImageFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    // Global Paste Support (Ctrl+V)
+    window.addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items;
+      if (items) {
+        for (let item of items) {
+          if (item.type.indexOf('image') !== -1) {
+            const file = item.getAsFile();
+            switchMode('image');
+            handleImageFile(file);
+            break;
+          }
+        }
+      }
+    });
+
+    function handleImageFile(file) {
+      if (!file) return;
+
+      // Direct text / markdown file support
+      if (file.type === 'text/plain' || file.name.endsWith('.txt') || file.name.endsWith('.md')) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          document.getElementById('syllabusText').value = e.target.result;
+          switchMode('text');
+        };
+        reader.readAsText(file);
+        return;
+      }
+
+      selectedImageFile = file;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const preview = document.getElementById('imagePreview');
+        preview.src = e.target.result;
+        document.getElementById('noImagePrompt').classList.add('d-none');
+        document.getElementById('hasImageWrapper').classList.remove('d-none');
+        document.getElementById('ocrProgressWrapper').classList.add('d-none');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetImage() {
+      selectedImageFile = null;
+      document.getElementById('imageFileInput').value = '';
+      document.getElementById('noImagePrompt').classList.remove('d-none');
+      document.getElementById('hasImageWrapper').classList.add('d-none');
+    }
+
+    // Generate crisp canvas syllabus image for 1-click OCR demonstration
+    function loadSampleImage() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 820;
+      canvas.height = 420;
+      const ctx = canvas.getContext('2d');
+      
+      // Clean background
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      // Top stripe
+      ctx.fillStyle = '#006699';
+      ctx.fillRect(0, 0, canvas.width, 10);
+      
+      // Course Header
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 24px Arial, sans-serif';
+      ctx.fillText('Syllabus: Artificial Intelligence & Machine Learning', 30, 48);
+      
+      // Unit 1
+      ctx.font = 'bold 18px Arial, sans-serif';
+      ctx.fillStyle = '#1e293b';
+      ctx.fillText('Unit 1: Machine Learning Foundations', 30, 95);
+      ctx.font = '16px Arial, sans-serif';
+      ctx.fillStyle = '#475569';
+      ctx.fillText('Supervised learning, Linear regression, Decision tree, Support vector machine', 45, 125);
+      ctx.fillText('Overfitting, Cross-validation, Gradient descent', 45, 155);
+      
+      // Unit 2
+      ctx.font = 'bold 18px Arial, sans-serif';
+      ctx.fillStyle = '#1e293b';
+      ctx.fillText('Unit 2: Neural Networks and Deep Learning', 30, 210);
+      ctx.font = '16px Arial, sans-serif';
+      ctx.fillStyle = '#475569';
+      ctx.fillText('Artificial neural network, Convolutional neural network, Backpropagation', 45, 240);
+      ctx.fillText('Recurrent neural network, Natural language processing', 45, 270);
+      
+      // Unit 3
+      ctx.font = 'bold 18px Arial, sans-serif';
+      ctx.fillStyle = '#1e293b';
+      ctx.fillText('Unit 3: Advanced Architectures', 30, 325);
+      ctx.font = '16px Arial, sans-serif';
+      ctx.fillStyle = '#475569';
+      ctx.fillText('Reinforcement learning, Generative adversarial network, Transformer', 45, 355);
+
+      canvas.toBlob(blob => {
+        const file = new File([blob], 'sample_ai_syllabus.png', { type: 'image/png' });
+        handleImageFile(file);
+      }, 'image/png');
+    }
+
+    // High-speed OCR with Tesseract.js WASM
+    async function startOcr() {
+      if (!selectedImageFile) {
+        alert('Please choose or drop an image first!');
+        return;
+      }
+
+      const ocrLang = document.getElementById('ocrLang').value;
+      const progressWrapper = document.getElementById('ocrProgressWrapper');
+      const progressBar = document.getElementById('ocrProgressBar');
+      const statusText = document.getElementById('ocrStatusText');
+      const startBtn = document.getElementById('ocrStartBtn');
+
+      progressWrapper.classList.remove('d-none');
+      startBtn.disabled = true;
+      progressBar.style.width = '10%';
+      progressBar.innerText = '10%';
+      statusText.innerText = 'Initializing OCR Worker...';
+
+      try {
+        const worker = await Tesseract.createWorker(ocrLang, 1, {
+          logger: m => {
+            if (m.status === 'recognizing text') {
+              const pct = Math.round((m.progress || 0) * 100);
+              progressBar.style.width = pct + '%';
+              progressBar.innerText = pct + '%';
+              statusText.innerText = `Extracting characters... (${pct}%)`;
+            } else {
+              statusText.innerText = m.status;
+            }
+          }
+        });
+
+        const ret = await worker.recognize(selectedImageFile);
+        await worker.terminate();
+
+        const extracted = ret.data.text.trim();
+        progressBar.style.width = '100%';
+        progressBar.innerText = '100%';
+        statusText.innerText = 'Extraction complete! Switching to editor...';
+
+        document.getElementById('syllabusText').value = extracted;
+
+        setTimeout(() => {
+          switchMode('text');
+          startBtn.disabled = false;
+        }, 600);
+
+      } catch (err) {
+        alert('OCR Error: ' + err.message);
+        statusText.innerText = 'OCR Failed: ' + err.message;
+        startBtn.disabled = false;
+      }
+    }
+
+    // Main Process Pipeline
+    async function processSyllabus() {
+      const text = document.getElementById('syllabusText').value.trim();
+      const targetLang = document.getElementById('targetLang').value;
+      const fallbackLang = document.getElementById('fallbackLang').value;
+
+      if (!text) {
+        alert('Please provide syllabus text or upload an image first!');
+        return;
+      }
+
+      const cacheKey = `${targetLang}|${fallbackLang}|${text}`;
+      if (clientCache.has(cacheKey)) {
+        currentData = clientCache.get(cacheKey);
+        renderResults(currentData);
+        return;
+      }
+
+      const procBtn = document.getElementById('processBtn');
+      procBtn.disabled = true;
+      procBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Mapping...';
+
+      document.getElementById('loadingIndicator').classList.remove('d-none');
+      document.getElementById('resultsContainer').classList.add('d-none');
+
+      try {
+        const response = await fetch('/api/process', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            syllabus_text: text,
+            target_lang: targetLang,
+            fallback_lang: fallbackLang
+          })
+        });
+
+        const data = await response.json();
+        currentData = data;
+        clientCache.set(cacheKey, data);
+        renderResults(data);
+      } catch (err) {
+        alert('Error processing syllabus: ' + err.message);
+      } finally {
+        document.getElementById('loadingIndicator').classList.add('d-none');
+        procBtn.disabled = false;
+        procBtn.innerHTML = '<i class="bi bi-lightning-charge-fill"></i> Map to Wikimedia Knowledge';
+      }
+    }
+
+    // Render Clean Learning Pathway
+    function renderResults(data) {
+      if (!data.success) {
+        alert(data.error || 'Failed to parse syllabus.');
+        return;
+      }
+
+      const total = data.stats.total_topics;
+      const exact = data.stats.exact_matches;
+      const fallback = data.stats.fallback_matches;
+      const missing = data.stats.missing_count;
+
+      const summaryText = document.getElementById('resultsSummaryText');
+      if (summaryText) summaryText.innerText = `Total ${total} Topics`;
+
+      const exactBadge = document.getElementById('statExactBadge');
+      if (exactBadge) exactBadge.innerText = `${exact} in ${data.target_lang.toUpperCase()}`;
+
+      const fallbackBadge = document.getElementById('statFallbackBadge');
+      if (fallbackBadge) fallbackBadge.innerText = `${fallback} in ${data.fallback_lang.toUpperCase()} (Secondary)`;
+
+      const missingBadge = document.getElementById('statMissingBadge');
+      if (missingBadge) missingBadge.innerText = `${missing} Missing`;
+
+      const container = document.getElementById('unitsContainer');
+      container.innerHTML = '';
+
+      data.units.forEach((unit, uIdx) => {
+        const unitEl = document.createElement('div');
+        unitEl.className = 'mb-4 unit-section';
+
+        let topicsHtml = '';
+        unit.topics.forEach(t => {
+          const cardClass = t.is_fallback ? 'fallback-match' : (t.status === 'NO_ARTICLE' ? 'missing-match' : '');
+          
+          let badgeHtml = '';
+          if (t.status === 'EXACT_MATCH') {
+            badgeHtml = `<span class="pill-badge badge-exact-pill"><i class="bi bi-check-circle-fill"></i> ${t.status_text}</span>`;
+          } else if (t.status === 'FALLBACK_MATCH') {
+            badgeHtml = `<span class="pill-badge badge-fallback-pill"><i class="bi bi-arrow-repeat"></i> ${t.status_text}</span>`;
+          } else {
+            badgeHtml = `<span class="pill-badge badge-missing-pill"><i class="bi bi-pencil-square"></i> Translation Opportunity</span>`;
+          }
+
+          let articleHtml = '';
+          if (t.article) {
+            articleHtml = `
+              <div class="d-flex gap-3 mt-2 align-items-start concept-article-layout">
+                ${t.article.thumbnail_url ? `<img src="${t.article.thumbnail_url}" class="article-thumb" alt="Thumbnail">` : ''}
+                <div class="flex-grow-1">
+                  <div class="fw-bold mb-1">
+                    <a href="${t.article.page_url}" target="_blank" class="text-decoration-none text-primary">
+                      ${t.article.title} <i class="bi bi-box-arrow-up-right small"></i>
+                    </a>
+                  </div>
+                  <p class="small text-muted mb-0" style="line-height: 1.45;">${t.article.extract || t.wikidata_desc || 'No summary available.'}</p>
+                </div>
+              </div>
+            `;
+          } else if (t.status === 'NO_ARTICLE') {
+            const createUrl = `https://${data.target_lang}.wikipedia.org/w/index.php?title=${encodeURIComponent(t.query_topic)}&action=edit`;
+            articleHtml = `
+              <div class="mt-2 p-2 rounded bg-light border text-muted small d-flex justify-content-between align-items-center">
+                <span>No article exists yet in ${data.target_lang.toUpperCase()} or ${data.fallback_lang.toUpperCase()}.</span>
+                <a href="${createUrl}" target="_blank" class="btn btn-sm btn-outline-danger py-0 px-2 fw-semibold"><i class="bi bi-plus-lg me-1"></i>Create Article</a>
+              </div>
+            `;
+          }
+
+          let crossProjectHtml = '';
+          if (t.wikibooks || t.wikiversity || t.wiktionary || t.commons) {
+            crossProjectHtml = '<div class="d-flex flex-wrap gap-2 mt-2 pt-2 border-top">';
+            if (t.wikibooks) {
+              crossProjectHtml += `<a href="${t.wikibooks.url}" target="_blank" class="cross-project-chip"><i class="bi bi-book text-primary"></i>Wikibooks: ${t.wikibooks.title}</a>`;
+            }
+            if (t.wikiversity) {
+              crossProjectHtml += `<a href="${t.wikiversity.url}" target="_blank" class="cross-project-chip"><i class="bi bi-mortarboard text-success"></i>Wikiversity: ${t.wikiversity.title}</a>`;
+            }
+            if (t.wiktionary) {
+              crossProjectHtml += `<a href="${t.wiktionary.url}" target="_blank" class="cross-project-chip"><i class="bi bi-spellcheck text-info"></i>Wiktionary: ${t.wiktionary.title}</a>`;
+            }
+            if (t.commons) {
+              crossProjectHtml += `<a href="${t.commons.url}" target="_blank" class="cross-project-chip"><i class="bi bi-images text-danger"></i>Commons Diagrams</a>`;
+            }
+            crossProjectHtml += '</div>';
+          }
+
+          topicsHtml += `
+            <div class="concept-card ${cardClass}" data-topic-name="${t.query_topic.toLowerCase()}">
+              <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-1">
+                <div>
+                  <h6 class="fw-bold mb-1 text-dark">${t.query_topic}</h6>
+                  ${t.qid ? `<a href="${t.wikidata_url}" target="_blank" class="badge bg-light text-secondary border text-decoration-none py-1"><i class="bi bi-diagram-2 me-1"></i>Wikidata: ${t.qid}</a>` : ''}
+                </div>
+                <div>${badgeHtml}</div>
+              </div>
+              ${articleHtml}
+              ${crossProjectHtml}
+            </div>
+          `;
+        });
+
+        unitEl.innerHTML = `
+          <div class="unit-badge-header">
+            <span><i class="bi bi-folder2-open text-primary me-2"></i>${unit.unit_title}</span>
+            <span class="badge bg-light text-dark border">${unit.topics.length} concepts</span>
+          </div>
+          <div>${topicsHtml}</div>
+        `;
+
+        container.appendChild(unitEl);
+      });
+
+      document.getElementById('resultsContainer').classList.remove('d-none');
+    }
+
+    // Instant Filter Bar
+    function filterTopics() {
+      const q = document.getElementById('topicFilterInput').value.toLowerCase().trim();
+      const cards = document.querySelectorAll('.concept-card');
+      cards.forEach(c => {
+        const name = c.getAttribute('data-topic-name') || '';
+        if (!q || name.includes(q)) {
+          c.classList.remove('d-none');
+        } else {
+          c.classList.add('d-none');
+        }
+      });
+    }
+
+    // Export Options
+    function exportMarkdown() {
+      if (!currentData) return;
+      let md = `# WikiSyllabus Learning Pathway\n\n`;
+      md += `**Target Language:** ${currentData.target_lang.toUpperCase()} | **Fallback Language:** ${currentData.fallback_lang.toUpperCase()}\n`;
+      md += `**Overall Coverage:** ${currentData.stats.coverage_pct}%\n\n---\n\n`;
+
+      currentData.units.forEach(u => {
+        md += `## ${u.unit_title}\n\n`;
+        u.topics.forEach(t => {
+          const statusMark = t.is_fallback ? '⚠️ (Fallback)' : (t.status === 'EXACT_MATCH' ? '✅' : '❌ (Needs Translation)');
+          md += `### ${statusMark} ${t.query_topic}\n`;
+          if (t.qid) md += `- **Wikidata:** [${t.qid}](${t.wikidata_url})\n`;
+          if (t.article) {
+            md += `- **Article:** [${t.article.title}](${t.article.page_url})\n`;
+            md += `- **Summary:** ${t.article.extract}\n`;
+          }
+          if (t.wikibooks) md += `- **Wikibooks:** [${t.wikibooks.title}](${t.wikibooks.url})\n`;
+          if (t.wikiversity) md += `- **Wikiversity:** [${t.wikiversity.title}](${t.wikiversity.url})\n`;
+          if (t.wiktionary) md += `- **Wiktionary:** [${t.wiktionary.title}](${t.wiktionary.url})\n`;
+          if (t.commons) md += `- **Commons Media:** [${t.commons.title}](${t.commons.url})\n`;
+          md += `\n`;
+        });
+      });
+
+      const blob = new Blob([md], { type: 'text/markdown' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'wikisyllabus_learning_pathway.md';
+      a.click();
+    }
+
+    function exportJSON() {
+      if (!currentData) return;
+      const blob = new Blob([JSON.stringify(currentData, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'wikisyllabus_data.json';
+      a.click();
+    }
+
+    // Language Selection Strategy Handlers
+    // Ctrl + Enter shortcut to trigger mapping
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        processSyllabus();
+      }
+    });
+  </script>
+</body>
+</html>

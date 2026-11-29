@@ -15,7 +15,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from core.engine import WikiSyllabusEngine
 
 engine = WikiSyllabusEngine()
-STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+STATIC_DIR = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "public" if os.path.isdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "public")) else "static"
+)
 
 class WikiSyllabusHandler(BaseHTTPRequestHandler):
     def do_GET(self):

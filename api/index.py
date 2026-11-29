@@ -1,0 +1,96 @@
+"""
+Vercel Serverless Function entry point for WikiSyllabus API.
+Inherits BaseHTTPRequestHandler with the handler class expected by Vercel Python runtime.
+"""
+import sys
+import os
+import json
+from http.server import BaseHTTPRequestHandler
+
+# Ensure the root project directory is in the import path
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT_DIR not in sys.path:
+    sys.path.insert(0, ROOT_DIR)
+
+from core.engine import WikiSyllabusEngine
+
+# Initialize shared engine instance
+engine = WikiSyllabusEngine()
+
+class handler(BaseHTTPRequestHandler):
+    def _send_cors_headers(self):
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self._send_cors_headers()
+        self.end_headers()
+
+    def do_GET(self):
+        path = self.path.split('?')[0]
+        if path.rstrip('/') in ('/api/health', '/health', '/api/healthz', '/healthz'):
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self._send_cors_headers()
+            self.end_headers()
+            response = {
+                "status": "healthy",
+                "service": "WikiSyllabus",
+                "version": "1.0.0",
+                "platform": "Vercel Serverless"
+            }
+            self.wfile.write(json.dumps(response).encode('utf-8'))
+        else:
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self._send_cors_headers()
+            self.end_headers()
+            self.wfile.write(json.dumps({"service": "WikiSyllabus API", "status": "running"}).encode('utf-8'))
+
+    def do_POST(self):
+        path = self.path.split('?')[0]
+        if path.rstrip('/') == '/api/process':
+            content_length = int(self.headers.get('Content-Length', 0))
+            if content_length > 512 * 1024:
+                self.send_response(413)
+                self.send_header('Content-Type', 'application/json; charset=utf-8')
+                self._send_cors_headers()
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": "Payload too large. Maximum allowed size is 512 KB."}).encode('utf-8'))
+                return
+
+            post_data = self.rfile.read(content_length)
+            try:
+                data = json.loads(post_data.decode('utf-8'))
+                syllabus = data.get('syllabus', '')
+                lang = data.get('lang', 'en')
+                fallback_lang = data.get('fallback_lang', 'en')
+
+                if not syllabus:
+                    self.send_response(400)
+                    self.send_header('Content-Type', 'application/json; charset=utf-8')
+                    self._send_cors_headers()
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"error": "Syllabus content is required."}).encode('utf-8'))
+                    return
+
+                result = engine.process(syllabus, lang, fallback_lang)
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json; charset=utf-8')
+                self._send_cors_headers()
+                self.end_headers()
+                self.wfile.write(json.dumps(result, ensure_ascii=False).encode('utf-8'))
+            except Exception as e:
+                self.send_response(500)
+                self.send_header('Content-Type', 'application/json; charset=utf-8')
+                self._send_cors_headers()
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": str(e)}).encode('utf-8'))
+        else:
+            self.send_response(404)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self._send_cors_headers()
+            self.end_headers()
+            self.wfile.write(json.dumps({"error": "Not found"}).encode('utf-8'))
