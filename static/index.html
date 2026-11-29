@@ -200,84 +200,6 @@
       background: #ffffff;
     }
 
-    /* Language Selection Section */
-    .lang-card-wrapper {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 20px;
-    }
-
-    .lang-preset-btn {
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 5px 12px;
-      border-radius: 20px;
-      background: #ffffff;
-      border: 1px solid var(--wm-border);
-      color: #334155;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .lang-preset-btn:hover {
-      background: #f1f5f9;
-      color: #0f172a;
-      border-color: #cbd5e1;
-    }
-
-    .lang-preset-btn.active {
-      background: var(--wm-blue);
-      color: #ffffff;
-      border-color: var(--wm-blue);
-      box-shadow: 0 2px 4px rgba(0, 102, 153, 0.2);
-    }
-
-    .lang-box {
-      background: #ffffff;
-      border: 1.5px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 14px 16px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-      transition: all 0.2s ease;
-    }
-
-    .lang-box:hover {
-      border-color: #cbd5e1;
-    }
-
-    .lang-box:focus-within {
-      border-color: var(--wm-blue);
-      box-shadow: 0 0 0 3px rgba(0, 102, 153, 0.12);
-    }
-
-    .lang-swap-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 1.5px solid #cbd5e1;
-      color: var(--wm-blue);
-      font-size: 1.15rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.25s ease;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-    }
-
-    .lang-swap-btn:hover {
-      background: var(--wm-blue);
-      color: #ffffff;
-      border-color: var(--wm-blue);
-      transform: rotate(180deg) scale(1.08);
-      box-shadow: 0 4px 12px rgba(0, 102, 153, 0.25);
-    }
-
     /* Main Action Button */
     .btn-action-primary {
       background: var(--wm-blue);
@@ -303,37 +225,6 @@
 
     .btn-action-primary:active {
       transform: translateY(0);
-    }
-
-    /* KPI Metrics Cards */
-    .metric-card {
-      background: #ffffff;
-      border: 1px solid var(--wm-border);
-      border-radius: 14px;
-      padding: 18px 16px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.15s ease;
-    }
-
-    .metric-card:hover {
-      transform: translateY(-2px);
-    }
-
-    .metric-val {
-      font-size: 2rem;
-      font-weight: 800;
-      line-height: 1.1;
-      margin-top: 4px;
-    }
-
-    .metric-label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--wm-muted);
     }
 
     /* Unit Header */
@@ -705,139 +596,60 @@
         </div>
       </div>
 
-      <!-- Language Mapping Strategy Section -->
-      <div class="lang-card-wrapper mt-4">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <div>
-            <h6 class="fw-bold mb-0 text-dark">
-              <i class="bi bi-translate text-primary me-2"></i>Multilingual Discovery & Fallback Strategy
-            </h6>
-            <small class="text-muted">Target your native language with smart fallback to prevent missing topics.</small>
-          </div>
+      <!-- Simple Language Selection & Action -->
+      <div class="row g-3 align-items-end mt-3 pt-3 border-top">
+        <div class="col-md-5">
+          <label for="targetLang" class="form-label fw-semibold text-dark small mb-1">
+            <i class="bi bi-translate text-primary me-1"></i> Primary Language:
+          </label>
+          <select id="targetLang" class="form-select">
+            <optgroup label="Indian Languages (Indic)">
+              <option value="hi" selected>Hindi (हिन्दी)</option>
+              <option value="bn">Bengali (বাংলা)</option>
+              <option value="mr">Marathi (मराठी)</option>
+              <option value="te">Telugu (తెలుగు)</option>
+              <option value="ta">Tamil (தமிழ்)</option>
+              <option value="gu">Gujarati (ગુજરાતી)</option>
+              <option value="kn">Kannada (ಕನ್ನಡ)</option>
+              <option value="ml">Malayalam (മലയാളം)</option>
+              <option value="pa">Punjabi (ਪੰਜਾਬੀ)</option>
+              <option value="ur">Urdu (اردو)</option>
+              <option value="or">Odia (ଓଡ଼ିଆ)</option>
+              <option value="as">Assamese (অসমীয়া)</option>
+              <option value="sa">Sanskrit (संस्कृतम्)</option>
+            </optgroup>
+            <optgroup label="International Languages">
+              <option value="en">English</option>
+              <option value="es">Spanish (Español)</option>
+              <option value="fr">French (Français)</option>
+              <option value="de">German (Deutsch)</option>
+              <option value="ru">Russian (Русский)</option>
+              <option value="ar">Arabic (العربية)</option>
+              <option value="zh">Chinese (中文)</option>
+              <option value="ja">Japanese (日本語)</option>
+            </optgroup>
+          </select>
         </div>
 
-        <!-- Quick Presets in Scroll Ribbon -->
-        <div class="scroll-ribbon mb-3">
-          <span class="small text-muted me-1 fw-semibold">Quick Presets:</span>
-          <button type="button" class="lang-preset-btn active" id="preset-hi" onclick="setLanguagePreset('hi', 'en', this)">
-            🇮🇳 हिन्दी → English
-          </button>
-          <button type="button" class="lang-preset-btn" id="preset-bn" onclick="setLanguagePreset('bn', 'en', this)">
-            বাংলা → English
-          </button>
-          <button type="button" class="lang-preset-btn" id="preset-mr" onclick="setLanguagePreset('mr', 'en', this)">
-            मराठी → English
-          </button>
-          <button type="button" class="lang-preset-btn" id="preset-ta" onclick="setLanguagePreset('ta', 'en', this)">
-            தமிழ் → English
-          </button>
-          <button type="button" class="lang-preset-btn" id="preset-te" onclick="setLanguagePreset('te', 'en', this)">
-            తెలుగు → English
-          </button>
-          <button type="button" class="lang-preset-btn" id="preset-en" onclick="setLanguagePreset('en', 'hi', this)">
-            🇬🇧 English Only
-          </button>
+        <div class="col-md-4">
+          <label for="fallbackLang" class="form-label fw-semibold text-dark small mb-1">
+            <i class="bi bi-arrow-repeat text-warning me-1"></i> Alternative / Secondary Language:
+          </label>
+          <select id="fallbackLang" class="form-select">
+            <option value="en" selected>English</option>
+            <option value="hi">Hindi (हिन्दी)</option>
+            <option value="bn">Bengali (বাংলা)</option>
+            <option value="es">Spanish (Español)</option>
+            <option value="fr">French (Français)</option>
+            <option value="de">German (Deutsch)</option>
+          </select>
         </div>
 
-        <div class="row g-3 align-items-center">
-          
-          <!-- Primary Language Card -->
-          <div class="col-lg-5">
-            <div class="lang-box">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="fw-bold text-dark small">
-                  <i class="bi bi-bullseye text-success me-1"></i>Primary Target Language
-                </span>
-                <span class="badge bg-success-subtle text-success border border-success-subtle py-1 px-2" style="font-size: 0.72rem; font-weight: 700;">
-                  PRIMARY (TARGET WIKI)
-                </span>
-              </div>
-              <select id="targetLang" class="form-select border-0 bg-light fw-semibold" onchange="onLangDropdownChange()">
-                <optgroup label="Popular Indian Languages (Indic)">
-                  <option value="hi" selected>🇮🇳 Hindi — हिन्दी (hi)</option>
-                  <option value="bn">🇮🇳 Bengali — বাংলা (bn)</option>
-                  <option value="mr">🇮🇳 Marathi — मराठी (mr)</option>
-                  <option value="te">🇮🇳 Telugu — తెలుగు (te)</option>
-                  <option value="ta">🇮🇳 Tamil — தமிழ் (ta)</option>
-                  <option value="gu">🇮🇳 Gujarati — ગુજરાતી (gu)</option>
-                  <option value="kn">🇮🇳 Kannada — ಕನ್ನಡ (kn)</option>
-                  <option value="ml">🇮🇳 Malayalam — മലയാളം (ml)</option>
-                  <option value="pa">🇮🇳 Punjabi — ਪੰਜਾਬੀ (pa)</option>
-                  <option value="ur">🇮🇳 Urdu — اردو (ur)</option>
-                  <option value="or">🇮🇳 Odia — ଓଡ଼ିଆ (or)</option>
-                  <option value="as">🇮🇳 Assamese — অসমীয়া (as)</option>
-                  <option value="sa">🇮🇳 Sanskrit — संस्कृतम् (sa)</option>
-                </optgroup>
-                <optgroup label="International Languages">
-                  <option value="en">🇬🇧 English (en)</option>
-                  <option value="es">🇪🇸 Spanish — Español (es)</option>
-                  <option value="fr">🇫🇷 French — Français (fr)</option>
-                  <option value="de">🇩🇪 German — Deutsch (de)</option>
-                  <option value="ru">🇷🇺 Russian — Русский (ru)</option>
-                  <option value="ar">🇸🇦 Arabic — العربية (ar)</option>
-                  <option value="zh">🇨🇳 Chinese — 中文 (zh)</option>
-                  <option value="ja">🇯🇵 Japanese — 日本語 (ja)</option>
-                </optgroup>
-              </select>
-              <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
-                <small class="text-muted" style="font-size: 0.75rem;">Articles are searched in this Wikipedia first.</small>
-                <span class="badge bg-white text-muted border small" id="targetCodeBadge">hi.wikipedia.org</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Swap Button -->
-          <div class="col-lg-2 text-center my-2 my-lg-0">
-            <button type="button" class="lang-swap-btn" onclick="swapLanguages()" title="Swap Primary and Fallback languages">
-              <i class="bi bi-arrow-left-right"></i>
-            </button>
-            <small class="text-muted d-block mt-1 fw-semibold" style="font-size: 0.72rem;">Swap</small>
-          </div>
-
-          <!-- Fallback Language Card -->
-          <div class="col-lg-5">
-            <div class="lang-box">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="fw-bold text-dark small">
-                  <i class="bi bi-shield-check text-warning me-1"></i>Alternative / Fallback Language
-                </span>
-                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle py-1 px-2" style="font-size: 0.72rem; font-weight: 700;">
-                  SAFETY FALLBACK
-                </span>
-              </div>
-              <select id="fallbackLang" class="form-select border-0 bg-light fw-semibold" onchange="onLangDropdownChange()">
-                <optgroup label="Recommended Fallbacks">
-                  <option value="en" selected>🇬🇧 English (en)</option>
-                  <option value="hi">🇮🇳 Hindi — हिन्दी (hi)</option>
-                  <option value="bn">🇮🇳 Bengali — বাংলা (bn)</option>
-                </optgroup>
-                <optgroup label="Other Languages">
-                  <option value="es">🇪🇸 Spanish — Español (es)</option>
-                  <option value="fr">🇫🇷 French — Français (fr)</option>
-                  <option value="de">🇩🇪 German — Deutsch (de)</option>
-                  <option value="ru">🇷🇺 Russian — Русский (ru)</option>
-                </optgroup>
-              </select>
-              <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
-                <small class="text-muted" style="font-size: 0.75rem;">Used if the concept has no article in primary.</small>
-                <span class="badge bg-white text-muted border small" id="fallbackCodeBadge">en.wikipedia.org</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Big Launch Button -->
-        <div class="mt-3 pt-3 border-top d-flex justify-content-between align-items-center flex-column flex-sm-row gap-2">
-          <div class="text-muted small text-center text-sm-start order-2 order-sm-1">
-            <i class="bi bi-keyboard me-1 text-primary"></i>
-            Tip: Press <kbd class="bg-white text-dark border px-2 py-1 rounded">Ctrl + Enter</kbd> to map.
-          </div>
-          <button id="processBtn" class="btn btn-action-primary px-4 py-2 w-100 w-sm-auto order-1 order-sm-2" onclick="processSyllabus()">
-            <i class="bi bi-lightning-charge-fill"></i> Map to Wikimedia Knowledge
+        <div class="col-md-3">
+          <button id="processBtn" class="btn btn-action-primary w-100" onclick="processSyllabus()">
+            <i class="bi bi-lightning-charge-fill me-1"></i> Map Syllabus
           </button>
         </div>
-
       </div>
     </div>
 
@@ -860,45 +672,18 @@
     <!-- Results Section -->
     <div id="resultsContainer" class="d-none">
 
-      <!-- KPI Metrics Strip -->
-      <div class="row g-3 mb-4">
-        <div class="col-6 col-lg-3">
-          <div class="metric-card">
-            <div class="metric-label"><i class="bi bi-layers-fill text-primary me-1"></i>Total Concepts</div>
-            <div class="metric-val text-dark" id="statTotal">0</div>
-          </div>
+      <!-- Simplified Results Header -->
+      <div class="clean-card p-3 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="fw-bold text-dark fs-6" id="resultsSummaryText">Mapped Topics</span>
+          <span class="badge bg-success-subtle text-success border border-success-subtle" id="statExactBadge">0 in Primary</span>
+          <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle" id="statFallbackBadge">0 in Secondary</span>
+          <span class="badge bg-danger-subtle text-danger border border-danger-subtle" id="statMissingBadge">0 Missing</span>
         </div>
-        <div class="col-6 col-lg-3">
-          <div class="metric-card">
-            <div class="metric-label"><i class="bi bi-check-circle-fill text-success me-1"></i>Primary Match</div>
-            <div class="metric-val text-success" id="statExact">0</div>
-          </div>
-        </div>
-        <div class="col-6 col-lg-3">
-          <div class="metric-card">
-            <div class="metric-label"><i class="bi bi-arrow-repeat text-warning me-1"></i>Fallback Match</div>
-            <div class="metric-val text-warning" id="statFallback">0</div>
-          </div>
-        </div>
-        <div class="col-6 col-lg-3">
-          <div class="metric-card">
-            <div class="metric-label"><i class="bi bi-pie-chart-fill text-info me-1"></i>Curriculum Coverage</div>
-            <div class="metric-val text-primary" id="statCoverage">0%</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Action & Filter Bar -->
-      <div class="clean-card p-3 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2 action-filter-bar">
-        <div class="input-group input-group-sm flex-grow-1" style="max-width: 400px;">
-          <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
-          <input type="text" id="topicFilterInput" class="form-control border-start-0" placeholder="Filter concepts in real-time..." oninput="filterTopics()">
-        </div>
-
-        <div class="action-export-btns d-flex align-items-center gap-2">
-          <button class="btn btn-sm btn-outline-dark fw-semibold" onclick="exportMarkdown()"><i class="bi bi-markdown me-1"></i>Markdown</button>
-          <button class="btn btn-sm btn-outline-dark fw-semibold" onclick="exportJSON()"><i class="bi bi-file-earmark-code me-1"></i>JSON</button>
-          <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-sm btn-outline-dark" onclick="exportMarkdown()"><i class="bi bi-markdown me-1"></i>Markdown</button>
+          <button class="btn btn-sm btn-outline-dark" onclick="exportJSON()"><i class="bi bi-file-earmark-code me-1"></i>JSON</button>
+          <button class="btn btn-sm btn-outline-primary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
         </div>
       </div>
 
@@ -1215,10 +1000,22 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
         return;
       }
 
-      document.getElementById('statTotal').innerText = data.stats.total_topics;
-      document.getElementById('statExact').innerText = data.stats.exact_matches;
-      document.getElementById('statFallback').innerText = data.stats.fallback_matches;
-      document.getElementById('statCoverage').innerText = data.stats.coverage_pct + '%';
+      const total = data.stats.total_topics;
+      const exact = data.stats.exact_matches;
+      const fallback = data.stats.fallback_matches;
+      const missing = data.stats.missing_count;
+
+      const summaryText = document.getElementById('resultsSummaryText');
+      if (summaryText) summaryText.innerText = `Total ${total} Topics`;
+
+      const exactBadge = document.getElementById('statExactBadge');
+      if (exactBadge) exactBadge.innerText = `${exact} in ${data.target_lang.toUpperCase()}`;
+
+      const fallbackBadge = document.getElementById('statFallbackBadge');
+      if (fallbackBadge) fallbackBadge.innerText = `${fallback} in ${data.fallback_lang.toUpperCase()} (Secondary)`;
+
+      const missingBadge = document.getElementById('statMissingBadge');
+      if (missingBadge) missingBadge.innerText = `${missing} Missing`;
 
       const container = document.getElementById('unitsContainer');
       container.innerHTML = '';
@@ -1368,67 +1165,12 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
     }
 
     // Language Selection Strategy Handlers
-    function updateLangBadges() {
-      const target = document.getElementById('targetLang').value;
-      const fallback = document.getElementById('fallbackLang').value;
-      const targetBadge = document.getElementById('targetCodeBadge');
-      const fallbackBadge = document.getElementById('fallbackCodeBadge');
-      if (targetBadge) targetBadge.innerText = `${target}.wikipedia.org`;
-      if (fallbackBadge) fallbackBadge.innerText = `${fallback}.wikipedia.org`;
-    }
-
-    function setLanguagePreset(target, fallback, btn) {
-      document.getElementById('targetLang').value = target;
-      document.getElementById('fallbackLang').value = fallback;
-      updateLangBadges();
-
-      document.querySelectorAll('.lang-preset-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-    }
-
-    function swapLanguages() {
-      const targetSelect = document.getElementById('targetLang');
-      const fallbackSelect = document.getElementById('fallbackLang');
-      const oldTarget = targetSelect.value;
-      const oldFallback = fallbackSelect.value;
-
-      // Ensure option exists in fallback select
-      let foundInFallback = false;
-      for (let opt of fallbackSelect.options) {
-        if (opt.value === oldTarget) {
-          foundInFallback = true;
-          break;
-        }
-      }
-      if (!foundInFallback) {
-        const newOpt = new Option(oldTarget.toUpperCase(), oldTarget);
-        fallbackSelect.add(newOpt);
-      }
-
-      targetSelect.value = oldFallback;
-      fallbackSelect.value = oldTarget;
-      updateLangBadges();
-
-      // Clear preset highlights on manual swap
-      document.querySelectorAll('.lang-preset-btn').forEach(b => b.classList.remove('active'));
-    }
-
-    function onLangDropdownChange() {
-      updateLangBadges();
-      document.querySelectorAll('.lang-preset-btn').forEach(b => b.classList.remove('active'));
-    }
-
     // Ctrl + Enter shortcut to trigger mapping
     window.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
         processSyllabus();
       }
-    });
-
-    // Initialize
-    window.addEventListener('DOMContentLoaded', () => {
-      updateLangBadges();
     });
   </script>
 </body>
