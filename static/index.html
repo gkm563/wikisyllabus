@@ -141,6 +141,9 @@
         </div>
       </div>
       <div class="d-flex align-items-center gap-2 mt-2 mt-md-0">
+        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#problemStatementModal">
+          <i class="bi bi-info-circle me-1"></i> Problem Statement & Vision
+        </button>
         <span class="badge bg-light text-dark border"><i class="bi bi-box-arrow-up-right me-1"></i> Hosted on Toolforge</span>
         <span class="badge bg-light text-dark border"><i class="bi bi-search me-1"></i> Powered by Wikidata</span>
       </div>
@@ -201,7 +204,10 @@
                 <input type="file" id="imageFileInput" accept="image/*" class="d-none" onchange="handleImageFile(this.files[0])">
                 <i class="bi bi-cloud-arrow-up display-5 text-primary"></i>
                 <h6 class="fw-bold mt-2 mb-1">Click to upload syllabus image or drag & drop</h6>
-                <p class="small text-muted mb-0">Supports JPG, PNG, WEBP, textbook photos or screenshots.<br>You can also press <strong>Ctrl+V</strong> anywhere to paste an image!</p>
+                <p class="small text-muted mb-2">Supports JPG, PNG, WEBP, textbook photos or screenshots.<br>You can also press <strong>Ctrl+V</strong> anywhere to paste an image!</p>
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="event.stopPropagation(); loadSampleImage();">
+                  <i class="bi bi-image me-1"></i>Try Sample Syllabus Image
+                </button>
               </div>
             </div>
 
@@ -334,6 +340,51 @@
 
   </main>
 
+  <!-- Problem Statement & Architecture Modal -->
+  <div class="modal fade" id="problemStatementModal" tabindex="-1" aria-labelledby="problemStatementModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content shadow">
+        <div class="modal-header border-bottom">
+          <div>
+            <h5 class="modal-title fw-bold text-dark mb-0" id="problemStatementModalLabel">Project: WikiSyllabus</h5>
+            <small class="text-muted">Wikipedia articles mapped to a syllabus</small>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="alert alert-primary py-2 px-3 mb-3">
+            <strong>Problem Statement:</strong> Intelligent Syllabus-Based Discovery and Mapping of Open Educational Resources Across Wikimedia Projects
+          </div>
+          
+          <p class="text-secondary" style="line-height: 1.6;">
+            Students often struggle to discover relevant, reliable, and well-structured educational resources that align with their academic curricula. While Wikimedia projects such as <strong>Wikipedia</strong>, <strong>Wikibooks</strong>, <strong>Wikiversity</strong>, and <strong>Wiktionary</strong> offer an extensive collection of freely accessible knowledge, these resources are distributed across multiple platforms and are not systematically organised according to academic syllabi.
+          </p>
+          <p class="text-secondary" style="line-height: 1.6;">
+            As a result, students must manually search for individual concepts, identify relevant learning materials, and navigate between different sources to build a comprehensive understanding of their subjects. This fragmented approach makes the learning process time-consuming and limits students' ability to explore interconnected concepts and supplementary educational resources.
+          </p>
+          <p class="text-secondary mb-3" style="line-height: 1.6;">
+            To address this challenge, there is a need for an intelligent, syllabus-driven platform that can process academic syllabi uploaded in various formats (<strong>Image / Photo OCR</strong> and <strong>Text</strong>), automatically extract and organise subjects, units, and topics, and map them to relevant educational resources across user-selected Wikimedia projects. The platform aims to generate a structured, topic-wise learning pathway with curated article recommendations and direct source links, enabling students to access, navigate, and explore open educational knowledge in a more organised, efficient, and meaningful way.
+          </p>
+          
+          <div class="p-3 bg-light rounded border">
+            <h6 class="fw-bold text-dark mb-2"><i class="bi bi-person-check-fill text-success me-1"></i>Project Governance & Credits</h6>
+            <div class="row g-2 small">
+              <div class="col-sm-6">
+                <strong>Lead Author & Creator:</strong> Gautam Kumar Maurya (<a href="https://meta.wikimedia.org/wiki/User:Gautam_Kumar_Maurya" target="_blank">User:Gautam Kumar Maurya</a>)
+              </div>
+              <div class="col-sm-6">
+                <strong>Project Mentor & Advisor:</strong> Suyash Dwivedi (<a href="https://meta.wikimedia.org/wiki/User:Suyash.dwivedi" target="_blank">User:Suyash.dwivedi</a>)
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <footer class="text-center py-4 text-muted small border-top bg-white mt-5">
     <div class="container">
       <p class="mb-1"><strong>WikiSyllabus</strong> — Created & Developed by <strong>Gautam Kumar Maurya</strong> | Project Mentor: <strong>Suyash Dwivedi</strong>.</p>
@@ -415,6 +466,19 @@ Circulatory system, Nervous system, Immune system, Endocrine system`
 
     function handleImageFile(file) {
       if (!file) return;
+
+      // Direct text/markdown file support: load directly into syllabus editor
+      if (file.type === 'text/plain' || file.name.endsWith('.txt') || file.name.endsWith('.md')) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          document.getElementById('syllabusText').value = e.target.result;
+          const textTab = new bootstrap.Tab(document.getElementById('text-tab'));
+          textTab.show();
+        };
+        reader.readAsText(file);
+        return;
+      }
+
       selectedImageFile = file;
 
       const reader = new FileReader();
@@ -427,6 +491,58 @@ Circulatory system, Nervous system, Immune system, Endocrine system`
         document.getElementById('ocrProgressWrapper').classList.add('d-none');
       };
       reader.readAsDataURL(file);
+    }
+
+    // Interactive Sample Syllabus Image generator for quick testing without local files
+    function loadSampleImage() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 800;
+      canvas.height = 420;
+      const ctx = canvas.getContext('2d');
+      
+      // Clean white card background
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      // Top Wikimedia stripe
+      ctx.fillStyle = '#006699';
+      ctx.fillRect(0, 0, canvas.width, 10);
+      
+      // Course Header
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 24px Arial, sans-serif';
+      ctx.fillText('Syllabus: Artificial Intelligence & Machine Learning', 30, 48);
+      
+      // Unit 1
+      ctx.font = 'bold 18px Arial, sans-serif';
+      ctx.fillStyle = '#1e293b';
+      ctx.fillText('Unit 1: Machine Learning Foundations', 30, 95);
+      ctx.font = '16px Arial, sans-serif';
+      ctx.fillStyle = '#475569';
+      ctx.fillText('Supervised learning, Linear regression, Decision tree, Support vector machine', 45, 125);
+      ctx.fillText('Overfitting, Cross-validation, Gradient descent', 45, 155);
+      
+      // Unit 2
+      ctx.font = 'bold 18px Arial, sans-serif';
+      ctx.fillStyle = '#1e293b';
+      ctx.fillText('Unit 2: Neural Networks and Deep Learning', 30, 210);
+      ctx.font = '16px Arial, sans-serif';
+      ctx.fillStyle = '#475569';
+      ctx.fillText('Artificial neural network, Convolutional neural network, Backpropagation', 45, 240);
+      ctx.fillText('Recurrent neural network, Natural language processing', 45, 270);
+      
+      // Unit 3
+      ctx.font = 'bold 18px Arial, sans-serif';
+      ctx.fillStyle = '#1e293b';
+      ctx.fillText('Unit 3: Advanced Architectures', 30, 325);
+      ctx.font = '16px Arial, sans-serif';
+      ctx.fillStyle = '#475569';
+      ctx.fillText('Reinforcement learning, Generative adversarial network, Transformer', 45, 355);
+
+      canvas.toBlob(blob => {
+        const file = new File([blob], 'sample_ai_syllabus.png', { type: 'image/png' });
+        handleImageFile(file);
+      }, 'image/png');
     }
 
     async function startOcr() {
@@ -565,13 +681,16 @@ Circulatory system, Nervous system, Immune system, Endocrine system`
           }
 
           let crossProjectHtml = '';
-          if (t.wikibooks || t.wikiversity || t.commons) {
+          if (t.wikibooks || t.wikiversity || t.wiktionary || t.commons) {
             crossProjectHtml = '<div class="d-flex flex-wrap gap-2 mt-2 pt-2 border-top">';
             if (t.wikibooks) {
               crossProjectHtml += `<a href="${t.wikibooks.url}" target="_blank" class="badge bg-light text-dark border text-decoration-none"><i class="bi bi-book me-1 text-primary"></i>Wikibooks: ${t.wikibooks.title}</a>`;
             }
             if (t.wikiversity) {
               crossProjectHtml += `<a href="${t.wikiversity.url}" target="_blank" class="badge bg-light text-dark border text-decoration-none"><i class="bi bi-mortarboard me-1 text-success"></i>Wikiversity: ${t.wikiversity.title}</a>`;
+            }
+            if (t.wiktionary) {
+              crossProjectHtml += `<a href="${t.wiktionary.url}" target="_blank" class="badge bg-light text-dark border text-decoration-none"><i class="bi bi-spellcheck me-1 text-info"></i>Wiktionary: ${t.wiktionary.title}</a>`;
             }
             if (t.commons) {
               crossProjectHtml += `<a href="${t.commons.url}" target="_blank" class="badge bg-light text-dark border text-decoration-none"><i class="bi bi-images me-1 text-danger"></i>Commons Diagrams</a>`;
@@ -628,6 +747,7 @@ Circulatory system, Nervous system, Immune system, Endocrine system`
           }
           if (t.wikibooks) md += `- **Wikibooks:** [${t.wikibooks.title}](${t.wikibooks.url})\n`;
           if (t.wikiversity) md += `- **Wikiversity:** [${t.wikiversity.title}](${t.wikiversity.url})\n`;
+          if (t.wiktionary) md += `- **Wiktionary:** [${t.wiktionary.title}](${t.wiktionary.url})\n`;
           if (t.commons) md += `- **Commons Media:** [${t.commons.title}](${t.commons.url})\n`;
           md += `\n`;
         });

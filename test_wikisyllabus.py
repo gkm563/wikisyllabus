@@ -35,13 +35,16 @@ class TestWikiSyllabus(unittest.TestCase):
     def test_sitelink_exact_match(self):
         mock_sitelinks = {
             "enwiki": {"title": "Photosynthesis"},
-            "hiwiki": {"title": "प्रकाश-संश्लेषण"}
+            "hiwiki": {"title": "प्रकाश-संश्लेषण"},
+            "enwiktionary": {"title": "photosynthesis"}
         }
         res = self.sitelinks.resolve(mock_sitelinks, target_lang="hi", fallback_lang="en")
         self.assertEqual(res["status"], "EXACT_MATCH")
         self.assertEqual(res["active_lang"], "hi")
         self.assertEqual(res["article_title"], "प्रकाश-संश्लेषण")
         self.assertFalse(res["is_fallback"])
+        self.assertIsNotNone(res["wiktionary"])
+        self.assertEqual(res["wiktionary"]["title"], "photosynthesis")
 
     def test_sitelink_fallback_match(self):
         mock_sitelinks = {

@@ -53,6 +53,7 @@ class WikiSyllabusEngine:
                     "article": None,
                     "wikibooks": None,
                     "wikiversity": None,
+                    "wiktionary": None,
                     "commons": None
                 }
 
@@ -79,6 +80,7 @@ class WikiSyllabusEngine:
                     topic_info["is_fallback"] = resolved["is_fallback"]
                     topic_info["wikibooks"] = resolved["wikibooks"]
                     topic_info["wikiversity"] = resolved["wikiversity"]
+                    topic_info["wiktionary"] = resolved["wiktionary"]
                     topic_info["commons"] = resolved["commons"]
 
                     if resolved["status"] == "EXACT_MATCH":

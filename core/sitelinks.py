@@ -50,6 +50,7 @@ class SitelinkResolver:
             "status_text": "Missing",
             "wikibooks": None,
             "wikiversity": None,
+            "wiktionary": None,
             "commons": None
         }
 
@@ -104,6 +105,22 @@ class SitelinkResolver:
             result["wikiversity"] = {
                 "title": sitelinks[fallback_wv].get("title"),
                 "url": f"https://{fallback_lang}.wikiversity.org/wiki/{sitelinks[fallback_wv].get('title').replace(' ', '_')}",
+                "lang": fallback_lang
+            }
+
+        # Wiktionary (target or fallback)
+        target_wikt = f"{target_lang}wiktionary"
+        fallback_wikt = f"{fallback_lang}wiktionary"
+        if target_wikt in sitelinks:
+            result["wiktionary"] = {
+                "title": sitelinks[target_wikt].get("title"),
+                "url": f"https://{target_lang}.wiktionary.org/wiki/{sitelinks[target_wikt].get('title').replace(' ', '_')}",
+                "lang": target_lang
+            }
+        elif fallback_wikt in sitelinks:
+            result["wiktionary"] = {
+                "title": sitelinks[fallback_wikt].get("title"),
+                "url": f"https://{fallback_lang}.wiktionary.org/wiki/{sitelinks[fallback_wikt].get('title').replace(' ', '_')}",
                 "lang": fallback_lang
             }
 
