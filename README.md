@@ -68,7 +68,7 @@ WikiSyllabus was conceived, architected, and authored by **Gautam Kumar Maurya**
 - **Multilingual Knowledge Discovery with Smart Fallback**:
   - Primary target language selection across 300+ languages (e.g., Hindi `hi`, Bengali `bn`, Marathi `mr`, Tamil `ta`, Telugu `te`, Spanish `es`, French `fr`, German `de`).
   - Automatic alternative/fallback language resolution (e.g., English `en`).
-  - Highlights missing articles in regional languages as **student translation campaigns** for university Wikimedia clubs.
+  - Multi-tier smart fallback: If a concept is not available in your primary language, it seamlessly resolves the article in your alternative language or any available Wikipedia language edition, ensuring students always have quality learning material to read without interruption.
 - **High-Speed Clean Interface**:
   - Purpose-built minimalist design inspired by Wikimedia Toolhub standards.
   - Lightning-fast response times with zero client-side framework bloat.

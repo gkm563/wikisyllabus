@@ -686,10 +686,10 @@
       <!-- Simplified Results Header -->
       <div class="clean-card p-3 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
         <div class="d-flex align-items-center gap-2 flex-wrap">
-          <span class="fw-bold text-dark fs-6" id="resultsSummaryText">Mapped Topics</span>
+          <span class="fw-bold text-dark fs-6" id="resultsSummaryText">Syllabus Reading Pathway</span>
           <span class="badge bg-success-subtle text-success border border-success-subtle" id="statExactBadge">0 in Primary</span>
-          <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle" id="statFallbackBadge">0 in Secondary</span>
-          <span class="badge bg-danger-subtle text-danger border border-danger-subtle" id="statMissingBadge">0 Missing</span>
+          <span class="badge bg-primary-subtle text-primary border border-primary-subtle" id="statFallbackBadge">0 in Alternate / Other</span>
+          <span class="badge bg-light text-secondary border d-none" id="statMissingBadge">0 Reference Only</span>
         </div>
         <div class="d-flex align-items-center gap-2">
           <button class="btn btn-sm btn-outline-dark" onclick="exportMarkdown()"><i class="bi bi-markdown me-1"></i>Markdown</button>
@@ -1039,27 +1039,36 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
 
     // Render Clean Learning Pathway
     function renderResults(data) {
-      if (!data.success) {
-        alert(data.error || 'Failed to parse syllabus.');
+      if (!data || !data.success) {
+        alert(data?.error || 'Failed to parse syllabus. Please verify your syllabus input.');
         return;
       }
 
-      const total = data.stats.total_topics;
-      const exact = data.stats.exact_matches;
-      const fallback = data.stats.fallback_matches;
-      const missing = data.stats.missing_count;
+      const total = data.stats?.total_topics || 0;
+      const exact = data.stats?.exact_matches || 0;
+      const fallback = data.stats?.fallback_matches || 0;
+      const missing = data.stats?.missing_count || 0;
+      const targetName = data.target_lang_name || data.target_lang.toUpperCase();
+      const fallbackName = data.fallback_lang_name || data.fallback_lang.toUpperCase();
 
       const summaryText = document.getElementById('resultsSummaryText');
-      if (summaryText) summaryText.innerText = `Total ${total} Topics`;
+      if (summaryText) summaryText.innerText = `${total} Syllabus Topics`;
 
       const exactBadge = document.getElementById('statExactBadge');
-      if (exactBadge) exactBadge.innerText = `${exact} in ${data.target_lang.toUpperCase()}`;
+      if (exactBadge) exactBadge.innerText = `${exact} in ${targetName}`;
 
       const fallbackBadge = document.getElementById('statFallbackBadge');
-      if (fallbackBadge) fallbackBadge.innerText = `${fallback} in ${data.fallback_lang.toUpperCase()} (Secondary)`;
+      if (fallbackBadge) fallbackBadge.innerText = `${fallback} in Alternate / Other`;
 
       const missingBadge = document.getElementById('statMissingBadge');
-      if (missingBadge) missingBadge.innerText = `${missing} Missing`;
+      if (missingBadge) {
+        if (missing > 0) {
+          missingBadge.innerText = `${missing} Reference Only`;
+          missingBadge.classList.remove('d-none');
+        } else {
+          missingBadge.classList.add('d-none');
+        }
+      }
 
       const container = document.getElementById('unitsContainer');
       container.innerHTML = '';
@@ -1076,9 +1085,9 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
           if (t.status === 'EXACT_MATCH') {
             badgeHtml = `<span class="pill-badge badge-exact-pill"><i class="bi bi-check-circle-fill"></i> ${t.status_text}</span>`;
           } else if (t.status === 'FALLBACK_MATCH') {
-            badgeHtml = `<span class="pill-badge badge-fallback-pill"><i class="bi bi-arrow-repeat"></i> ${t.status_text}</span>`;
+            badgeHtml = `<span class="pill-badge badge-fallback-pill"><i class="bi bi-book-half"></i> ${t.status_text}</span>`;
           } else {
-            badgeHtml = `<span class="pill-badge badge-missing-pill"><i class="bi bi-pencil-square"></i> Translation Opportunity</span>`;
+            badgeHtml = `<span class="pill-badge bg-light text-secondary border"><i class="bi bi-info-circle me-1"></i>Reference Definition</span>`;
           }
 
           let articleHtml = '';
@@ -1092,16 +1101,15 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
                       ${t.article.title} <i class="bi bi-box-arrow-up-right small"></i>
                     </a>
                   </div>
-                  <p class="small text-muted mb-0" style="line-height: 1.45;">${t.article.extract || t.wikidata_desc || 'No summary available.'}</p>
+                  <p class="small text-muted mb-0" style="line-height: 1.45;">${t.article.extract || t.wikidata_desc || 'Article available on Wikipedia.'}</p>
                 </div>
               </div>
             `;
-          } else if (t.status === 'NO_ARTICLE') {
-            const createUrl = `https://${data.target_lang}.wikipedia.org/w/index.php?title=${encodeURIComponent(t.query_topic)}&action=edit`;
+          } else {
             articleHtml = `
-              <div class="mt-2 p-2 rounded bg-light border text-muted small d-flex justify-content-between align-items-center">
-                <span>No article exists yet in ${data.target_lang.toUpperCase()} or ${data.fallback_lang.toUpperCase()}.</span>
-                <a href="${createUrl}" target="_blank" class="btn btn-sm btn-outline-danger py-0 px-2 fw-semibold"><i class="bi bi-plus-lg me-1"></i>Create Article</a>
+              <div class="mt-2 p-2 rounded bg-light border text-muted small">
+                <span class="fw-semibold text-dark me-1"><i class="bi bi-info-circle text-primary me-1"></i>Definition:</span>
+                <span>${t.wikidata_desc || 'Educational topic reference.'}</span>
               </div>
             `;
           }
@@ -1170,32 +1178,50 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
     // Export Options
     function exportMarkdown() {
       if (!currentData) return;
-      let md = `# WikiSyllabus Learning Pathway\n\n`;
-      md += `**Target Language:** ${currentData.target_lang.toUpperCase()} | **Fallback Language:** ${currentData.fallback_lang.toUpperCase()}\n`;
-      md += `**Overall Coverage:** ${currentData.stats.coverage_pct}%\n\n---\n\n`;
+      let md = `# WikiSyllabus Learning Pathway
+
+`;
+      md += `**Target Language:** ${currentData.target_lang_name || currentData.target_lang.toUpperCase()} | **Alternative Language:** ${currentData.fallback_lang_name || currentData.fallback_lang.toUpperCase()}
+`;
+      md += `**Available Articles:** ${currentData.stats?.coverage_pct || 100}%
+
+---
+
+`;
 
       currentData.units.forEach(u => {
-        md += `## ${u.unit_title}\n\n`;
+        md += `## ${u.unit_title}
+
+`;
         u.topics.forEach(t => {
-          const statusMark = t.is_fallback ? '⚠️ (Fallback)' : (t.status === 'EXACT_MATCH' ? '✅' : '❌ (Needs Translation)');
-          md += `### ${statusMark} ${t.query_topic}\n`;
-          if (t.qid) md += `- **Wikidata:** [${t.qid}](${t.wikidata_url})\n`;
+          const statusMark = t.is_fallback ? `📖 (${t.status_text})` : (t.status === 'EXACT_MATCH' ? '✅' : 'ℹ️');
+          md += `### ${statusMark} ${t.query_topic}
+`;
+          if (t.qid) md += `- **Wikidata:** [${t.qid}](${t.wikidata_url})
+`;
           if (t.article) {
-            md += `- **Article:** [${t.article.title}](${t.article.page_url})\n`;
-            md += `- **Summary:** ${t.article.extract}\n`;
+            md += `- **Wikipedia Article:** [${t.article.title}](${t.article.page_url})
+`;
+            md += `- **Overview:** ${t.article.extract}
+`;
           }
-          if (t.wikibooks) md += `- **Wikibooks:** [${t.wikibooks.title}](${t.wikibooks.url})\n`;
-          if (t.wikiversity) md += `- **Wikiversity:** [${t.wikiversity.title}](${t.wikiversity.url})\n`;
-          if (t.wiktionary) md += `- **Wiktionary:** [${t.wiktionary.title}](${t.wiktionary.url})\n`;
-          if (t.commons) md += `- **Commons Media:** [${t.commons.title}](${t.commons.url})\n`;
-          md += `\n`;
+          if (t.wikibooks) md += `- **Wikibooks:** [${t.wikibooks.title}](${t.wikibooks.url})
+`;
+          if (t.wikiversity) md += `- **Wikiversity:** [${t.wikiversity.title}](${t.wikiversity.url})
+`;
+          if (t.wiktionary) md += `- **Wiktionary:** [${t.wiktionary.title}](${t.wiktionary.url})
+`;
+          if (t.commons) md += `- **Commons Media:** [${t.commons.title}](${t.commons.url})
+`;
+          md += `
+`;
         });
       });
 
       const blob = new Blob([md], { type: 'text/markdown' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'wikisyllabus_learning_pathway.md';
+      a.download = 'wikisyllabus_study_guide.md';
       a.click();
     }
 
@@ -1204,7 +1230,7 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
       const blob = new Blob([JSON.stringify(currentData, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'wikisyllabus_data.json';
+      a.download = 'wikisyllabus_study_guide.json';
       a.click();
     }
 

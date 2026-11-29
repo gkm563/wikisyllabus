@@ -38,10 +38,12 @@ class WikiSyllabusEngine:
             "commons": None
         }
 
-        # Step 1: Resolve Wikidata QID
+        # Step 1: Resolve Wikidata QID (try target lang, fallback lang, then English)
         entity = self.wikidata.search_entity(topic_name, language=target_lang)
         if not entity and target_lang != fallback_lang:
             entity = self.wikidata.search_entity(topic_name, language=fallback_lang)
+        if not entity and target_lang != "en" and fallback_lang != "en":
+            entity = self.wikidata.search_entity(topic_name, language="en")
 
         if entity:
             qid = entity["id"]
@@ -71,6 +73,16 @@ class WikiSyllabusEngine:
                     lang=resolved["active_lang"]
                 )
                 topic_info["article"] = summary
+            elif topic_info["wikidata_desc"]:
+                # Provide definition from Wikidata so reader always has study reference
+                topic_info["article"] = {
+                    "title": topic_info["wikidata_label"] or topic_name,
+                    "display_title": topic_info["wikidata_label"] or topic_name,
+                    "extract": f"{topic_info['wikidata_label'] or topic_name}: {topic_info['wikidata_desc']}",
+                    "description": "Wikidata Reference Definition",
+                    "page_url": topic_info["wikidata_url"],
+                    "thumbnail_url": None
+                }
 
         return topic_info
 
@@ -150,16 +162,23 @@ class WikiSyllabusEngine:
                 "topics": topics_data
             })
 
+        target_name = self.sitelinks.LANGUAGE_NAMES.get(target_lang, target_lang.upper())
+        fallback_name = self.sitelinks.LANGUAGE_NAMES.get(fallback_lang, fallback_lang.upper())
+        articles_available = exact_matches + fallback_matches
+
         return {
             "success": True,
             "target_lang": target_lang,
+            "target_lang_name": target_name,
             "fallback_lang": fallback_lang,
+            "fallback_lang_name": fallback_name,
             "stats": {
                 "total_topics": total_topics,
                 "exact_matches": exact_matches,
                 "fallback_matches": fallback_matches,
+                "articles_available": articles_available,
                 "missing_count": missing_count,
-                "coverage_pct": round(((exact_matches + fallback_matches) / total_topics * 100), 1) if total_topics else 0
+                "coverage_pct": round((articles_available / total_topics * 100), 1) if total_topics else 0
             },
             "units": processed_units
         }

@@ -77,6 +77,18 @@ class TestWikiSyllabus(unittest.TestCase):
         self.assertTrue(res["is_fallback"])
         self.assertIsNotNone(res["wikibooks"])
 
+    def test_universal_multilingual_reading_fallback(self):
+        # Concept exists only in French, target is Hindi, fallback is Marathi
+        mock_sitelinks = {
+            "frwiki": {"title": "Mécanique quantique"}
+        }
+        res = self.sitelinks.resolve(mock_sitelinks, "hi", "mr")
+        self.assertEqual(res["article_title"], "Mécanique quantique")
+        self.assertEqual(res["status"], "FALLBACK_MATCH")
+        self.assertEqual(res["active_lang"], "fr")
+        self.assertEqual(res["status_text"], "Available in French")
+        self.assertTrue(res["is_fallback"])
+
     def test_wikidata_search_real(self):
         # Integration test with live Wikidata
         res = self.wikidata.search_entity("Photosynthesis")
