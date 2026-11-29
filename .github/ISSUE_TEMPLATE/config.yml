@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: WikiSyllabus Security Vulnerability Reporting
+    url: mailto:gkmwin563@gmail.com
+    about: Please report security vulnerabilities privately via email to Gautam Kumar Maurya.
+  - name: Wikimedia Toolhub Registry
+    url: https://toolhub.wikimedia.org
+    about: Discover Wikimedia developer ecosystem tools and community projects.
