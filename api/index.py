@@ -74,6 +74,7 @@ class handler(BaseHTTPRequestHandler):
             ).strip()
             lang = data.get('target_lang') or data.get('lang') or 'en'
             fallback_lang = data.get('fallback_lang') or 'en'
+            cross_lang = data.get('cross_lang') or data.get('cross_check_lang') or 'es'
 
             if not syllabus:
                 self.send_response(400)
@@ -89,7 +90,8 @@ class handler(BaseHTTPRequestHandler):
             result = engine.process_syllabus(
                 raw_text=syllabus,
                 target_lang=lang,
-                fallback_lang=fallback_lang
+                fallback_lang=fallback_lang,
+                cross_lang=cross_lang
             )
             self.send_response(200)
             self.send_header('Content-Type', 'application/json; charset=utf-8')

@@ -64,6 +64,7 @@ class WikiSyllabusHandler(BaseHTTPRequestHandler):
                 ).strip()
                 target_lang = payload.get("target_lang") or payload.get("lang") or "en"
                 fallback_lang = payload.get("fallback_lang") or "en"
+                cross_lang = payload.get("cross_lang") or payload.get("cross_check_lang") or "es"
 
                 if not raw_text:
                     self._send_json({
@@ -75,7 +76,8 @@ class WikiSyllabusHandler(BaseHTTPRequestHandler):
                 result = engine.process_syllabus(
                     raw_text=raw_text,
                     target_lang=target_lang,
-                    fallback_lang=fallback_lang
+                    fallback_lang=fallback_lang,
+                    cross_lang=cross_lang
                 )
                 self._send_json(result)
             except Exception as e:

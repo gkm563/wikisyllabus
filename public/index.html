@@ -316,6 +316,50 @@
       color: #0f172a;
     }
 
+    .badge-featured-pill {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    .badge-good-pill {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .quality-highlight-banner {
+      background: #fffbeb;
+      border-color: #fde68a !important;
+      box-shadow: 0 1px 3px rgba(245, 158, 11, 0.08);
+    }
+
+    .comparison-chip {
+      background: #f8fafc;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .comparison-chip:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+      transform: translateY(-1px);
+    }
+
+    .comparison-chip.current-active-wiki {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+
     .article-thumb {
       width: 105px;
       height: 85px;
@@ -609,7 +653,7 @@
 
       <!-- Simple Language Selection & Action -->
       <div class="row g-3 align-items-end mt-3 pt-3 border-top">
-        <div class="col-md-5">
+        <div class="col-lg-3 col-md-6">
           <label for="targetLang" class="form-label fw-semibold text-dark small mb-1">
             <i class="bi bi-translate text-primary me-1"></i> Primary Language:
           </label>
@@ -642,21 +686,50 @@
           </select>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-lg-3 col-md-6">
           <label for="fallbackLang" class="form-label fw-semibold text-dark small mb-1">
-            <i class="bi bi-arrow-repeat text-warning me-1"></i> Alternative / Secondary Language:
+            <i class="bi bi-arrow-repeat text-warning me-1"></i> Alternative Language:
           </label>
           <select id="fallbackLang" class="form-select">
             <option value="en" selected>English</option>
             <option value="hi">Hindi (हिन्दी)</option>
             <option value="bn">Bengali (বাংলা)</option>
+            <option value="mr">Marathi (मराठी)</option>
+            <option value="ta">Tamil (தமிழ்)</option>
+            <option value="te">Telugu (తెలుగు)</option>
             <option value="es">Spanish (Español)</option>
             <option value="fr">French (Français)</option>
             <option value="de">German (Deutsch)</option>
           </select>
         </div>
 
-        <div class="col-md-3">
+        <div class="col-lg-3 col-md-6">
+          <label for="crossLang" class="form-label fw-semibold text-dark small mb-1">
+            <i class="bi bi-patch-check-fill text-info me-1"></i> Cross-Check Language:
+          </label>
+          <select id="crossLang" class="form-select">
+            <optgroup label="Compare with Global Editions">
+              <option value="es" selected>Spanish (Español)</option>
+              <option value="en">English</option>
+              <option value="fr">French (Français)</option>
+              <option value="de">German (Deutsch)</option>
+              <option value="ru">Russian (Русский)</option>
+              <option value="zh">Chinese (中文)</option>
+              <option value="ja">Japanese (日本語)</option>
+              <option value="ar">Arabic (العربية)</option>
+            </optgroup>
+            <optgroup label="Compare with Regional Editions">
+              <option value="hi">Hindi (हिन्दी)</option>
+              <option value="bn">Bengali (বাংলা)</option>
+              <option value="mr">Marathi (मराठी)</option>
+              <option value="ta">Tamil (தமிழ்)</option>
+              <option value="te">Telugu (తెలుగు)</option>
+              <option value="sa">Sanskrit (संस्कृतम्)</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
           <button id="processBtn" class="btn btn-action-primary w-100" onclick="processSyllabus()">
             <i class="bi bi-lightning-charge-fill me-1"></i> Map Syllabus
           </button>
@@ -989,8 +1062,9 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
 
       const targetLang = document.getElementById('targetLang').value;
       const fallbackLang = document.getElementById('fallbackLang').value;
+      const crossLang = document.getElementById('crossLang') ? document.getElementById('crossLang').value : 'es';
 
-      const cacheKey = `${targetLang}|${fallbackLang}|${text}`;
+      const cacheKey = `${targetLang}|${fallbackLang}|${crossLang}|${text}`;
       if (clientCache.has(cacheKey)) {
         currentData = clientCache.get(cacheKey);
         renderResults(currentData);
@@ -1015,7 +1089,9 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
             text: text,
             lang: targetLang,
             target_lang: targetLang,
-            fallback_lang: fallbackLang
+            fallback_lang: fallbackLang,
+            cross_lang: crossLang,
+            cross_check_lang: crossLang
           })
         });
 
@@ -1090,6 +1166,28 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
             badgeHtml = `<span class="pill-badge bg-light text-secondary border"><i class="bi bi-info-circle me-1"></i>Reference Definition</span>`;
           }
 
+          if (t.quality && t.quality.is_high_quality) {
+            badgeHtml += ` <span class="pill-badge ${t.quality.tier === 'FEATURED' ? 'badge-featured-pill' : 'badge-good-pill'} ms-1"><i class="bi bi-patch-check-fill"></i> ${t.quality.badge_name}</span>`;
+          }
+
+          let highlightHtml = '';
+          if (t.quality_highlight && (!t.quality_highlight.is_current || (t.quality && !t.quality.is_high_quality))) {
+            const h = t.quality_highlight;
+            highlightHtml = `
+              <div class="quality-highlight-banner mb-2 p-2 rounded border d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="badge ${h.tier === 'FEATURED' ? 'bg-warning text-dark' : 'bg-success text-white'} px-2 py-1">${h.icon} ${h.badge_name}</span>
+                  <span class="small fw-semibold text-dark">
+                    High-quality peer-reviewed article available in <strong>${h.lang_name} Wikipedia</strong>
+                  </span>
+                </div>
+                <a href="${h.url}" target="_blank" class="btn btn-sm btn-outline-dark py-1 px-2 fw-semibold text-nowrap">
+                  Read ${h.lang_name} Edition <i class="bi bi-box-arrow-up-right small ms-1"></i>
+                </a>
+              </div>
+            `;
+          }
+
           let articleHtml = '';
           if (t.article) {
             articleHtml = `
@@ -1132,6 +1230,29 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
             crossProjectHtml += '</div>';
           }
 
+          let crossCheckHtml = '';
+          if (t.compared_wikis && t.compared_wikis.length > 0) {
+            crossCheckHtml = `
+              <div class="cross-check-section mt-2 pt-2 border-top">
+                <div class="d-flex align-items-center justify-content-between mb-1">
+                  <small class="fw-bold text-muted">
+                    <i class="bi bi-globe2 me-1 text-primary"></i>Cross-Check Across 5 Wikipedias:
+                  </small>
+                  <small class="text-muted" style="font-size: 0.72rem;">Compare coverage & depth</small>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                  ${t.compared_wikis.map(w => `
+                    <a href="${w.url}" target="_blank" class="comparison-chip ${w.is_current ? 'current-active-wiki' : ''}" title="${w.title} (${w.quality.badge_name})">
+                      <span class="fw-semibold">${w.lang_name}</span>
+                      ${w.quality.is_high_quality ? `<span class="badge ${w.quality.tier === 'FEATURED' ? 'bg-warning text-dark' : 'bg-success text-white'} ms-1 py-0 px-1" style="font-size: 0.68rem;">${w.quality.icon} ${w.quality.badge_name}</span>` : ''}
+                      <i class="bi bi-box-arrow-up-right ms-1 text-muted" style="font-size: 0.65rem;"></i>
+                    </a>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          }
+
           topicsHtml += `
             <div class="concept-card ${cardClass}" data-topic-name="${t.query_topic.toLowerCase()}">
               <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-1">
@@ -1141,8 +1262,10 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
                 </div>
                 <div>${badgeHtml}</div>
               </div>
+              ${highlightHtml}
               ${articleHtml}
               ${crossProjectHtml}
+              ${crossCheckHtml}
             </div>
           `;
         });

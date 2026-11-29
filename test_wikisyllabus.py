@@ -102,5 +102,39 @@ class TestWikiSyllabus(unittest.TestCase):
         self.assertEqual(len(result["units"]), 1)
         self.assertEqual(result["stats"]["total_topics"], 1)
 
+    def test_quality_badges_and_cross_check_wikis(self):
+        mock_sitelinks = {
+            "hiwiki": {"title": "प्रकाश-संश्लेषण", "badges": ["Q17437796"]}, # Featured Article
+            "enwiki": {"title": "Photosynthesis", "badges": ["Q17437798"]},   # Good Article
+            "eswiki": {"title": "Fotosíntesis", "badges": []},
+            "frwiki": {"title": "Photosynthèse", "badges": []},
+            "dewiki": {"title": "Photosynthese", "badges": []},
+            "ruwiki": {"title": "Фотосинтез", "badges": []}
+        }
+        res = self.sitelinks.resolve(mock_sitelinks, target_lang="hi", fallback_lang="en", cross_lang="es")
+        self.assertTrue(res["quality"]["is_high_quality"])
+        self.assertEqual(res["quality"]["tier"], "FEATURED")
+        self.assertEqual(res["quality"]["badge_name"], "Featured Article")
+        self.assertEqual(len(res["compared_wikis"]), 5)
+        self.assertIsNotNone(res["quality_highlight"])
+        self.assertIn(res["quality_highlight"]["tier"], ["FEATURED", "GOOD"])
+
+    def test_engine_process_with_cross_check(self):
+        text = "Unit 1: Physics\nQuantum mechanics"
+        result = self.engine.process_syllabus(
+            text,
+            target_lang="hi",
+            fallback_lang="en",
+            cross_lang="es"
+        )
+        self.assertTrue(result["success"])
+        self.assertEqual(result["cross_lang"], "es")
+        self.assertEqual(result["cross_lang_name"], "Spanish")
+        topic = result["units"][0]["topics"][0]
+        self.assertIn("compared_wikis", topic)
+        self.assertIn("quality", topic)
+        self.assertIn("quality_highlight", topic)
+        self.assertGreaterEqual(len(topic["compared_wikis"]), 1)
+
 if __name__ == "__main__":
     unittest.main()

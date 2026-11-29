@@ -1,14 +1,17 @@
 """
-Main WikiSyllabus Processing Engine
-Orchestrates parser, Wikidata QID resolver, sitelink mapper, and summary fetcher.
+WikiSyllabus Core Orchestration Engine
+Coordinates syllabus parsing, parallel Wikidata reconciliation, sitelink resolution,
+peer-reviewed quality assessments, and MediaWiki article retrieval with bounded thread pools.
 """
 
-from typing import List, Dict, Any
 from concurrent.futures import ThreadPoolExecutor
-from .parser import SyllabusParser
-from .wikidata import WikidataResolver
-from .sitelinks import SitelinkResolver
-from .summary import WikimediaSummaryFetcher
+from typing import Dict, Any, List
+
+from core.parser import SyllabusParser
+from core.wikidata import WikidataResolver
+from core.sitelinks import SitelinkResolver
+from core.summary import WikimediaSummaryFetcher
+
 
 class WikiSyllabusEngine:
     def __init__(self):
@@ -17,11 +20,18 @@ class WikiSyllabusEngine:
         self.sitelinks = SitelinkResolver()
         self.summary_fetcher = WikimediaSummaryFetcher()
 
-    def _resolve_single_topic(self, topic_name: str, target_lang: str, fallback_lang: str) -> Dict[str, Any]:
+    def _resolve_single_topic(
+        self,
+        topic_name: str,
+        target_lang: str = "hi",
+        fallback_lang: str = "en",
+        cross_lang: str = "es"
+    ) -> Dict[str, Any]:
         """
-        Resolves a single syllabus topic to Wikidata entity, sitelinks, and rich summary.
+        Resolves a single topic against Wikidata and determines multilingual Wikipedia
+        resources, 5-language cross-checks, and peer-reviewed quality ratings.
         """
-        topic_info = {
+        topic_info: Dict[str, Any] = {
             "query_topic": topic_name,
             "qid": None,
             "wikidata_label": None,
@@ -31,6 +41,9 @@ class WikiSyllabusEngine:
             "status_text": "Not matched in Wikidata",
             "badge_class": "badge-danger",
             "is_fallback": False,
+            "quality": {"is_high_quality": False, "tier": "STANDARD", "badge_name": "Standard Article", "icon": "📄"},
+            "compared_wikis": [],
+            "quality_highlight": None,
             "article": None,
             "wikibooks": None,
             "wikiversity": None,
@@ -38,11 +51,13 @@ class WikiSyllabusEngine:
             "commons": None
         }
 
-        # Step 1: Resolve Wikidata QID (try target lang, fallback lang, then English)
+        # Step 1: Resolve Wikidata QID (try target lang, fallback lang, cross lang, then English)
         entity = self.wikidata.search_entity(topic_name, language=target_lang)
         if not entity and target_lang != fallback_lang:
             entity = self.wikidata.search_entity(topic_name, language=fallback_lang)
-        if not entity and target_lang != "en" and fallback_lang != "en":
+        if not entity and target_lang != cross_lang and fallback_lang != cross_lang:
+            entity = self.wikidata.search_entity(topic_name, language=cross_lang)
+        if not entity and target_lang != "en" and fallback_lang != "en" and cross_lang != "en":
             entity = self.wikidata.search_entity(topic_name, language="en")
 
         if entity:
@@ -55,12 +70,20 @@ class WikiSyllabusEngine:
             # Step 2: Get Sitelinks across Wikimedia
             sitelinks = self.wikidata.get_entity_sitelinks(qid)
 
-            # Step 3: Multilingual Sitelink Resolution with Fallback
-            resolved = self.sitelinks.resolve(sitelinks, target_lang=target_lang, fallback_lang=fallback_lang)
+            # Step 3: Multilingual Sitelink Resolution with Quality & 5-Wiki Cross-Checking
+            resolved = self.sitelinks.resolve(
+                sitelinks,
+                target_lang=target_lang,
+                fallback_lang=fallback_lang,
+                cross_lang=cross_lang
+            )
             topic_info["status"] = resolved["status"]
             topic_info["status_text"] = resolved["status_text"]
             topic_info["badge_class"] = resolved["badge_class"]
             topic_info["is_fallback"] = resolved["is_fallback"]
+            topic_info["quality"] = resolved["quality"]
+            topic_info["compared_wikis"] = resolved["compared_wikis"]
+            topic_info["quality_highlight"] = resolved["quality_highlight"]
             topic_info["wikibooks"] = resolved["wikibooks"]
             topic_info["wikiversity"] = resolved["wikiversity"]
             topic_info["wiktionary"] = resolved["wiktionary"]
@@ -86,7 +109,13 @@ class WikiSyllabusEngine:
 
         return topic_info
 
-    def process_syllabus(self, raw_text: str, target_lang: str = "hi", fallback_lang: str = "en") -> Dict[str, Any]:
+    def process_syllabus(
+        self,
+        raw_text: str,
+        target_lang: str = "hi",
+        fallback_lang: str = "en",
+        cross_lang: str = "es"
+    ) -> Dict[str, Any]:
         """
         Processes a raw academic syllabus and generates a mapped Wikimedia pathway.
         Uses concurrent thread pool to resolve topics in parallel for maximum speed.
@@ -109,7 +138,7 @@ class WikiSyllabusEngine:
         worker_count = min(8, max(1, len(unique_topic_names)))
         with ThreadPoolExecutor(max_workers=worker_count) as executor:
             future_to_topic = {
-                executor.submit(self._resolve_single_topic, name, target_lang, fallback_lang): name
+                executor.submit(self._resolve_single_topic, name, target_lang, fallback_lang, cross_lang): name
                 for name in unique_topic_names
             }
             for future in future_to_topic:
@@ -127,6 +156,9 @@ class WikiSyllabusEngine:
                         "status_text": "Failed to resolve",
                         "badge_class": "badge-danger",
                         "is_fallback": False,
+                        "quality": {"is_high_quality": False, "tier": "STANDARD", "badge_name": "Standard Article", "icon": "📄"},
+                        "compared_wikis": [],
+                        "quality_highlight": None,
                         "article": None,
                         "wikibooks": None,
                         "wikiversity": None,
@@ -146,7 +178,7 @@ class WikiSyllabusEngine:
 
             for topic_name in unit["topics"]:
                 total_topics += 1
-                topic_info = topic_cache.get(topic_name) or self._resolve_single_topic(topic_name, target_lang, fallback_lang)
+                topic_info = topic_cache.get(topic_name) or self._resolve_single_topic(topic_name, target_lang, fallback_lang, cross_lang)
 
                 if topic_info["status"] == "EXACT_MATCH":
                     exact_matches += 1
@@ -164,6 +196,7 @@ class WikiSyllabusEngine:
 
         target_name = self.sitelinks.LANGUAGE_NAMES.get(target_lang, target_lang.upper())
         fallback_name = self.sitelinks.LANGUAGE_NAMES.get(fallback_lang, fallback_lang.upper())
+        cross_name = self.sitelinks.LANGUAGE_NAMES.get(cross_lang, cross_lang.upper())
         articles_available = exact_matches + fallback_matches
 
         return {
@@ -172,6 +205,8 @@ class WikiSyllabusEngine:
             "target_lang_name": target_name,
             "fallback_lang": fallback_lang,
             "fallback_lang_name": fallback_name,
+            "cross_lang": cross_lang,
+            "cross_lang_name": cross_name,
             "stats": {
                 "total_topics": total_topics,
                 "exact_matches": exact_matches,
