@@ -7,6 +7,8 @@
   <link rel="icon" href="https://upload.wikimedia.org/wikipedia/commons/6/63/Wikipedia-logo.png">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --wm-blue: #006699;
@@ -93,6 +95,37 @@
       background: var(--wm-blue-dark);
       color: white;
     }
+    .dropzone-box {
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 30px 20px;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .dropzone-box:hover, .dropzone-box.dragover {
+      border-color: var(--wm-blue);
+      background: #f0f9ff;
+    }
+    .nav-pills .nav-link {
+      color: #475569;
+      border: 1px solid #e2e8f0;
+      margin-right: 8px;
+      border-radius: 20px;
+      padding: 6px 18px;
+    }
+    .nav-pills .nav-link.active {
+      background-color: var(--wm-blue);
+      color: white;
+      border-color: var(--wm-blue);
+    }
+    .image-preview-box {
+      max-height: 240px;
+      border-radius: 8px;
+      object-fit: contain;
+      border: 1px solid #cbd5e1;
+    }
   </style>
 </head>
 <body>
@@ -122,22 +155,89 @@
   <!-- Main Container -->
   <main class="container my-4">
 
-    <!-- Input Section -->
+    <!-- Input Section Card -->
     <div class="card p-4 mb-4">
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <h5 class="fw-bold mb-0"><i class="bi bi-journal-text text-primary me-2"></i>Enter Your Academic Syllabus</h5>
-        <div class="d-flex gap-2">
-          <button class="btn btn-sm btn-outline-secondary" onclick="loadSample('physics')"><i class="bi bi-magic me-1"></i>Physics Sample</button>
-          <button class="btn btn-sm btn-outline-secondary" onclick="loadSample('cs')"><i class="bi bi-cpu me-1"></i>Computer Science Sample</button>
-          <button class="btn btn-sm btn-outline-secondary" onclick="loadSample('bio')"><i class="bi bi-flower1 me-1"></i>Biology Sample</button>
+        <h5 class="fw-bold mb-0"><i class="bi bi-journal-text text-primary me-2"></i>Provide Your Academic Syllabus</h5>
+        
+        <!-- Input Format Tabs -->
+        <ul class="nav nav-pills" id="inputTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="text-tab" data-bs-toggle="pill" data-bs-target="#text-pane" type="button" role="tab">
+              <i class="bi bi-textarea-t me-1"></i> Text / Paste
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="image-tab" data-bs-toggle="pill" data-bs-target="#image-pane" type="button" role="tab">
+              <i class="bi bi-camera me-1"></i> Image / Photo (OCR)
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Tab Panes -->
+      <div class="tab-content" id="inputTabContent">
+
+        <!-- 1. Text Input Pane -->
+        <div class="tab-pane fade show active" id="text-pane" role="tabpanel">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <small class="text-muted">Type or paste your syllabus text with units or topics:</small>
+            <div class="d-flex gap-2">
+              <button class="btn btn-sm btn-outline-secondary" onclick="loadSample('physics')"><i class="bi bi-magic me-1"></i>Physics</button>
+              <button class="btn btn-sm btn-outline-secondary" onclick="loadSample('cs')"><i class="bi bi-cpu me-1"></i>Computer Science</button>
+              <button class="btn btn-sm btn-outline-secondary" onclick="loadSample('bio')"><i class="bi bi-flower1 me-1"></i>Biology</button>
+            </div>
+          </div>
+          <div class="mb-3">
+            <textarea id="syllabusText" class="form-control" rows="7" placeholder="Paste your syllabus text here with Units or Chapters and topic lists...&#10;Example:&#10;Unit 1: Quantum Mechanics&#10;Wave-particle duality, Schrödinger equation, Uncertainty principle"></textarea>
+          </div>
         </div>
+
+        <!-- 2. Image Input Pane (OCR) -->
+        <div class="tab-pane fade" id="image-pane" role="tabpanel">
+          <div class="row g-3 mb-3">
+            <div class="col-lg-6">
+              <div class="dropzone-box" id="dropzone" onclick="document.getElementById('imageFileInput').click()">
+                <input type="file" id="imageFileInput" accept="image/*" class="d-none" onchange="handleImageFile(this.files[0])">
+                <i class="bi bi-cloud-arrow-up display-5 text-primary"></i>
+                <h6 class="fw-bold mt-2 mb-1">Click to upload syllabus image or drag & drop</h6>
+                <p class="small text-muted mb-0">Supports JPG, PNG, WEBP, textbook photos or screenshots.<br>You can also press <strong>Ctrl+V</strong> anywhere to paste an image!</p>
+              </div>
+            </div>
+
+            <div class="col-lg-6">
+              <div id="imagePreviewContainer" class="p-3 border rounded bg-light text-center h-100 d-flex flex-column justify-content-center align-items-center">
+                <div id="noImagePrompt" class="text-muted small">
+                  <i class="bi bi-image display-6 d-block mb-1 text-secondary"></i>
+                  No image selected yet.
+                </div>
+                <img id="imagePreview" class="image-preview-box d-none mb-2" alt="Syllabus Preview">
+                <div id="ocrControls" class="d-none w-100 mt-2">
+                  <div class="d-flex gap-2 justify-content-center align-items-center mb-2">
+                    <label class="small fw-semibold text-muted mb-0">OCR Language:</label>
+                    <select id="ocrLang" class="form-select form-select-sm w-auto">
+                      <option value="eng" selected>English (eng)</option>
+                      <option value="hin">Hindi (hin)</option>
+                      <option value="eng+hin">English + Hindi</option>
+                    </select>
+                    <button class="btn btn-sm btn-primary" onclick="startOcr()"><i class="bi bi-search me-1"></i>Scan & Extract Text</button>
+                  </div>
+                  <div id="ocrProgressWrapper" class="d-none">
+                    <div class="progress" style="height: 18px;">
+                      <div id="ocrProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-success" style="width: 0%">0%</div>
+                    </div>
+                    <small id="ocrStatusText" class="text-muted mt-1 d-block">Initializing OCR engine...</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
 
-      <div class="mb-3">
-        <textarea id="syllabusText" class="form-control" rows="7" placeholder="Paste your syllabus text here with Units or Chapters and topic lists... (e.g. Unit 1: Quantum Mechanics - Wave-particle duality, Schrödinger equation, Uncertainty principle)"></textarea>
-      </div>
-
-      <div class="row g-3 align-items-end">
+      <!-- Language & Mapping Controls -->
+      <div class="row g-3 align-items-end pt-3 border-top">
         <div class="col-md-4">
           <label class="form-label fw-semibold"><i class="bi bi-translate text-success me-1"></i>Primary Target Language</label>
           <select id="targetLang" class="form-select">
@@ -168,7 +268,7 @@
             <option value="es">Spanish (Español)</option>
             <option value="fr">French (Français)</option>
           </select>
-          <small class="text-muted d-block mt-1">Used when the concept has no article in your primary language.</small>
+          <small class="text-muted d-block mt-1">Used if the concept has no article in your primary language.</small>
         </div>
 
         <div class="col-md-4 text-md-end">
@@ -243,6 +343,7 @@
 
   <script>
     let currentData = null;
+    let selectedImageFile = null;
 
     const SAMPLES = {
       physics: `Unit 1: Quantum Physics
@@ -272,6 +373,113 @@ Circulatory system, Nervous system, Immune system, Endocrine system`
 
     function loadSample(key) {
       document.getElementById('syllabusText').value = SAMPLES[key] || '';
+      const textTab = new bootstrap.Tab(document.getElementById('text-tab'));
+      textTab.show();
+    }
+
+    // Drag and Drop & File Upload handling
+    const dropzone = document.getElementById('dropzone');
+    ['dragenter', 'dragover'].forEach(name => {
+      dropzone.addEventListener(name, (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach(name => {
+      dropzone.addEventListener(name, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+      });
+    });
+    dropzone.addEventListener('drop', (e) => {
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleImageFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    // Paste handler for Ctrl+V image upload
+    window.addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items;
+      if (items) {
+        for (let item of items) {
+          if (item.type.indexOf('image') !== -1) {
+            const file = item.getAsFile();
+            const imgTab = new bootstrap.Tab(document.getElementById('image-tab'));
+            imgTab.show();
+            handleImageFile(file);
+            break;
+          }
+        }
+      }
+    });
+
+    function handleImageFile(file) {
+      if (!file) return;
+      selectedImageFile = file;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const preview = document.getElementById('imagePreview');
+        preview.src = e.target.result;
+        preview.classList.remove('d-none');
+        document.getElementById('noImagePrompt').classList.add('d-none');
+        document.getElementById('ocrControls').classList.remove('d-none');
+        document.getElementById('ocrProgressWrapper').classList.add('d-none');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function startOcr() {
+      if (!selectedImageFile) {
+        alert('Please choose or drop an image first!');
+        return;
+      }
+
+      const ocrLang = document.getElementById('ocrLang').value;
+      const progressWrapper = document.getElementById('ocrProgressWrapper');
+      const progressBar = document.getElementById('ocrProgressBar');
+      const statusText = document.getElementById('ocrStatusText');
+
+      progressWrapper.classList.remove('d-none');
+      progressBar.style.width = '10%';
+      progressBar.innerText = '10%';
+      statusText.innerText = 'Initializing OCR Worker...';
+
+      try {
+        const worker = await Tesseract.createWorker(ocrLang, 1, {
+          logger: m => {
+            if (m.status === 'recognizing text') {
+              const pct = Math.round((m.progress || 0) * 100);
+              progressBar.style.width = pct + '%';
+              progressBar.innerText = pct + '%';
+              statusText.innerText = `Recognizing text... (${pct}%)`;
+            } else {
+              statusText.innerText = m.status;
+            }
+          }
+        });
+
+        const ret = await worker.recognize(selectedImageFile);
+        await worker.terminate();
+
+        const extracted = ret.data.text.trim();
+        progressBar.style.width = '100%';
+        progressBar.innerText = '100%';
+        statusText.innerText = 'Extraction complete! Text copied to editor.';
+
+        // Populate the syllabus text area
+        document.getElementById('syllabusText').value = extracted;
+
+        // Switch to text tab so user can review the recognized syllabus
+        setTimeout(() => {
+          const textTab = new bootstrap.Tab(document.getElementById('text-tab'));
+          textTab.show();
+        }, 800);
+
+      } catch (err) {
+        alert('OCR Error: ' + err.message);
+        statusText.innerText = 'OCR Failed: ' + err.message;
+      }
     }
 
     async function processSyllabus() {
@@ -280,7 +488,7 @@ Circulatory system, Nervous system, Immune system, Endocrine system`
       const fallbackLang = document.getElementById('fallbackLang').value;
 
       if (!text) {
-        alert('Please enter or paste your syllabus text first!');
+        alert('Please enter text or upload an image syllabus first!');
         return;
       }
 
