@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>WikiSyllabus — Academic Curricula Mapped to Wikimedia Knowledge</title>
-  <link rel="icon" href="https://upload.wikimedia.org/wikipedia/commons/6/63/Wikipedia-logo.png">
+  <link rel="icon" href="/logo.png">
   
   <!-- Inter Google Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -59,9 +59,11 @@
     }
 
     .brand-logo {
-      width: 38px;
-      height: 38px;
-      object-fit: contain;
+      width: 40px;
+      height: 40px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--wm-border);
     }
 
     .brand-title {
@@ -585,7 +587,7 @@
   <header class="top-navbar">
     <div class="container py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div class="d-flex align-items-center gap-2">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/7/77/Wikimedia_Community_Logo.svg" alt="Wikimedia" class="brand-logo">
+        <img src="/logo.png" alt="WikiSyllabus Logo" class="brand-logo shadow-sm">
         <div>
           <div class="d-flex align-items-center gap-2">
             <span class="brand-title">WikiSyllabus</span>
