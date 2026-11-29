@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  wikisyllabus:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wikisyllabus-app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - PYTHONUNBUFFERED=1
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
