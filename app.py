@@ -7,7 +7,7 @@ Compatible with standard Python http.server, WSGI (Gunicorn), and Toolforge.
 import sys
 import os
 import json
-from http.server import HTTPServer, BaseHTTPRequestHandler
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 import urllib.parse
 
 # Ensure core package is in sys.path
@@ -89,7 +89,8 @@ class WikiSyllabusHandler(BaseHTTPRequestHandler):
 
 def run(port: int = 8000):
     server_address = ('', port)
-    httpd = HTTPServer(server_address, WikiSyllabusHandler)
+    httpd = ThreadingHTTPServer(server_address, WikiSyllabusHandler)
+    httpd.daemon_threads = True
     print(f"=======================================================")
     print(f" WikiSyllabus Server running at http://localhost:{port}/")
     print(f"=======================================================")
