@@ -445,6 +445,130 @@
       100% { background-position: -200% 0; }
     }
 
+    /* Horizontal Scrollable Ribbon for Mobile */
+    .scroll-ribbon {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding: 4px 2px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .scroll-ribbon::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Mobile Responsive Optimizations */
+    @media (max-width: 768px) {
+      body {
+        font-size: 0.93rem;
+      }
+      .container {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+      .clean-card {
+        padding: 16px !important;
+        border-radius: 12px;
+      }
+      .lang-card-wrapper {
+        padding: 14px !important;
+        border-radius: 12px;
+      }
+      .brand-title {
+        font-size: 1.15rem;
+      }
+      .brand-logo {
+        width: 32px;
+        height: 32px;
+      }
+      .form-control, .form-select {
+        font-size: 16px !important; /* Prevents auto-zoom on mobile devices */
+      }
+      .action-filter-bar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+      }
+      .action-filter-bar .input-group {
+        max-width: 100% !important;
+      }
+      .action-export-btns {
+        display: flex;
+        width: 100%;
+        gap: 6px;
+      }
+      .action-export-btns .btn {
+        flex: 1;
+        font-size: 0.8rem;
+        padding: 7px 4px;
+        text-align: center;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 991px) {
+      .lang-swap-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 1rem;
+        margin: 6px auto;
+      }
+      .lang-swap-btn i {
+        transform: rotate(90deg);
+        display: inline-block;
+      }
+      .lang-box {
+        padding: 12px 14px;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .segmented-control {
+        width: 100%;
+        display: flex;
+      }
+      .segmented-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 8px 6px;
+        font-size: 0.82rem;
+      }
+      .metric-card {
+        padding: 10px 8px;
+        border-radius: 10px;
+      }
+      .metric-val {
+        font-size: 1.45rem;
+      }
+      .metric-label {
+        font-size: 0.68rem;
+      }
+      .concept-card {
+        padding: 14px;
+        border-radius: 10px;
+      }
+      .unit-badge-header {
+        padding: 10px 14px;
+        font-size: 0.95rem;
+      }
+      .concept-article-layout {
+        flex-direction: column !important;
+        gap: 8px !important;
+      }
+      .concept-article-layout .article-thumb {
+        width: 100% !important;
+        height: 125px !important;
+        max-height: 140px !important;
+      }
+      .cross-project-chip {
+        font-size: 0.74rem;
+        padding: 3px 8px;
+      }
+    }
+
     /* Footer */
     footer {
       border-top: 1px solid var(--wm-border);
@@ -507,16 +631,16 @@
 
       <!-- Tab 1: Text Mode -->
       <div id="mode-text-container">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+        <div class="d-flex justify-content-between align-items-center mb-2">
           <label class="form-label fw-semibold small text-muted mb-0">Type or paste units, modules, and concept lists:</label>
-          <div class="d-flex align-items-center gap-1 flex-wrap">
-            <span class="small text-muted me-1">Try Sample:</span>
-            <span class="sample-pill" onclick="loadSample('physics')"><i class="bi bi-atom text-primary"></i>Physics</span>
-            <span class="sample-pill" onclick="loadSample('cs')"><i class="bi bi-cpu text-success"></i>Computer Science</span>
-            <span class="sample-pill" onclick="loadSample('bio')"><i class="bi bi-flower1 text-danger"></i>Biology</span>
-            <span class="sample-pill" onclick="loadSample('chem')"><i class="bi bi-droplet-half text-warning"></i>Chemistry</span>
-            <button class="btn btn-sm btn-link text-muted text-decoration-none p-0 ms-2" onclick="clearText()" title="Clear text"><i class="bi bi-trash3"></i></button>
-          </div>
+          <button class="btn btn-sm btn-link text-muted text-decoration-none p-0" onclick="clearText()" title="Clear text"><i class="bi bi-trash3 me-1"></i>Clear</button>
+        </div>
+        <div class="scroll-ribbon mb-2">
+          <span class="small text-muted me-1 fw-semibold"><i class="bi bi-stars text-primary me-1"></i>Try Sample:</span>
+          <span class="sample-pill" onclick="loadSample('physics')"><i class="bi bi-atom text-primary"></i>Physics</span>
+          <span class="sample-pill" onclick="loadSample('cs')"><i class="bi bi-cpu text-success"></i>Computer Science</span>
+          <span class="sample-pill" onclick="loadSample('bio')"><i class="bi bi-flower1 text-danger"></i>Biology</span>
+          <span class="sample-pill" onclick="loadSample('chem')"><i class="bi bi-droplet-half text-warning"></i>Chemistry</span>
         </div>
         <textarea id="syllabusText" class="form-control" rows="6" placeholder="Paste your syllabus here with Units or Chapters...&#10;Example:&#10;Unit 1: Quantum Physics&#10;Wave-particle duality, De Broglie wavelength, Schrödinger equation, Uncertainty principle"></textarea>
       </div>
@@ -580,36 +704,36 @@
 
       <!-- Language Mapping Strategy Section -->
       <div class="lang-card-wrapper mt-4">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
           <div>
             <h6 class="fw-bold mb-0 text-dark">
               <i class="bi bi-translate text-primary me-2"></i>Multilingual Discovery & Fallback Strategy
             </h6>
             <small class="text-muted">Target your native language with smart fallback to prevent missing topics.</small>
           </div>
+        </div>
 
-          <!-- Quick Presets -->
-          <div class="d-flex align-items-center gap-1 flex-wrap">
-            <span class="small text-muted me-1 fw-semibold">Quick Presets:</span>
-            <button type="button" class="lang-preset-btn active" id="preset-hi" onclick="setLanguagePreset('hi', 'en', this)">
-              🇮🇳 हिन्दी → English
-            </button>
-            <button type="button" class="lang-preset-btn" id="preset-bn" onclick="setLanguagePreset('bn', 'en', this)">
-              বাংলা → English
-            </button>
-            <button type="button" class="lang-preset-btn" id="preset-mr" onclick="setLanguagePreset('mr', 'en', this)">
-              मराठी → English
-            </button>
-            <button type="button" class="lang-preset-btn" id="preset-ta" onclick="setLanguagePreset('ta', 'en', this)">
-              தமிழ் → English
-            </button>
-            <button type="button" class="lang-preset-btn" id="preset-te" onclick="setLanguagePreset('te', 'en', this)">
-              తెలుగు → English
-            </button>
-            <button type="button" class="lang-preset-btn" id="preset-en" onclick="setLanguagePreset('en', 'hi', this)">
-              🇬🇧 English Only
-            </button>
-          </div>
+        <!-- Quick Presets in Scroll Ribbon -->
+        <div class="scroll-ribbon mb-3">
+          <span class="small text-muted me-1 fw-semibold">Quick Presets:</span>
+          <button type="button" class="lang-preset-btn active" id="preset-hi" onclick="setLanguagePreset('hi', 'en', this)">
+            🇮🇳 हिन्दी → English
+          </button>
+          <button type="button" class="lang-preset-btn" id="preset-bn" onclick="setLanguagePreset('bn', 'en', this)">
+            বাংলা → English
+          </button>
+          <button type="button" class="lang-preset-btn" id="preset-mr" onclick="setLanguagePreset('mr', 'en', this)">
+            मराठी → English
+          </button>
+          <button type="button" class="lang-preset-btn" id="preset-ta" onclick="setLanguagePreset('ta', 'en', this)">
+            தமிழ் → English
+          </button>
+          <button type="button" class="lang-preset-btn" id="preset-te" onclick="setLanguagePreset('te', 'en', this)">
+            తెలుగు → English
+          </button>
+          <button type="button" class="lang-preset-btn" id="preset-en" onclick="setLanguagePreset('en', 'hi', this)">
+            🇬🇧 English Only
+          </button>
         </div>
 
         <div class="row g-3 align-items-center">
@@ -701,12 +825,12 @@
         </div>
 
         <!-- Big Launch Button -->
-        <div class="mt-3 pt-3 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <div class="text-muted small">
+        <div class="mt-3 pt-3 border-top d-flex justify-content-between align-items-center flex-column flex-sm-row gap-2">
+          <div class="text-muted small text-center text-sm-start order-2 order-sm-1">
             <i class="bi bi-keyboard me-1 text-primary"></i>
-            Tip: Press <kbd class="bg-white text-dark border px-2 py-1 rounded">Ctrl + Enter</kbd> anywhere to start mapping.
+            Tip: Press <kbd class="bg-white text-dark border px-2 py-1 rounded">Ctrl + Enter</kbd> to map.
           </div>
-          <button id="processBtn" class="btn btn-action-primary px-4 py-2" onclick="processSyllabus()">
+          <button id="processBtn" class="btn btn-action-primary px-4 py-2 w-100 w-sm-auto order-1 order-sm-2" onclick="processSyllabus()">
             <i class="bi bi-lightning-charge-fill"></i> Map to Wikimedia Knowledge
           </button>
         </div>
@@ -762,18 +886,16 @@
       </div>
 
       <!-- Action & Filter Bar -->
-      <div class="clean-card p-3 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
-        <div class="d-flex align-items-center gap-2 flex-grow-1" style="max-width: 400px;">
-          <div class="input-group input-group-sm">
-            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
-            <input type="text" id="topicFilterInput" class="form-control border-start-0" placeholder="Filter concepts in real-time..." oninput="filterTopics()">
-          </div>
+      <div class="clean-card p-3 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2 action-filter-bar">
+        <div class="input-group input-group-sm flex-grow-1" style="max-width: 400px;">
+          <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+          <input type="text" id="topicFilterInput" class="form-control border-start-0" placeholder="Filter concepts in real-time..." oninput="filterTopics()">
         </div>
 
-        <div class="d-flex align-items-center gap-2">
-          <button class="btn btn-sm btn-outline-dark fw-semibold" onclick="exportMarkdown()"><i class="bi bi-markdown me-1"></i>Export Markdown</button>
-          <button class="btn btn-sm btn-outline-dark fw-semibold" onclick="exportJSON()"><i class="bi bi-file-earmark-code me-1"></i>Export JSON</button>
-          <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print Pathway</button>
+        <div class="action-export-btns d-flex align-items-center gap-2">
+          <button class="btn btn-sm btn-outline-dark fw-semibold" onclick="exportMarkdown()"><i class="bi bi-markdown me-1"></i>Markdown</button>
+          <button class="btn btn-sm btn-outline-dark fw-semibold" onclick="exportJSON()"><i class="bi bi-file-earmark-code me-1"></i>JSON</button>
+          <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
         </div>
       </div>
 
@@ -1118,7 +1240,7 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
           let articleHtml = '';
           if (t.article) {
             articleHtml = `
-              <div class="d-flex gap-3 mt-2 align-items-start">
+              <div class="d-flex gap-3 mt-2 align-items-start concept-article-layout">
                 ${t.article.thumbnail_url ? `<img src="${t.article.thumbnail_url}" class="article-thumb" alt="Thumbnail">` : ''}
                 <div class="flex-grow-1">
                   <div class="fw-bold mb-1">
