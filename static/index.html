@@ -5,336 +5,645 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>WikiSyllabus — Academic Curricula Mapped to Wikimedia Knowledge</title>
   <link rel="icon" href="https://upload.wikimedia.org/wikipedia/commons/6/63/Wikipedia-logo.png">
+  
+  <!-- Inter Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Bootstrap 5 & Bootstrap Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <!-- Tesseract.js (Client-side WASM OCR) -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
   <style>
     :root {
       --wm-blue: #006699;
-      --wm-blue-dark: #004d73;
-      --wm-green: #339966;
-      --wm-red: #990000;
-      --wm-yellow: #eeaa00;
+      --wm-blue-hover: #004d73;
+      --wm-blue-light: #e8f4f8;
+      --wm-green: #00af89;
+      --wm-green-light: #e6f7f4;
+      --wm-yellow: #e67e22;
+      --wm-yellow-light: #fef5ea;
+      --wm-red: #d33;
+      --wm-red-light: #fbeae8;
+      --wm-border: #e2e8f0;
       --wm-bg: #f8fafc;
-      --wm-card-border: #e2e8f0;
+      --wm-card-bg: #ffffff;
+      --wm-text: #0f172a;
+      --wm-muted: #64748b;
     }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       background-color: var(--wm-bg);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      color: #1e293b;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--wm-text);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
     }
-    .header-bar {
-      background: white;
-      border-bottom: 3px solid var(--wm-blue);
-      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+
+    /* Top Header */
+    .top-navbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--wm-border);
+      position: sticky;
+      top: 0;
+      z-index: 1020;
     }
-    .tricolor-stripe {
-      height: 4px;
-      display: flex;
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
     }
-    .tricolor-stripe .s-red { background: var(--wm-red); flex: 1; }
-    .tricolor-stripe .s-green { background: var(--wm-green); flex: 1; }
-    .tricolor-stripe .s-blue { background: var(--wm-blue); flex: 1; }
-    
-    .card {
-      border: 1px solid var(--wm-card-border);
-      border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
-    }
-    .badge-exact {
-      background-color: #dcfce7;
-      color: #166534;
-      border: 1px solid #bbf7d0;
-    }
-    .badge-fallback {
-      background-color: #fef9c3;
-      color: #854d0e;
-      border: 1px solid #fef08a;
-    }
-    .badge-missing {
-      background-color: #fee2e2;
-      color: #991b1b;
-      border: 1px solid #fecaca;
-    }
-    .topic-card {
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-      background: white;
-      border-left: 4px solid var(--wm-blue);
-    }
-    .topic-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(0,0,0,0.06);
-    }
-    .topic-card.fallback-card {
-      border-left-color: var(--wm-yellow);
-    }
-    .topic-card.missing-card {
-      border-left-color: #ef4444;
-    }
-    .unit-header {
-      background: #f1f5f9;
-      font-weight: 700;
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
       color: #0f172a;
-      border-radius: 8px;
-      padding: 10px 16px;
+      line-height: 1.1;
     }
-    .thumb-img {
-      max-width: 110px;
-      max-height: 90px;
-      object-fit: cover;
-      border-radius: 6px;
-      border: 1px solid #e2e8f0;
-    }
-    .btn-wm {
-      background: var(--wm-blue);
-      color: white;
-      font-weight: 600;
-    }
-    .btn-wm:hover {
-      background: var(--wm-blue-dark);
-      color: white;
-    }
-    .dropzone-box {
-      border: 2px dashed #94a3b8;
+
+    .brand-badge {
+      background: var(--wm-blue-light);
+      color: var(--wm-blue);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
       border-radius: 12px;
-      padding: 30px 20px;
-      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Wikimedia Tricolor Bar */
+    .wm-stripe {
+      height: 3px;
+      display: flex;
+      width: 100%;
+    }
+    .wm-stripe .st-red { background: #990000; flex: 1; }
+    .wm-stripe .st-green { background: #339966; flex: 1; }
+    .wm-stripe .st-blue { background: #006699; flex: 1; }
+
+    /* Hero Section */
+    .hero-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border: 1px solid var(--wm-border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      margin-bottom: 24px;
+    }
+
+    /* Main Container Cards */
+    .clean-card {
+      background: var(--wm-card-bg);
+      border: 1px solid var(--wm-border);
+      border-radius: 16px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -2px rgba(0, 0, 0, 0.02);
+      transition: box-shadow 0.2s ease;
+    }
+
+    /* Segmented Control for Tabs */
+    .segmented-control {
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 4px;
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .segmented-btn {
+      border: none;
+      background: transparent;
+      color: var(--wm-muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 8px 18px;
+      border-radius: 8px;
+      transition: all 0.18s ease;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .segmented-btn.active {
+      background: #ffffff;
+      color: var(--wm-blue);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    .segmented-btn:hover:not(.active) {
+      color: var(--wm-text);
+    }
+
+    /* Form Inputs */
+    .form-control, .form-select {
+      border-radius: 10px;
+      border: 1.5px solid var(--wm-border);
+      font-size: 0.95rem;
+      padding: 10px 14px;
+      transition: all 0.2s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: var(--wm-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 153, 0.15);
+    }
+
+    /* Sample Pills */
+    .sample-pill {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 20px;
+      background: #ffffff;
+      border: 1px solid var(--wm-border);
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sample-pill:hover {
+      background: var(--wm-blue-light);
+      border-color: var(--wm-blue);
+      color: var(--wm-blue);
+      transform: translateY(-1px);
+    }
+
+    /* Dropzone */
+    .modern-dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
       background: #f8fafc;
+      padding: 32px 20px;
+      text-align: center;
       cursor: pointer;
       transition: all 0.2s ease;
     }
-    .dropzone-box:hover, .dropzone-box.dragover {
+
+    .modern-dropzone:hover, .modern-dropzone.dragover {
       border-color: var(--wm-blue);
-      background: #f0f9ff;
+      background: var(--wm-blue-light);
     }
-    .nav-pills .nav-link {
-      color: #475569;
-      border: 1px solid #e2e8f0;
-      margin-right: 8px;
-      border-radius: 20px;
-      padding: 6px 18px;
-    }
-    .nav-pills .nav-link.active {
-      background-color: var(--wm-blue);
-      color: white;
-      border-color: var(--wm-blue);
-    }
-    .image-preview-box {
-      max-height: 240px;
-      border-radius: 8px;
+
+    .preview-thumbnail {
+      max-height: 180px;
+      max-width: 100%;
+      border-radius: 10px;
       object-fit: contain;
+      border: 1px solid var(--wm-border);
+      background: #ffffff;
+    }
+
+    /* Main Action Button */
+    .btn-action-primary {
+      background: var(--wm-blue);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1rem;
+      border-radius: 10px;
+      padding: 12px 24px;
+      border: none;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-action-primary:hover {
+      background: var(--wm-blue-hover);
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 102, 153, 0.25);
+    }
+
+    .btn-action-primary:active {
+      transform: translateY(0);
+    }
+
+    /* KPI Metrics Cards */
+    .metric-card {
+      background: #ffffff;
+      border: 1px solid var(--wm-border);
+      border-radius: 14px;
+      padding: 18px 16px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s ease;
+    }
+
+    .metric-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .metric-val {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-top: 4px;
+    }
+
+    .metric-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--wm-muted);
+    }
+
+    /* Unit Header */
+    .unit-badge-header {
+      background: #ffffff;
+      border: 1px solid var(--wm-border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #0f172a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    /* Topic Concept Card */
+    .concept-card {
+      background: #ffffff;
+      border: 1px solid var(--wm-border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 12px;
+      border-left: 5px solid var(--wm-blue);
+      transition: all 0.18s ease;
+    }
+
+    .concept-card:hover {
+      box-shadow: 0 6px 16px -2px rgba(0, 0, 0, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .concept-card.fallback-match {
+      border-left-color: var(--wm-yellow);
+    }
+
+    .concept-card.missing-match {
+      border-left-color: var(--wm-red);
+    }
+
+    /* Badges */
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-decoration: none;
+    }
+
+    .badge-exact-pill {
+      background: var(--wm-green-light);
+      color: #0b7a60;
+      border: 1px solid #c2ece2;
+    }
+
+    .badge-fallback-pill {
+      background: var(--wm-yellow-light);
+      color: #a85805;
+      border: 1px solid #f9dfbe;
+    }
+
+    .badge-missing-pill {
+      background: var(--wm-red-light);
+      color: #a71d1d;
+      border: 1px solid #f6caca;
+    }
+
+    .cross-project-chip {
+      background: #f1f5f9;
+      color: #334155;
       border: 1px solid #cbd5e1;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .cross-project-chip:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .article-thumb {
+      width: 105px;
+      height: 85px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--wm-border);
+      flex-shrink: 0;
+    }
+
+    /* Skeleton Loading */
+    .skeleton-box {
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+      background-size: 200% 100%;
+      animation: skeletonPulse 1.5s infinite;
+      border-radius: 8px;
+    }
+
+    @keyframes skeletonPulse {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--wm-border);
+      background: #ffffff;
+      padding: 24px 0;
+      color: var(--wm-muted);
+      font-size: 0.88rem;
     }
   </style>
 </head>
 <body>
 
-  <!-- Top Header -->
-  <header class="header-bar py-3">
-    <div class="container d-flex flex-wrap justify-content-between align-items-center">
+  <!-- Top Sticky Navbar -->
+  <header class="top-navbar">
+    <div class="container py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div class="d-flex align-items-center gap-2">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/7/77/Wikimedia_Community_Logo.svg" alt="Wikimedia" width="36" height="36">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/7/77/Wikimedia_Community_Logo.svg" alt="Wikimedia" class="brand-logo">
         <div>
-          <h4 class="mb-0 fw-bold text-dark">WikiSyllabus</h4>
-          <small class="text-muted">Intelligent Academic Syllabus Mapping across Wikimedia Projects</small>
+          <div class="d-flex align-items-center gap-2">
+            <span class="brand-title">WikiSyllabus</span>
+            <span class="brand-badge">Toolforge</span>
+          </div>
+          <small class="text-muted d-block" style="font-size: 0.78rem; margin-top: -2px;">Academic Curricula Mapped to Open Wikimedia Knowledge</small>
         </div>
       </div>
-      <div class="d-flex align-items-center gap-2 mt-2 mt-md-0">
-        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#problemStatementModal">
+      
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-sm btn-outline-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#problemStatementModal">
           <i class="bi bi-info-circle me-1"></i> Problem Statement & Vision
         </button>
-        <span class="badge bg-light text-dark border"><i class="bi bi-box-arrow-up-right me-1"></i> Hosted on Toolforge</span>
-        <span class="badge bg-light text-dark border"><i class="bi bi-search me-1"></i> Powered by Wikidata</span>
+        <a href="https://wikidata.org" target="_blank" class="badge bg-light text-secondary border text-decoration-none py-2 px-2 d-none d-md-inline-block">
+          <i class="bi bi-diagram-3 me-1"></i> Wikidata Graph
+        </a>
       </div>
     </div>
-    <div class="tricolor-stripe mt-3">
-      <div class="s-red"></div>
-      <div class="s-green"></div>
-      <div class="s-blue"></div>
+    <div class="wm-stripe">
+      <div class="st-red"></div>
+      <div class="st-green"></div>
+      <div class="st-blue"></div>
     </div>
   </header>
 
-  <!-- Main Container -->
+  <!-- Main App Container -->
   <main class="container my-4">
 
-    <!-- Input Section Card -->
-    <div class="card p-4 mb-4">
-      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <h5 class="fw-bold mb-0"><i class="bi bi-journal-text text-primary me-2"></i>Provide Your Academic Syllabus</h5>
-        
-        <!-- Input Format Tabs -->
-        <ul class="nav nav-pills" id="inputTabs" role="tablist">
-          <li class="nav-item" role="presentation">
-            <button class="nav-link active" id="text-tab" data-bs-toggle="pill" data-bs-target="#text-pane" type="button" role="tab">
-              <i class="bi bi-textarea-t me-1"></i> Text / Paste
-            </button>
-          </li>
-          <li class="nav-item" role="presentation">
-            <button class="nav-link" id="image-tab" data-bs-toggle="pill" data-bs-target="#image-pane" type="button" role="tab">
-              <i class="bi bi-camera me-1"></i> Image / Photo (OCR)
-            </button>
-          </li>
-        </ul>
+    <!-- Hero / Intro Banner -->
+    <div class="hero-card text-center text-md-start d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+      <div>
+        <h4 class="fw-bold mb-1" style="color: #0f172a;">Discover Open Educational Resources for Your Syllabus</h4>
+        <p class="text-muted mb-0" style="font-size: 0.95rem;">
+          Paste your curriculum text or upload a syllabus photo. WikiSyllabus maps concepts to <strong>Wikipedia</strong>, <strong>Wikibooks</strong>, <strong>Wikiversity</strong>, <strong>Wiktionary</strong>, and <strong>Commons</strong> with intelligent multilingual fallback.
+        </p>
       </div>
+      <div class="d-flex flex-wrap gap-1 justify-content-center">
+        <span class="badge bg-white text-dark border"><i class="bi bi-wikipedia text-dark me-1"></i>Wikipedia</span>
+        <span class="badge bg-white text-dark border"><i class="bi bi-book text-primary me-1"></i>Wikibooks</span>
+        <span class="badge bg-white text-dark border"><i class="bi bi-mortarboard text-success me-1"></i>Wikiversity</span>
+        <span class="badge bg-white text-dark border"><i class="bi bi-spellcheck text-info me-1"></i>Wiktionary</span>
+        <span class="badge bg-white text-dark border"><i class="bi bi-images text-danger me-1"></i>Commons</span>
+      </div>
+    </div>
 
-      <!-- Tab Panes -->
-      <div class="tab-content" id="inputTabContent">
-
-        <!-- 1. Text Input Pane -->
-        <div class="tab-pane fade show active" id="text-pane" role="tabpanel">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <small class="text-muted">Type or paste your syllabus text with units or topics:</small>
-            <div class="d-flex gap-2">
-              <button class="btn btn-sm btn-outline-secondary" onclick="loadSample('physics')"><i class="bi bi-magic me-1"></i>Physics</button>
-              <button class="btn btn-sm btn-outline-secondary" onclick="loadSample('cs')"><i class="bi bi-cpu me-1"></i>Computer Science</button>
-              <button class="btn btn-sm btn-outline-secondary" onclick="loadSample('bio')"><i class="bi bi-flower1 me-1"></i>Biology</button>
-            </div>
-          </div>
-          <div class="mb-3">
-            <textarea id="syllabusText" class="form-control" rows="7" placeholder="Paste your syllabus text here with Units or Chapters and topic lists...&#10;Example:&#10;Unit 1: Quantum Mechanics&#10;Wave-particle duality, Schrödinger equation, Uncertainty principle"></textarea>
-          </div>
+    <!-- Input Section Card -->
+    <div class="clean-card p-4 mb-4">
+      
+      <!-- Mode Switcher -->
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3 pb-3 border-bottom">
+        <div>
+          <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-file-earmark-text text-primary me-2"></i>Provide Syllabus Content</h5>
+          <small class="text-muted">Choose your preferred input method:</small>
         </div>
 
-        <!-- 2. Image Input Pane (OCR) -->
-        <div class="tab-pane fade" id="image-pane" role="tabpanel">
-          <div class="row g-3 mb-3">
-            <div class="col-lg-6">
-              <div class="dropzone-box" id="dropzone" onclick="document.getElementById('imageFileInput').click()">
-                <input type="file" id="imageFileInput" accept="image/*" class="d-none" onchange="handleImageFile(this.files[0])">
-                <i class="bi bi-cloud-arrow-up display-5 text-primary"></i>
-                <h6 class="fw-bold mt-2 mb-1">Click to upload syllabus image or drag & drop</h6>
-                <p class="small text-muted mb-2">Supports JPG, PNG, WEBP, textbook photos or screenshots.<br>You can also press <strong>Ctrl+V</strong> anywhere to paste an image!</p>
-                <button type="button" class="btn btn-sm btn-outline-primary" onclick="event.stopPropagation(); loadSampleImage();">
-                  <i class="bi bi-image me-1"></i>Try Sample Syllabus Image
+        <div class="segmented-control" role="tablist">
+          <button class="segmented-btn active" id="tab-btn-text" onclick="switchMode('text')">
+            <i class="bi bi-fonts"></i> Text / Paste
+          </button>
+          <button class="segmented-btn" id="tab-btn-image" onclick="switchMode('image')">
+            <i class="bi bi-camera"></i> Image / Photo (OCR)
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab 1: Text Mode -->
+      <div id="mode-text-container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <label class="form-label fw-semibold small text-muted mb-0">Type or paste units, modules, and concept lists:</label>
+          <div class="d-flex align-items-center gap-1 flex-wrap">
+            <span class="small text-muted me-1">Try Sample:</span>
+            <span class="sample-pill" onclick="loadSample('physics')"><i class="bi bi-atom text-primary"></i>Physics</span>
+            <span class="sample-pill" onclick="loadSample('cs')"><i class="bi bi-cpu text-success"></i>Computer Science</span>
+            <span class="sample-pill" onclick="loadSample('bio')"><i class="bi bi-flower1 text-danger"></i>Biology</span>
+            <span class="sample-pill" onclick="loadSample('chem')"><i class="bi bi-droplet-half text-warning"></i>Chemistry</span>
+            <button class="btn btn-sm btn-link text-muted text-decoration-none p-0 ms-2" onclick="clearText()" title="Clear text"><i class="bi bi-trash3"></i></button>
+          </div>
+        </div>
+        <textarea id="syllabusText" class="form-control" rows="6" placeholder="Paste your syllabus here with Units or Chapters...&#10;Example:&#10;Unit 1: Quantum Physics&#10;Wave-particle duality, De Broglie wavelength, Schrödinger equation, Uncertainty principle"></textarea>
+      </div>
+
+      <!-- Tab 2: Image Mode (OCR) -->
+      <div id="mode-image-container" class="d-none">
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <div class="modern-dropzone" id="dropzone" onclick="document.getElementById('imageFileInput').click()">
+              <input type="file" id="imageFileInput" accept="image/*,.txt,.md" class="d-none" onchange="handleImageFile(this.files[0])">
+              <i class="bi bi-cloud-arrow-up display-5 text-primary mb-2 d-block"></i>
+              <h6 class="fw-bold mb-1 text-dark">Click to browse or drop syllabus image</h6>
+              <p class="small text-muted mb-3">Upload textbook photo, syllabus document scan, or screenshot (JPG, PNG, WEBP).<br>Or press <strong>Ctrl+V</strong> anywhere to paste an image from clipboard!</p>
+              
+              <div class="d-flex justify-content-center gap-2">
+                <button type="button" class="btn btn-sm btn-outline-primary fw-semibold" onclick="event.stopPropagation(); loadSampleImage();">
+                  <i class="bi bi-magic me-1"></i>Try Sample Syllabus Image
                 </button>
               </div>
             </div>
+          </div>
 
-            <div class="col-lg-6">
-              <div id="imagePreviewContainer" class="p-3 border rounded bg-light text-center h-100 d-flex flex-column justify-content-center align-items-center">
-                <div id="noImagePrompt" class="text-muted small">
-                  <i class="bi bi-image display-6 d-block mb-1 text-secondary"></i>
-                  No image selected yet.
+          <div class="col-lg-6">
+            <div id="imagePreviewContainer" class="p-3 border rounded-3 bg-light text-center h-100 d-flex flex-column justify-content-center align-items-center">
+              <div id="noImagePrompt" class="text-muted small py-4">
+                <i class="bi bi-image display-6 d-block mb-2 text-secondary opacity-50"></i>
+                No image selected yet. Drop an image or try the sample button.
+              </div>
+
+              <div id="hasImageWrapper" class="d-none w-100">
+                <img id="imagePreview" class="preview-thumbnail mb-2" alt="Syllabus Preview">
+                <div class="d-flex justify-content-center gap-2 mb-2">
+                  <button class="btn btn-sm btn-outline-danger" onclick="resetImage()"><i class="bi bi-x-circle me-1"></i>Remove</button>
                 </div>
-                <img id="imagePreview" class="image-preview-box d-none mb-2" alt="Syllabus Preview">
-                <div id="ocrControls" class="d-none w-100 mt-2">
-                  <div class="d-flex gap-2 justify-content-center align-items-center mb-2">
-                    <label class="small fw-semibold text-muted mb-0">OCR Language:</label>
+
+                <div class="card p-3 border-0 shadow-sm text-start bg-white w-100 mt-2">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <label class="small fw-bold text-muted mb-0">OCR Language:</label>
                     <select id="ocrLang" class="form-select form-select-sm w-auto">
                       <option value="eng" selected>English (eng)</option>
                       <option value="hin">Hindi (hin)</option>
                       <option value="eng+hin">English + Hindi</option>
                     </select>
-                    <button class="btn btn-sm btn-primary" onclick="startOcr()"><i class="bi bi-search me-1"></i>Scan & Extract Text</button>
                   </div>
-                  <div id="ocrProgressWrapper" class="d-none">
-                    <div class="progress" style="height: 18px;">
+                  <button id="ocrStartBtn" class="btn btn-primary btn-sm w-100 fw-semibold" onclick="startOcr()">
+                    <i class="bi bi-search me-1"></i> Scan & Extract Syllabus Text
+                  </button>
+
+                  <div id="ocrProgressWrapper" class="d-none mt-2">
+                    <div class="progress" style="height: 14px;">
                       <div id="ocrProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-success" style="width: 0%">0%</div>
                     </div>
-                    <small id="ocrStatusText" class="text-muted mt-1 d-block">Initializing OCR engine...</small>
+                    <small id="ocrStatusText" class="text-muted mt-1 d-block text-center" style="font-size: 0.78rem;">Initializing OCR engine...</small>
                   </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-
       </div>
 
-      <!-- Language & Mapping Controls -->
-      <div class="row g-3 align-items-end pt-3 border-top">
+      <!-- Language Selectors & Process Button -->
+      <div class="row g-3 align-items-end pt-3 mt-3 border-top">
         <div class="col-md-4">
-          <label class="form-label fw-semibold"><i class="bi bi-translate text-success me-1"></i>Primary Target Language</label>
+          <label class="form-label fw-bold small text-muted mb-1"><i class="bi bi-translate text-success me-1"></i>Primary Target Language</label>
           <select id="targetLang" class="form-select">
             <option value="hi" selected>Hindi (हिन्दी)</option>
             <option value="en">English (English)</option>
             <option value="bn">Bengali (বাংলা)</option>
             <option value="mr">Marathi (मराठी)</option>
-            <option value="ta">Tamil (தமிழ்)</option>
             <option value="te">Telugu (తెలుగు)</option>
+            <option value="ta">Tamil (தமிழ்)</option>
             <option value="gu">Gujarati (ગુજરાતી)</option>
             <option value="kn">Kannada (ಕನ್ನಡ)</option>
             <option value="ml">Malayalam (മലയാളം)</option>
             <option value="pa">Punjabi (ਪੰਜਾਬੀ)</option>
             <option value="ur">Urdu (اردو)</option>
             <option value="or">Odia (ଓଡ଼ିଆ)</option>
+            <option value="sa">Sanskrit (संस्कृतम्)</option>
             <option value="es">Spanish (Español)</option>
             <option value="fr">French (Français)</option>
             <option value="de">German (Deutsch)</option>
+            <option value="ru">Russian (Русский)</option>
+            <option value="ar">Arabic (العربية)</option>
+            <option value="zh">Chinese (中文)</option>
+            <option value="ja">Japanese (日本語)</option>
           </select>
         </div>
 
         <div class="col-md-4">
-          <label class="form-label fw-semibold"><i class="bi bi-arrow-repeat text-warning me-1"></i>Alternative / Fallback Language</label>
+          <label class="form-label fw-bold small text-muted mb-1"><i class="bi bi-arrow-repeat text-warning me-1"></i>Alternative / Fallback Language</label>
           <select id="fallbackLang" class="form-select">
             <option value="en" selected>English (English)</option>
             <option value="hi">Hindi (हिन्दी)</option>
             <option value="bn">Bengali (বাংলা)</option>
             <option value="es">Spanish (Español)</option>
             <option value="fr">French (Français)</option>
+            <option value="de">German (Deutsch)</option>
           </select>
-          <small class="text-muted d-block mt-1">Used if the concept has no article in your primary language.</small>
+          <small class="text-muted d-block" style="font-size: 0.72rem; margin-top: 2px;">Serves content if missing in your primary language.</small>
         </div>
 
-        <div class="col-md-4 text-md-end">
-          <button id="processBtn" class="btn btn-wm w-100 py-2 shadow-sm" onclick="processSyllabus()">
-            <i class="bi bi-lightning-charge-fill me-1"></i> Map to Wikimedia Knowledge
+        <div class="col-md-4">
+          <button id="processBtn" class="btn btn-action-primary w-100" onclick="processSyllabus()">
+            <i class="bi bi-lightning-charge-fill"></i> Map to Wikimedia Knowledge
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Spinner / Loading State -->
-    <div id="loadingIndicator" class="text-center py-5 d-none">
-      <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
-        <span class="visually-hidden">Processing...</span>
+    <!-- Skeleton Loading State -->
+    <div id="loadingIndicator" class="clean-card p-5 mb-4 text-center d-none">
+      <div class="spinner-border text-primary mb-3" style="width: 2.8rem; height: 2.8rem;" role="status">
+        <span class="visually-hidden">Loading...</span>
       </div>
-      <h5 class="mt-3 fw-bold">Mapping Syllabus via Wikidata & Wikimedia APIs...</h5>
-      <p class="text-muted">Resolving Wikidata Q-IDs, detecting multilingual sitelinks, and pulling articles.</p>
+      <h5 class="fw-bold mb-1">Mapping Concepts Across Wikimedia Knowledge Graph...</h5>
+      <p class="text-muted small mb-4">Resolving Wikidata Q-IDs, detecting sitelinks across languages, and retrieving Wikipedia abstracts.</p>
+      
+      <!-- Skeleton Cards -->
+      <div class="row g-3 text-start">
+        <div class="col-12"><div class="skeleton-box" style="height: 38px;"></div></div>
+        <div class="col-12"><div class="skeleton-box" style="height: 90px;"></div></div>
+        <div class="col-12"><div class="skeleton-box" style="height: 90px;"></div></div>
+      </div>
     </div>
 
     <!-- Results Section -->
     <div id="resultsContainer" class="d-none">
-      <!-- Stats Strip -->
-      <div class="row g-3 mb-4 text-center">
-        <div class="col-6 col-md-3">
-          <div class="card p-3 border-0 bg-white shadow-sm">
-            <div class="text-muted small fw-semibold text-uppercase">Total Concepts</div>
-            <h3 class="fw-bold text-dark mt-1 mb-0" id="statTotal">0</h3>
+
+      <!-- KPI Metrics Strip -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+          <div class="metric-card">
+            <div class="metric-label"><i class="bi bi-layers-fill text-primary me-1"></i>Total Concepts</div>
+            <div class="metric-val text-dark" id="statTotal">0</div>
           </div>
         </div>
-        <div class="col-6 col-md-3">
-          <div class="card p-3 border-0 bg-white shadow-sm">
-            <div class="text-muted small fw-semibold text-uppercase">Primary Language</div>
-            <h3 class="fw-bold text-success mt-1 mb-0" id="statExact">0</h3>
+        <div class="col-6 col-lg-3">
+          <div class="metric-card">
+            <div class="metric-label"><i class="bi bi-check-circle-fill text-success me-1"></i>Primary Match</div>
+            <div class="metric-val text-success" id="statExact">0</div>
           </div>
         </div>
-        <div class="col-6 col-md-3">
-          <div class="card p-3 border-0 bg-white shadow-sm">
-            <div class="text-muted small fw-semibold text-uppercase">Fallback Language</div>
-            <h3 class="fw-bold text-warning mt-1 mb-0" id="statFallback">0</h3>
+        <div class="col-6 col-lg-3">
+          <div class="metric-card">
+            <div class="metric-label"><i class="bi bi-arrow-repeat text-warning me-1"></i>Fallback Match</div>
+            <div class="metric-val text-warning" id="statFallback">0</div>
           </div>
         </div>
-        <div class="col-6 col-md-3">
-          <div class="card p-3 border-0 bg-white shadow-sm">
-            <div class="text-muted small fw-semibold text-uppercase">Coverage Rate</div>
-            <h3 class="fw-bold text-primary mt-1 mb-0" id="statCoverage">0%</h3>
+        <div class="col-6 col-lg-3">
+          <div class="metric-card">
+            <div class="metric-label"><i class="bi bi-pie-chart-fill text-info me-1"></i>Curriculum Coverage</div>
+            <div class="metric-val text-primary" id="statCoverage">0%</div>
           </div>
         </div>
       </div>
 
-      <!-- Export / Actions Bar -->
-      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <h5 class="fw-bold mb-0"><i class="bi bi-diagram-3 text-primary me-2"></i>Generated Learning Pathway</h5>
-        <div class="d-flex gap-2">
-          <button class="btn btn-sm btn-outline-dark" onclick="exportMarkdown()"><i class="bi bi-markdown me-1"></i>Export Markdown</button>
-          <button class="btn btn-sm btn-outline-dark" onclick="exportJSON()"><i class="bi bi-file-earmark-code me-1"></i>Export JSON</button>
-          <button class="btn btn-sm btn-outline-primary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print Pathway</button>
+      <!-- Action & Filter Bar -->
+      <div class="clean-card p-3 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div class="d-flex align-items-center gap-2 flex-grow-1" style="max-width: 400px;">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" id="topicFilterInput" class="form-control border-start-0" placeholder="Filter concepts in real-time..." oninput="filterTopics()">
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-sm btn-outline-dark fw-semibold" onclick="exportMarkdown()"><i class="bi bi-markdown me-1"></i>Export Markdown</button>
+          <button class="btn btn-sm btn-outline-dark fw-semibold" onclick="exportJSON()"><i class="bi bi-file-earmark-code me-1"></i>Export JSON</button>
+          <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print Pathway</button>
         </div>
       </div>
 
-      <!-- Units List -->
+      <!-- Units Container -->
       <div id="unitsContainer"></div>
     </div>
 
@@ -385,16 +694,20 @@
     </div>
   </div>
 
-  <footer class="text-center py-4 text-muted small border-top bg-white mt-5">
+  <!-- Footer -->
+  <footer class="text-center mt-5">
     <div class="container">
-      <p class="mb-1"><strong>WikiSyllabus</strong> — Created & Developed by <strong>Gautam Kumar Maurya</strong> | Project Mentor: <strong>Suyash Dwivedi</strong>.</p>
-      <p class="mb-0">Built for Wikimedia Toolforge & Toolhub. Free & Open Source under GPL-3.0-or-later.</p>
+      <p class="mb-1 fw-medium text-dark"><strong>WikiSyllabus</strong> — Created & Developed by <strong>Gautam Kumar Maurya</strong> | Project Mentor: <strong>Suyash Dwivedi</strong></p>
+      <p class="mb-0 text-muted small">Powered by Wikidata, Wikipedia, Wikibooks, Wikiversity, Wiktionary & Commons. Open Source under GPL-3.0-or-later.</p>
     </div>
   </footer>
 
+  <!-- Application Logic -->
   <script>
     let currentData = null;
     let selectedImageFile = null;
+    let ocrWorker = null;
+    const clientCache = new Map(); // Fast client-side cache for instant results
 
     const SAMPLES = {
       physics: `Unit 1: Quantum Physics
@@ -419,16 +732,44 @@ Process management, Virtual memory, File system, Deadlock`,
 Photosynthesis, Cellular respiration, DNA replication, Mitosis, CRISPR gene editing
 
 Unit 2: Human Physiology
-Circulatory system, Nervous system, Immune system, Endocrine system`
+Circulatory system, Nervous system, Immune system, Endocrine system`,
+
+      chem: `Unit 1: Chemical Bonding and Structure
+Covalent bond, Ionic bonding, Electronegativity, Hybridization
+
+Unit 2: Organic Chemistry
+Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
     };
+
+    function switchMode(mode) {
+      const btnText = document.getElementById('tab-btn-text');
+      const btnImg = document.getElementById('tab-btn-image');
+      const containerText = document.getElementById('mode-text-container');
+      const containerImg = document.getElementById('mode-image-container');
+
+      if (mode === 'text') {
+        btnText.classList.add('active');
+        btnImg.classList.remove('active');
+        containerText.classList.remove('d-none');
+        containerImg.classList.add('d-none');
+      } else {
+        btnImg.classList.add('active');
+        btnText.classList.remove('active');
+        containerImg.classList.remove('d-none');
+        containerText.classList.add('d-none');
+      }
+    }
 
     function loadSample(key) {
       document.getElementById('syllabusText').value = SAMPLES[key] || '';
-      const textTab = new bootstrap.Tab(document.getElementById('text-tab'));
-      textTab.show();
+      switchMode('text');
     }
 
-    // Drag and Drop & File Upload handling
+    function clearText() {
+      document.getElementById('syllabusText').value = '';
+    }
+
+    // Drag & Drop Handling
     const dropzone = document.getElementById('dropzone');
     ['dragenter', 'dragover'].forEach(name => {
       dropzone.addEventListener(name, (e) => {
@@ -448,15 +789,14 @@ Circulatory system, Nervous system, Immune system, Endocrine system`
       }
     });
 
-    // Paste handler for Ctrl+V image upload
+    // Global Paste Support (Ctrl+V)
     window.addEventListener('paste', (e) => {
       const items = e.clipboardData?.items;
       if (items) {
         for (let item of items) {
           if (item.type.indexOf('image') !== -1) {
             const file = item.getAsFile();
-            const imgTab = new bootstrap.Tab(document.getElementById('image-tab'));
-            imgTab.show();
+            switchMode('image');
             handleImageFile(file);
             break;
           }
@@ -467,13 +807,12 @@ Circulatory system, Nervous system, Immune system, Endocrine system`
     function handleImageFile(file) {
       if (!file) return;
 
-      // Direct text/markdown file support: load directly into syllabus editor
+      // Direct text / markdown file support
       if (file.type === 'text/plain' || file.name.endsWith('.txt') || file.name.endsWith('.md')) {
         const reader = new FileReader();
         reader.onload = (e) => {
           document.getElementById('syllabusText').value = e.target.result;
-          const textTab = new bootstrap.Tab(document.getElementById('text-tab'));
-          textTab.show();
+          switchMode('text');
         };
         reader.readAsText(file);
         return;
@@ -485,26 +824,32 @@ Circulatory system, Nervous system, Immune system, Endocrine system`
       reader.onload = (e) => {
         const preview = document.getElementById('imagePreview');
         preview.src = e.target.result;
-        preview.classList.remove('d-none');
         document.getElementById('noImagePrompt').classList.add('d-none');
-        document.getElementById('ocrControls').classList.remove('d-none');
+        document.getElementById('hasImageWrapper').classList.remove('d-none');
         document.getElementById('ocrProgressWrapper').classList.add('d-none');
       };
       reader.readAsDataURL(file);
     }
 
-    // Interactive Sample Syllabus Image generator for quick testing without local files
+    function resetImage() {
+      selectedImageFile = null;
+      document.getElementById('imageFileInput').value = '';
+      document.getElementById('noImagePrompt').classList.remove('d-none');
+      document.getElementById('hasImageWrapper').classList.add('d-none');
+    }
+
+    // Generate crisp canvas syllabus image for 1-click OCR demonstration
     function loadSampleImage() {
       const canvas = document.createElement('canvas');
-      canvas.width = 800;
+      canvas.width = 820;
       canvas.height = 420;
       const ctx = canvas.getContext('2d');
       
-      // Clean white card background
+      // Clean background
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       
-      // Top Wikimedia stripe
+      // Top stripe
       ctx.fillStyle = '#006699';
       ctx.fillRect(0, 0, canvas.width, 10);
       
@@ -545,6 +890,7 @@ Circulatory system, Nervous system, Immune system, Endocrine system`
       }, 'image/png');
     }
 
+    // High-speed OCR with Tesseract.js WASM
     async function startOcr() {
       if (!selectedImageFile) {
         alert('Please choose or drop an image first!');
@@ -555,8 +901,10 @@ Circulatory system, Nervous system, Immune system, Endocrine system`
       const progressWrapper = document.getElementById('ocrProgressWrapper');
       const progressBar = document.getElementById('ocrProgressBar');
       const statusText = document.getElementById('ocrStatusText');
+      const startBtn = document.getElementById('ocrStartBtn');
 
       progressWrapper.classList.remove('d-none');
+      startBtn.disabled = true;
       progressBar.style.width = '10%';
       progressBar.innerText = '10%';
       statusText.innerText = 'Initializing OCR Worker...';
@@ -568,7 +916,7 @@ Circulatory system, Nervous system, Immune system, Endocrine system`
               const pct = Math.round((m.progress || 0) * 100);
               progressBar.style.width = pct + '%';
               progressBar.innerText = pct + '%';
-              statusText.innerText = `Recognizing text... (${pct}%)`;
+              statusText.innerText = `Extracting characters... (${pct}%)`;
             } else {
               statusText.innerText = m.status;
             }
@@ -581,32 +929,43 @@ Circulatory system, Nervous system, Immune system, Endocrine system`
         const extracted = ret.data.text.trim();
         progressBar.style.width = '100%';
         progressBar.innerText = '100%';
-        statusText.innerText = 'Extraction complete! Text copied to editor.';
+        statusText.innerText = 'Extraction complete! Switching to editor...';
 
-        // Populate the syllabus text area
         document.getElementById('syllabusText').value = extracted;
 
-        // Switch to text tab so user can review the recognized syllabus
         setTimeout(() => {
-          const textTab = new bootstrap.Tab(document.getElementById('text-tab'));
-          textTab.show();
-        }, 800);
+          switchMode('text');
+          startBtn.disabled = false;
+        }, 600);
 
       } catch (err) {
         alert('OCR Error: ' + err.message);
         statusText.innerText = 'OCR Failed: ' + err.message;
+        startBtn.disabled = false;
       }
     }
 
+    // Main Process Pipeline
     async function processSyllabus() {
       const text = document.getElementById('syllabusText').value.trim();
       const targetLang = document.getElementById('targetLang').value;
       const fallbackLang = document.getElementById('fallbackLang').value;
 
       if (!text) {
-        alert('Please enter text or upload an image syllabus first!');
+        alert('Please provide syllabus text or upload an image first!');
         return;
       }
+
+      const cacheKey = `${targetLang}|${fallbackLang}|${text}`;
+      if (clientCache.has(cacheKey)) {
+        currentData = clientCache.get(cacheKey);
+        renderResults(currentData);
+        return;
+      }
+
+      const procBtn = document.getElementById('processBtn');
+      procBtn.disabled = true;
+      procBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Mapping...';
 
       document.getElementById('loadingIndicator').classList.remove('d-none');
       document.getElementById('resultsContainer').classList.add('d-none');
@@ -624,14 +983,18 @@ Circulatory system, Nervous system, Immune system, Endocrine system`
 
         const data = await response.json();
         currentData = data;
+        clientCache.set(cacheKey, data);
         renderResults(data);
       } catch (err) {
         alert('Error processing syllabus: ' + err.message);
       } finally {
         document.getElementById('loadingIndicator').classList.add('d-none');
+        procBtn.disabled = false;
+        procBtn.innerHTML = '<i class="bi bi-lightning-charge-fill"></i> Map to Wikimedia Knowledge';
       }
     }
 
+    // Render Clean Learning Pathway
     function renderResults(data) {
       if (!data.success) {
         alert(data.error || 'Failed to parse syllabus.');
@@ -648,34 +1011,42 @@ Circulatory system, Nervous system, Immune system, Endocrine system`
 
       data.units.forEach((unit, uIdx) => {
         const unitEl = document.createElement('div');
-        unitEl.className = 'mb-4';
+        unitEl.className = 'mb-4 unit-section';
 
         let topicsHtml = '';
         unit.topics.forEach(t => {
-          const cardClass = t.is_fallback ? 'fallback-card' : (t.status === 'NO_ARTICLE' ? 'missing-card' : '');
+          const cardClass = t.is_fallback ? 'fallback-match' : (t.status === 'NO_ARTICLE' ? 'missing-match' : '');
           
           let badgeHtml = '';
           if (t.status === 'EXACT_MATCH') {
-            badgeHtml = `<span class="badge badge-exact"><i class="bi bi-check-circle-fill me-1"></i>${t.status_text}</span>`;
+            badgeHtml = `<span class="pill-badge badge-exact-pill"><i class="bi bi-check-circle-fill"></i> ${t.status_text}</span>`;
           } else if (t.status === 'FALLBACK_MATCH') {
-            badgeHtml = `<span class="badge badge-fallback"><i class="bi bi-exclamation-triangle-fill me-1"></i>${t.status_text}</span>`;
+            badgeHtml = `<span class="pill-badge badge-fallback-pill"><i class="bi bi-arrow-repeat"></i> ${t.status_text}</span>`;
           } else {
-            badgeHtml = `<span class="badge badge-missing"><i class="bi bi-plus-circle me-1"></i>${t.status_text}</span>`;
+            badgeHtml = `<span class="pill-badge badge-missing-pill"><i class="bi bi-pencil-square"></i> Translation Opportunity</span>`;
           }
 
           let articleHtml = '';
           if (t.article) {
             articleHtml = `
-              <div class="d-flex gap-3 mt-2">
-                ${t.article.thumbnail_url ? `<img src="${t.article.thumbnail_url}" class="thumb-img" alt="Thumbnail">` : ''}
-                <div>
+              <div class="d-flex gap-3 mt-2 align-items-start">
+                ${t.article.thumbnail_url ? `<img src="${t.article.thumbnail_url}" class="article-thumb" alt="Thumbnail">` : ''}
+                <div class="flex-grow-1">
                   <div class="fw-bold mb-1">
                     <a href="${t.article.page_url}" target="_blank" class="text-decoration-none text-primary">
                       ${t.article.title} <i class="bi bi-box-arrow-up-right small"></i>
                     </a>
                   </div>
-                  <p class="small text-muted mb-2">${t.article.extract || t.wikidata_desc || 'No summary available.'}</p>
+                  <p class="small text-muted mb-0" style="line-height: 1.45;">${t.article.extract || t.wikidata_desc || 'No summary available.'}</p>
                 </div>
+              </div>
+            `;
+          } else if (t.status === 'NO_ARTICLE') {
+            const createUrl = `https://${data.target_lang}.wikipedia.org/w/index.php?title=${encodeURIComponent(t.query_topic)}&action=edit`;
+            articleHtml = `
+              <div class="mt-2 p-2 rounded bg-light border text-muted small d-flex justify-content-between align-items-center">
+                <span>No article exists yet in ${data.target_lang.toUpperCase()} or ${data.fallback_lang.toUpperCase()}.</span>
+                <a href="${createUrl}" target="_blank" class="btn btn-sm btn-outline-danger py-0 px-2 fw-semibold"><i class="bi bi-plus-lg me-1"></i>Create Article</a>
               </div>
             `;
           }
@@ -684,26 +1055,26 @@ Circulatory system, Nervous system, Immune system, Endocrine system`
           if (t.wikibooks || t.wikiversity || t.wiktionary || t.commons) {
             crossProjectHtml = '<div class="d-flex flex-wrap gap-2 mt-2 pt-2 border-top">';
             if (t.wikibooks) {
-              crossProjectHtml += `<a href="${t.wikibooks.url}" target="_blank" class="badge bg-light text-dark border text-decoration-none"><i class="bi bi-book me-1 text-primary"></i>Wikibooks: ${t.wikibooks.title}</a>`;
+              crossProjectHtml += `<a href="${t.wikibooks.url}" target="_blank" class="cross-project-chip"><i class="bi bi-book text-primary"></i>Wikibooks: ${t.wikibooks.title}</a>`;
             }
             if (t.wikiversity) {
-              crossProjectHtml += `<a href="${t.wikiversity.url}" target="_blank" class="badge bg-light text-dark border text-decoration-none"><i class="bi bi-mortarboard me-1 text-success"></i>Wikiversity: ${t.wikiversity.title}</a>`;
+              crossProjectHtml += `<a href="${t.wikiversity.url}" target="_blank" class="cross-project-chip"><i class="bi bi-mortarboard text-success"></i>Wikiversity: ${t.wikiversity.title}</a>`;
             }
             if (t.wiktionary) {
-              crossProjectHtml += `<a href="${t.wiktionary.url}" target="_blank" class="badge bg-light text-dark border text-decoration-none"><i class="bi bi-spellcheck me-1 text-info"></i>Wiktionary: ${t.wiktionary.title}</a>`;
+              crossProjectHtml += `<a href="${t.wiktionary.url}" target="_blank" class="cross-project-chip"><i class="bi bi-spellcheck text-info"></i>Wiktionary: ${t.wiktionary.title}</a>`;
             }
             if (t.commons) {
-              crossProjectHtml += `<a href="${t.commons.url}" target="_blank" class="badge bg-light text-dark border text-decoration-none"><i class="bi bi-images me-1 text-danger"></i>Commons Diagrams</a>`;
+              crossProjectHtml += `<a href="${t.commons.url}" target="_blank" class="cross-project-chip"><i class="bi bi-images text-danger"></i>Commons Diagrams</a>`;
             }
             crossProjectHtml += '</div>';
           }
 
           topicsHtml += `
-            <div class="card p-3 mb-2 topic-card ${cardClass}">
-              <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+            <div class="concept-card ${cardClass}" data-topic-name="${t.query_topic.toLowerCase()}">
+              <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-1">
                 <div>
-                  <h6 class="fw-bold mb-1">${t.query_topic}</h6>
-                  ${t.qid ? `<a href="${t.wikidata_url}" target="_blank" class="badge bg-light text-secondary border text-decoration-none"><i class="bi bi-diagram-2 me-1"></i>Wikidata: ${t.qid}</a>` : ''}
+                  <h6 class="fw-bold mb-1 text-dark">${t.query_topic}</h6>
+                  ${t.qid ? `<a href="${t.wikidata_url}" target="_blank" class="badge bg-light text-secondary border text-decoration-none py-1"><i class="bi bi-diagram-2 me-1"></i>Wikidata: ${t.qid}</a>` : ''}
                 </div>
                 <div>${badgeHtml}</div>
               </div>
@@ -714,13 +1085,11 @@ Circulatory system, Nervous system, Immune system, Endocrine system`
         });
 
         unitEl.innerHTML = `
-          <div class="unit-header mb-2 d-flex justify-content-between align-items-center">
-            <span><i class="bi bi-folder2-open me-2 text-primary"></i>${unit.unit_title}</span>
-            <span class="badge bg-white text-dark border">${unit.topics.length} concepts</span>
+          <div class="unit-badge-header">
+            <span><i class="bi bi-folder2-open text-primary me-2"></i>${unit.unit_title}</span>
+            <span class="badge bg-light text-dark border">${unit.topics.length} concepts</span>
           </div>
-          <div class="ps-1">
-            ${topicsHtml}
-          </div>
+          <div>${topicsHtml}</div>
         `;
 
         container.appendChild(unitEl);
@@ -729,6 +1098,21 @@ Circulatory system, Nervous system, Immune system, Endocrine system`
       document.getElementById('resultsContainer').classList.remove('d-none');
     }
 
+    // Instant Filter Bar
+    function filterTopics() {
+      const q = document.getElementById('topicFilterInput').value.toLowerCase().trim();
+      const cards = document.querySelectorAll('.concept-card');
+      cards.forEach(c => {
+        const name = c.getAttribute('data-topic-name') || '';
+        if (!q || name.includes(q)) {
+          c.classList.remove('d-none');
+        } else {
+          c.classList.add('d-none');
+        }
+      });
+    }
+
+    // Export Options
     function exportMarkdown() {
       if (!currentData) return;
       let md = `# WikiSyllabus Learning Pathway\n\n`;
@@ -769,7 +1153,7 @@ Circulatory system, Nervous system, Immune system, Endocrine system`
       a.click();
     }
 
-    // Load initial physics sample on start
+    // Initial Physics Sample Load
     window.addEventListener('DOMContentLoaded', () => {
       loadSample('physics');
     });
