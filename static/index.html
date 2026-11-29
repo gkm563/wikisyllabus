@@ -93,15 +93,6 @@
     .wm-stripe .st-green { background: #339966; flex: 1; }
     .wm-stripe .st-blue { background: #006699; flex: 1; }
 
-    /* Hero Section */
-    .hero-card {
-      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-      border: 1px solid var(--wm-border);
-      border-radius: 16px;
-      padding: 28px 24px;
-      margin-bottom: 24px;
-    }
-
     /* Main Container Cards */
     .clean-card {
       background: var(--wm-card-bg);
@@ -466,7 +457,7 @@
 </head>
 <body>
 
-  <!-- Top Sticky Navbar -->
+  <!-- Top Header (Clean Wikimedia Toolforge Style) -->
   <header class="top-navbar">
     <div class="container py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div class="d-flex align-items-center gap-2">
@@ -476,17 +467,12 @@
             <span class="brand-title">WikiSyllabus</span>
             <span class="brand-badge">Toolforge</span>
           </div>
-          <small class="text-muted d-block" style="font-size: 0.78rem; margin-top: -2px;">Academic Curricula Mapped to Open Wikimedia Knowledge</small>
+          <small class="text-muted d-block" style="font-size: 0.78rem; margin-top: -2px;">Map academic syllabi to Wikimedia educational resources</small>
         </div>
       </div>
       
       <div class="d-flex align-items-center gap-2">
-        <button class="btn btn-sm btn-outline-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#problemStatementModal">
-          <i class="bi bi-info-circle me-1"></i> Problem Statement & Vision
-        </button>
-        <a href="https://wikidata.org" target="_blank" class="badge bg-light text-secondary border text-decoration-none py-2 px-2 d-none d-md-inline-block">
-          <i class="bi bi-diagram-3 me-1"></i> Wikidata Graph
-        </a>
+        <span class="badge bg-light text-muted border"><i class="bi bi-lightning-charge text-warning me-1"></i>Parallel Engine</span>
       </div>
     </div>
     <div class="wm-stripe">
@@ -497,24 +483,7 @@
   </header>
 
   <!-- Main App Container -->
-  <main class="container my-4">
-
-    <!-- Hero / Intro Banner -->
-    <div class="hero-card text-center text-md-start d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
-      <div>
-        <h4 class="fw-bold mb-1" style="color: #0f172a;">Discover Open Educational Resources for Your Syllabus</h4>
-        <p class="text-muted mb-0" style="font-size: 0.95rem;">
-          Paste your curriculum text or upload a syllabus photo. WikiSyllabus maps concepts to <strong>Wikipedia</strong>, <strong>Wikibooks</strong>, <strong>Wikiversity</strong>, <strong>Wiktionary</strong>, and <strong>Commons</strong> with intelligent multilingual fallback.
-        </p>
-      </div>
-      <div class="d-flex flex-wrap gap-1 justify-content-center">
-        <span class="badge bg-white text-dark border"><i class="bi bi-wikipedia text-dark me-1"></i>Wikipedia</span>
-        <span class="badge bg-white text-dark border"><i class="bi bi-book text-primary me-1"></i>Wikibooks</span>
-        <span class="badge bg-white text-dark border"><i class="bi bi-mortarboard text-success me-1"></i>Wikiversity</span>
-        <span class="badge bg-white text-dark border"><i class="bi bi-spellcheck text-info me-1"></i>Wiktionary</span>
-        <span class="badge bg-white text-dark border"><i class="bi bi-images text-danger me-1"></i>Commons</span>
-      </div>
-    </div>
+  <main class="container my-3">
 
     <!-- Input Section Card -->
     <div class="clean-card p-4 mb-4">
@@ -813,51 +782,6 @@
     </div>
 
   </main>
-
-  <!-- Problem Statement & Architecture Modal -->
-  <div class="modal fade" id="problemStatementModal" tabindex="-1" aria-labelledby="problemStatementModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-      <div class="modal-content shadow">
-        <div class="modal-header border-bottom">
-          <div>
-            <h5 class="modal-title fw-bold text-dark mb-0" id="problemStatementModalLabel">Project: WikiSyllabus</h5>
-            <small class="text-muted">Wikipedia articles mapped to a syllabus</small>
-          </div>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body p-4">
-          <div class="alert alert-primary py-2 px-3 mb-3">
-            <strong>Problem Statement:</strong> Intelligent Syllabus-Based Discovery and Mapping of Open Educational Resources Across Wikimedia Projects
-          </div>
-          
-          <p class="text-secondary" style="line-height: 1.6;">
-            Students often struggle to discover relevant, reliable, and well-structured educational resources that align with their academic curricula. While Wikimedia projects such as <strong>Wikipedia</strong>, <strong>Wikibooks</strong>, <strong>Wikiversity</strong>, and <strong>Wiktionary</strong> offer an extensive collection of freely accessible knowledge, these resources are distributed across multiple platforms and are not systematically organised according to academic syllabi.
-          </p>
-          <p class="text-secondary" style="line-height: 1.6;">
-            As a result, students must manually search for individual concepts, identify relevant learning materials, and navigate between different sources to build a comprehensive understanding of their subjects. This fragmented approach makes the learning process time-consuming and limits students' ability to explore interconnected concepts and supplementary educational resources.
-          </p>
-          <p class="text-secondary mb-3" style="line-height: 1.6;">
-            To address this challenge, there is a need for an intelligent, syllabus-driven platform that can process academic syllabi uploaded in various formats (<strong>Image / Photo OCR</strong> and <strong>Text</strong>), automatically extract and organise subjects, units, and topics, and map them to relevant educational resources across user-selected Wikimedia projects. The platform aims to generate a structured, topic-wise learning pathway with curated article recommendations and direct source links, enabling students to access, navigate, and explore open educational knowledge in a more organised, efficient, and meaningful way.
-          </p>
-          
-          <div class="p-3 bg-light rounded border">
-            <h6 class="fw-bold text-dark mb-2"><i class="bi bi-person-check-fill text-success me-1"></i>Project Governance & Credits</h6>
-            <div class="row g-2 small">
-              <div class="col-sm-6">
-                <strong>Lead Author & Creator:</strong> Gautam Kumar Maurya (<a href="https://meta.wikimedia.org/wiki/User:Gautam_Kumar_Maurya" target="_blank">User:Gautam Kumar Maurya</a>)
-              </div>
-              <div class="col-sm-6">
-                <strong>Project Mentor & Advisor:</strong> Suyash Dwivedi (<a href="https://meta.wikimedia.org/wiki/User:Suyash.dwivedi" target="_blank">User:Suyash.dwivedi</a>)
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer bg-light">
-          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- Footer -->
   <footer class="text-center mt-5">

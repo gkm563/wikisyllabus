@@ -7,6 +7,7 @@ import urllib.request
 import urllib.parse
 import json
 import ssl
+import threading
 from typing import Dict, Any, Optional
 
 class WikimediaSummaryFetcher:
@@ -17,21 +18,23 @@ class WikimediaSummaryFetcher:
         self.ctx.check_hostname = False
         self.ctx.verify_mode = ssl.CERT_NONE
         self._cache: Dict[str, Any] = {}
+        self._lock = threading.Lock()
 
     def fetch_summary(self, title: str, lang: str = "en") -> Optional[Dict[str, Any]]:
         """
-        Fetches summary from MediaWiki REST API.
+        Fetches summary from MediaWiki REST API with thread-safe caching.
         """
         cache_key = f"{lang}:{title}"
-        if cache_key in self._cache:
-            return self._cache[cache_key]
+        with self._lock:
+            if cache_key in self._cache:
+                return self._cache[cache_key]
 
         encoded_title = urllib.parse.quote(title.replace(' ', '_'))
         url = f"https://{lang}.wikipedia.org/api/rest_v1/page/summary/{encoded_title}"
         req = urllib.request.Request(url, headers={"User-Agent": self.USER_AGENT})
 
         try:
-            with urllib.request.urlopen(req, context=self.ctx, timeout=8) as resp:
+            with urllib.request.urlopen(req, context=self.ctx, timeout=6) as resp:
                 data = json.loads(resp.read().decode('utf-8'))
                 result = {
                     "title": data.get("title", title),
@@ -41,7 +44,8 @@ class WikimediaSummaryFetcher:
                     "page_url": data.get("content_urls", {}).get("desktop", {}).get("page", f"https://{lang}.wikipedia.org/wiki/{encoded_title}"),
                     "thumbnail_url": data.get("thumbnail", {}).get("source", None)
                 }
-                self._cache[cache_key] = result
+                with self._lock:
+                    self._cache[cache_key] = result
                 return result
         except Exception:
             fallback_res = {
@@ -52,5 +56,6 @@ class WikimediaSummaryFetcher:
                 "page_url": f"https://{lang}.wikipedia.org/wiki/{encoded_title}",
                 "thumbnail_url": None
             }
-            self._cache[cache_key] = fallback_res
+            with self._lock:
+                self._cache[cache_key] = fallback_res
             return fallback_res

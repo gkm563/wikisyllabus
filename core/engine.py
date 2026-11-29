@@ -87,14 +87,15 @@ class WikiSyllabusEngine:
                 "units": []
             }
 
-        # Collect unique topics for high-speed parallel resolution
+        # Collect unique topics for high-speed parallel resolution (bounded for safety)
         unique_topic_names = list(dict.fromkeys(
             t for unit in units for t in unit["topics"]
-        ))
+        ))[:60]
 
-        # Parallel resolution across Wikimedia APIs
+        # Parallel resolution across Wikimedia APIs with load handling
         topic_cache: Dict[str, Dict[str, Any]] = {}
-        with ThreadPoolExecutor(max_workers=8) as executor:
+        worker_count = min(8, max(1, len(unique_topic_names)))
+        with ThreadPoolExecutor(max_workers=worker_count) as executor:
             future_to_topic = {
                 executor.submit(self._resolve_single_topic, name, target_lang, fallback_lang): name
                 for name in unique_topic_names
@@ -102,7 +103,7 @@ class WikiSyllabusEngine:
             for future in future_to_topic:
                 t_name = future_to_topic[future]
                 try:
-                    topic_cache[t_name] = future.result()
+                    topic_cache[t_name] = future.result(timeout=10)
                 except Exception:
                     topic_cache[t_name] = {
                         "query_topic": t_name,

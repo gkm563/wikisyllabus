@@ -7,6 +7,7 @@ import urllib.request
 import urllib.parse
 import json
 import ssl
+import threading
 from typing import Dict, List, Optional, Any
 
 class WikidataResolver:
@@ -18,23 +19,25 @@ class WikidataResolver:
         self.ctx.check_hostname = False
         self.ctx.verify_mode = ssl.CERT_NONE
         self._cache: Dict[str, Any] = {}
+        self._lock = threading.Lock()
 
     def _fetch_json(self, url: str) -> Optional[Dict[str, Any]]:
         req = urllib.request.Request(url, headers={"User-Agent": self.USER_AGENT})
         try:
-            with urllib.request.urlopen(req, context=self.ctx, timeout=10) as resp:
+            with urllib.request.urlopen(req, context=self.ctx, timeout=6) as resp:
                 return json.loads(resp.read().decode('utf-8'))
-        except Exception as e:
+        except Exception:
             return None
 
     def search_entity(self, topic: str, language: str = "en") -> Optional[Dict[str, Any]]:
         """
         Search Wikidata for an item by label or topic name.
-        Returns top matching item: { 'id': 'Q11982', 'label': ..., 'description': ... }
+        Thread-safe cached lookup.
         """
         cache_key = f"search:{language}:{topic.lower().strip()}"
-        if cache_key in self._cache:
-            return self._cache[cache_key]
+        with self._lock:
+            if cache_key in self._cache:
+                return self._cache[cache_key]
 
         params = {
             "action": "wbsearchentities",
@@ -53,6 +56,7 @@ class WikidataResolver:
                 url = f"{self.WIKIDATA_API}?{urllib.parse.urlencode(params)}"
                 data = self._fetch_json(url)
 
+        result = None
         if data and data.get("search"):
             top = data["search"][0]
             result = {
@@ -60,19 +64,19 @@ class WikidataResolver:
                 "label": top.get("label", topic),
                 "description": top.get("description", "")
             }
-            self._cache[cache_key] = result
-            return result
 
-        self._cache[cache_key] = None
-        return None
+        with self._lock:
+            self._cache[cache_key] = result
+        return result
 
     def get_entity_sitelinks(self, qid: str) -> Dict[str, Any]:
         """
-        Fetches all Wikimedia sitelinks (wikipedias, wikibooks, wikiversity, commons) for a Q-ID.
+        Fetches all Wikimedia sitelinks for a Q-ID. Thread-safe cached lookup.
         """
         cache_key = f"sitelinks:{qid}"
-        if cache_key in self._cache:
-            return self._cache[cache_key]
+        with self._lock:
+            if cache_key in self._cache:
+                return self._cache[cache_key]
 
         params = {
             "action": "wbgetentities",
@@ -82,11 +86,11 @@ class WikidataResolver:
         }
         url = f"{self.WIKIDATA_API}?{urllib.parse.urlencode(params)}"
         data = self._fetch_json(url)
+        sitelinks = {}
         if data and "entities" in data and qid in data["entities"]:
             entity = data["entities"][qid]
             sitelinks = entity.get("sitelinks", {})
-            self._cache[cache_key] = sitelinks
-            return sitelinks
 
-        self._cache[cache_key] = {}
-        return {}
+        with self._lock:
+            self._cache[cache_key] = sitelinks
+        return sitelinks

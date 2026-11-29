@@ -44,6 +44,10 @@ class WikiSyllabusHandler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == "/api/process":
             content_length = int(self.headers.get('Content-Length', 0))
+            if content_length > 512 * 1024:
+                self._send_json({"success": False, "error": "Payload too large (maximum 512KB)."}, status=413)
+                return
+
             post_body = self.rfile.read(content_length).decode('utf-8')
             try:
                 payload = json.loads(post_body)
