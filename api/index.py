@@ -76,7 +76,7 @@ class handler(BaseHTTPRequestHandler):
                     self.wfile.write(json.dumps({"error": "Syllabus content is required."}).encode('utf-8'))
                     return
 
-                result = engine.process(syllabus, lang, fallback_lang)
+                result = engine.process_syllabus(syllabus, lang, fallback_lang)
                 self.send_response(200)
                 self.send_header('Content-Type', 'application/json; charset=utf-8')
                 self._send_cors_headers()
