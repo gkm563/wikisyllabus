@@ -561,29 +561,44 @@
               </div>
 
               <div id="hasImageWrapper" class="d-none w-100">
-                <img id="imagePreview" class="preview-thumbnail mb-2" alt="Syllabus Preview">
-                <div class="d-flex justify-content-center gap-2 mb-2">
-                  <button class="btn btn-sm btn-outline-danger" onclick="resetImage()"><i class="bi bi-x-circle me-1"></i>Remove</button>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="small fw-bold text-dark"><i class="bi bi-image me-1 text-primary"></i>Image Preview</span>
+                  <button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="resetImage()"><i class="bi bi-x me-1"></i>Remove</button>
                 </div>
+                <img id="imagePreview" class="preview-thumbnail mb-2" alt="Syllabus Preview">
 
                 <div class="card p-3 border-0 shadow-sm text-start bg-white w-100 mt-2">
                   <div class="d-flex align-items-center justify-content-between mb-2">
-                    <label class="small fw-bold text-muted mb-0">OCR Language:</label>
-                    <select id="ocrLang" class="form-select form-select-sm w-auto">
+                    <label class="small fw-bold text-muted mb-0">OCR Recognition Language:</label>
+                    <select id="ocrLang" class="form-select form-select-sm w-auto" onchange="if(selectedImageFile) startOcr()">
                       <option value="eng" selected>English (eng)</option>
                       <option value="hin">Hindi (hin)</option>
                       <option value="eng+hin">English + Hindi</option>
                     </select>
                   </div>
-                  <button id="ocrStartBtn" class="btn btn-primary btn-sm w-100 fw-semibold" onclick="startOcr()">
-                    <i class="bi bi-search me-1"></i> Scan & Extract Syllabus Text
-                  </button>
 
-                  <div id="ocrProgressWrapper" class="d-none mt-2">
+                  <div id="ocrProgressWrapper" class="d-none my-2">
                     <div class="progress" style="height: 14px;">
                       <div id="ocrProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-success" style="width: 0%">0%</div>
                     </div>
-                    <small id="ocrStatusText" class="text-muted mt-1 d-block text-center" style="font-size: 0.78rem;">Initializing OCR engine...</small>
+                    <small id="ocrStatusText" class="text-muted mt-1 d-block text-center fw-medium" style="font-size: 0.78rem;">Initializing OCR engine...</small>
+                  </div>
+
+                  <div id="ocrResultBox" class="mt-2 d-none">
+                    <label class="small fw-bold text-dark mb-1 d-flex justify-content-between align-items-center">
+                      <span><i class="bi bi-file-earmark-text text-success me-1"></i>Extracted Syllabus Text (Editable):</span>
+                      <span class="badge bg-success-subtle text-success border border-success-subtle">Ready</span>
+                    </label>
+                    <textarea id="imageExtractedPreview" class="form-control form-control-sm font-monospace" rows="5" placeholder="Extracted syllabus text will appear here. You can refine or edit it before mapping." oninput="syncExtractedText(this.value)"></textarea>
+                  </div>
+
+                  <div class="d-flex gap-2 mt-2">
+                    <button id="ocrStartBtn" class="btn btn-primary btn-sm flex-grow-1 fw-semibold" onclick="startOcr()">
+                      <i class="bi bi-arrow-repeat me-1"></i> Re-Scan Image
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="switchMode('text')">
+                      <i class="bi bi-pencil-square me-1"></i> Open in Editor
+                    </button>
                   </div>
                 </div>
               </div>
@@ -799,6 +814,10 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
       }
     });
 
+    function syncExtractedText(val) {
+      document.getElementById('syllabusText').value = val;
+    }
+
     function handleImageFile(file) {
       if (!file) return;
 
@@ -822,6 +841,9 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
         document.getElementById('noImagePrompt').classList.add('d-none');
         document.getElementById('hasImageWrapper').classList.remove('d-none');
         document.getElementById('ocrProgressWrapper').classList.add('d-none');
+        document.getElementById('ocrResultBox').classList.add('d-none');
+        // Auto-run OCR immediately so user does not have to click extra buttons
+        startOcr();
       };
       reader.readAsDataURL(file);
     }
@@ -831,6 +853,8 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
       document.getElementById('imageFileInput').value = '';
       document.getElementById('noImagePrompt').classList.remove('d-none');
       document.getElementById('hasImageWrapper').classList.add('d-none');
+      const previewArea = document.getElementById('imageExtractedPreview');
+      if (previewArea) previewArea.value = '';
     }
 
     // Generate crisp canvas syllabus image for 1-click OCR demonstration
@@ -839,21 +863,17 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
       canvas.width = 820;
       canvas.height = 420;
       const ctx = canvas.getContext('2d');
-      
-      // Clean background
+
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      
-      // Top stripe
+
       ctx.fillStyle = '#006699';
       ctx.fillRect(0, 0, canvas.width, 10);
-      
-      // Course Header
+
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 24px Arial, sans-serif';
       ctx.fillText('Syllabus: Artificial Intelligence & Machine Learning', 30, 48);
-      
-      // Unit 1
+
       ctx.font = 'bold 18px Arial, sans-serif';
       ctx.fillStyle = '#1e293b';
       ctx.fillText('Unit 1: Machine Learning Foundations', 30, 95);
@@ -861,8 +881,7 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
       ctx.fillStyle = '#475569';
       ctx.fillText('Supervised learning, Linear regression, Decision tree, Support vector machine', 45, 125);
       ctx.fillText('Overfitting, Cross-validation, Gradient descent', 45, 155);
-      
-      // Unit 2
+
       ctx.font = 'bold 18px Arial, sans-serif';
       ctx.fillStyle = '#1e293b';
       ctx.fillText('Unit 2: Neural Networks and Deep Learning', 30, 210);
@@ -870,8 +889,7 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
       ctx.fillStyle = '#475569';
       ctx.fillText('Artificial neural network, Convolutional neural network, Backpropagation', 45, 240);
       ctx.fillText('Recurrent neural network, Natural language processing', 45, 270);
-      
-      // Unit 3
+
       ctx.font = 'bold 18px Arial, sans-serif';
       ctx.fillStyle = '#1e293b';
       ctx.fillText('Unit 3: Advanced Architectures', 30, 325);
@@ -897,59 +915,80 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
       const progressBar = document.getElementById('ocrProgressBar');
       const statusText = document.getElementById('ocrStatusText');
       const startBtn = document.getElementById('ocrStartBtn');
+      const resultBox = document.getElementById('ocrResultBox');
+      const previewArea = document.getElementById('imageExtractedPreview');
 
       progressWrapper.classList.remove('d-none');
-      startBtn.disabled = true;
+      if (startBtn) startBtn.disabled = true;
       progressBar.style.width = '10%';
       progressBar.innerText = '10%';
       statusText.innerText = 'Initializing OCR Worker...';
 
       try {
-        const worker = await Tesseract.createWorker(ocrLang, 1, {
+        const ret = await Tesseract.recognize(selectedImageFile, ocrLang, {
           logger: m => {
             if (m.status === 'recognizing text') {
               const pct = Math.round((m.progress || 0) * 100);
               progressBar.style.width = pct + '%';
               progressBar.innerText = pct + '%';
-              statusText.innerText = `Extracting characters... (${pct}%)`;
-            } else {
+              statusText.innerText = `Extracting syllabus text... (${pct}%)`;
+            } else if (m.status) {
               statusText.innerText = m.status;
             }
           }
         });
 
-        const ret = await worker.recognize(selectedImageFile);
-        await worker.terminate();
-
-        const extracted = ret.data.text.trim();
+        const extracted = (ret?.data?.text || '').trim();
         progressBar.style.width = '100%';
         progressBar.innerText = '100%';
-        statusText.innerText = 'Extraction complete! Switching to editor...';
 
+        if (!extracted) {
+          statusText.innerText = 'No readable text detected. Please verify image clarity.';
+          return;
+        }
+
+        statusText.innerText = 'Extraction complete! Ready to map.';
+        if (previewArea) previewArea.value = extracted;
         document.getElementById('syllabusText').value = extracted;
-
-        setTimeout(() => {
-          switchMode('text');
-          startBtn.disabled = false;
-        }, 600);
+        if (resultBox) resultBox.classList.remove('d-none');
 
       } catch (err) {
-        alert('OCR Error: ' + err.message);
-        statusText.innerText = 'OCR Failed: ' + err.message;
-        startBtn.disabled = false;
+        console.error('OCR Error:', err);
+        statusText.innerText = 'OCR scan note: ' + (err.message || 'Error parsing image');
+      } finally {
+        if (startBtn) startBtn.disabled = false;
       }
     }
 
     // Main Process Pipeline
     async function processSyllabus() {
-      const text = document.getElementById('syllabusText').value.trim();
-      const targetLang = document.getElementById('targetLang').value;
-      const fallbackLang = document.getElementById('fallbackLang').value;
+      let text = document.getElementById('syllabusText').value.trim();
+      const previewText = document.getElementById('imageExtractedPreview')?.value.trim();
+      if (!text && previewText) {
+        text = previewText;
+        document.getElementById('syllabusText').value = text;
+      }
+
+      // If on Image tab with image selected but not yet extracted, auto-run OCR
+      if (!text && selectedImageFile) {
+        const procBtn = document.getElementById('processBtn');
+        procBtn.disabled = true;
+        procBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Scanning Image...';
+        await startOcr();
+        text = document.getElementById('syllabusText').value.trim();
+        procBtn.disabled = false;
+        procBtn.innerHTML = '<i class="bi bi-lightning-charge-fill me-1"></i> Map Syllabus';
+      }
 
       if (!text) {
-        alert('Please provide syllabus text or upload an image first!');
+        alert('Please type or paste syllabus text, or upload a syllabus image first!');
+        switchMode('text');
+        document.getElementById('syllabusText').focus();
         return;
       }
+
+      const targetLang = document.getElementById('targetLang').value;
+      const fallbackLang = document.getElementById('fallbackLang').value;
 
       const cacheKey = `${targetLang}|${fallbackLang}|${text}`;
       if (clientCache.has(cacheKey)) {
@@ -960,7 +999,7 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
 
       const procBtn = document.getElementById('processBtn');
       procBtn.disabled = true;
-      procBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Mapping...';
+      procBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Mapping Concepts...';
 
       document.getElementById('loadingIndicator').classList.remove('d-none');
       document.getElementById('resultsContainer').classList.add('d-none');
@@ -970,22 +1009,31 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            syllabus: text,
             syllabus_text: text,
+            raw_text: text,
+            text: text,
+            lang: targetLang,
             target_lang: targetLang,
             fallback_lang: fallbackLang
           })
         });
 
         const data = await response.json();
+
+        if (!response.ok || (data.success === false)) {
+          throw new Error(data.error || `Server error (${response.status})`);
+        }
+
         currentData = data;
         clientCache.set(cacheKey, data);
         renderResults(data);
       } catch (err) {
-        alert('Error processing syllabus: ' + err.message);
+        alert('Error: ' + err.message);
       } finally {
         document.getElementById('loadingIndicator').classList.add('d-none');
         procBtn.disabled = false;
-        procBtn.innerHTML = '<i class="bi bi-lightning-charge-fill"></i> Map to Wikimedia Knowledge';
+        procBtn.innerHTML = '<i class="bi bi-lightning-charge-fill me-1"></i> Map Syllabus';
       }
     }
 

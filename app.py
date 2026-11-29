@@ -55,9 +55,22 @@ class WikiSyllabusHandler(BaseHTTPRequestHandler):
             post_body = self.rfile.read(content_length).decode('utf-8')
             try:
                 payload = json.loads(post_body)
-                raw_text = payload.get("syllabus_text", "")
-                target_lang = payload.get("target_lang", "hi")
-                fallback_lang = payload.get("fallback_lang", "en")
+                raw_text = (
+                    payload.get("syllabus_text") or
+                    payload.get("syllabus") or
+                    payload.get("text") or
+                    payload.get("raw_text") or
+                    ""
+                ).strip()
+                target_lang = payload.get("target_lang") or payload.get("lang") or "en"
+                fallback_lang = payload.get("fallback_lang") or "en"
+
+                if not raw_text:
+                    self._send_json({
+                        "success": False,
+                        "error": "Syllabus content is required. Please type your syllabus or upload an image."
+                    }, status=400)
+                    return
 
                 result = engine.process_syllabus(
                     raw_text=raw_text,

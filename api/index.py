@@ -50,47 +50,58 @@ class handler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps({"service": "WikiSyllabus API", "status": "running"}).encode('utf-8'))
 
     def do_POST(self):
-        path = self.path.split('?')[0]
-        if path.rstrip('/') == '/api/process':
-            content_length = int(self.headers.get('Content-Length', 0))
-            if content_length > 512 * 1024:
-                self.send_response(413)
-                self.send_header('Content-Type', 'application/json; charset=utf-8')
-                self._send_cors_headers()
-                self.end_headers()
-                self.wfile.write(json.dumps({"error": "Payload too large. Maximum allowed size is 512 KB."}).encode('utf-8'))
-                return
-
-            post_data = self.rfile.read(content_length)
-            try:
-                data = json.loads(post_data.decode('utf-8'))
-                syllabus = data.get('syllabus', '')
-                lang = data.get('lang', 'en')
-                fallback_lang = data.get('fallback_lang', 'en')
-
-                if not syllabus:
-                    self.send_response(400)
-                    self.send_header('Content-Type', 'application/json; charset=utf-8')
-                    self._send_cors_headers()
-                    self.end_headers()
-                    self.wfile.write(json.dumps({"error": "Syllabus content is required."}).encode('utf-8'))
-                    return
-
-                result = engine.process_syllabus(syllabus, lang, fallback_lang)
-                self.send_response(200)
-                self.send_header('Content-Type', 'application/json; charset=utf-8')
-                self._send_cors_headers()
-                self.end_headers()
-                self.wfile.write(json.dumps(result, ensure_ascii=False).encode('utf-8'))
-            except Exception as e:
-                self.send_response(500)
-                self.send_header('Content-Type', 'application/json; charset=utf-8')
-                self._send_cors_headers()
-                self.end_headers()
-                self.wfile.write(json.dumps({"error": str(e)}).encode('utf-8'))
-        else:
-            self.send_response(404)
+        content_length = int(self.headers.get('Content-Length', 0))
+        if content_length > 512 * 1024:
+            self.send_response(413)
             self.send_header('Content-Type', 'application/json; charset=utf-8')
             self._send_cors_headers()
             self.end_headers()
-            self.wfile.write(json.dumps({"error": "Not found"}).encode('utf-8'))
+            self.wfile.write(json.dumps({
+                "success": False,
+                "error": "Payload too large. Maximum allowed size is 512 KB."
+            }).encode('utf-8'))
+            return
+
+        post_data = self.rfile.read(content_length)
+        try:
+            data = json.loads(post_data.decode('utf-8'))
+            syllabus = (
+                data.get('syllabus_text') or
+                data.get('syllabus') or
+                data.get('text') or
+                data.get('raw_text') or
+                ''
+            ).strip()
+            lang = data.get('target_lang') or data.get('lang') or 'en'
+            fallback_lang = data.get('fallback_lang') or 'en'
+
+            if not syllabus:
+                self.send_response(400)
+                self.send_header('Content-Type', 'application/json; charset=utf-8')
+                self._send_cors_headers()
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "success": False,
+                    "error": "Syllabus content is required. Please type your syllabus or upload an image."
+                }).encode('utf-8'))
+                return
+
+            result = engine.process_syllabus(
+                raw_text=syllabus,
+                target_lang=lang,
+                fallback_lang=fallback_lang
+            )
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self._send_cors_headers()
+            self.end_headers()
+            self.wfile.write(json.dumps(result, ensure_ascii=False).encode('utf-8'))
+        except Exception as e:
+            self.send_response(500)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self._send_cors_headers()
+            self.end_headers()
+            self.wfile.write(json.dumps({
+                "success": False,
+                "error": f"Internal server error: {str(e)}"
+            }).encode('utf-8'))

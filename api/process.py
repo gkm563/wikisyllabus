@@ -36,7 +36,7 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(json.dumps({
             "endpoint": "/api/process",
             "method": "POST",
-            "description": "Send JSON payload {'syllabus': str, 'lang': str, 'fallback_lang': str}"
+            "description": "Send JSON payload with syllabus content and target languages."
         }).encode('utf-8'))
 
     def do_POST(self):
@@ -46,25 +46,41 @@ class handler(BaseHTTPRequestHandler):
             self.send_header('Content-Type', 'application/json; charset=utf-8')
             self._send_cors_headers()
             self.end_headers()
-            self.wfile.write(json.dumps({"error": "Payload too large. Maximum allowed size is 512 KB."}).encode('utf-8'))
+            self.wfile.write(json.dumps({
+                "success": False,
+                "error": "Payload too large. Maximum allowed size is 512 KB."
+            }).encode('utf-8'))
             return
 
         post_data = self.rfile.read(content_length)
         try:
             data = json.loads(post_data.decode('utf-8'))
-            syllabus = data.get('syllabus', '')
-            lang = data.get('lang', 'en')
-            fallback_lang = data.get('fallback_lang', 'en')
+            syllabus = (
+                data.get('syllabus_text') or
+                data.get('syllabus') or
+                data.get('text') or
+                data.get('raw_text') or
+                ''
+            ).strip()
+            lang = data.get('target_lang') or data.get('lang') or 'en'
+            fallback_lang = data.get('fallback_lang') or 'en'
 
             if not syllabus:
                 self.send_response(400)
                 self.send_header('Content-Type', 'application/json; charset=utf-8')
                 self._send_cors_headers()
                 self.end_headers()
-                self.wfile.write(json.dumps({"error": "Syllabus content is required."}).encode('utf-8'))
+                self.wfile.write(json.dumps({
+                    "success": False,
+                    "error": "Syllabus content is required. Please type your syllabus or upload an image."
+                }).encode('utf-8'))
                 return
 
-            result = engine.process_syllabus(syllabus, lang, fallback_lang)
+            result = engine.process_syllabus(
+                raw_text=syllabus,
+                target_lang=lang,
+                fallback_lang=fallback_lang
+            )
             self.send_response(200)
             self.send_header('Content-Type', 'application/json; charset=utf-8')
             self._send_cors_headers()
@@ -75,4 +91,7 @@ class handler(BaseHTTPRequestHandler):
             self.send_header('Content-Type', 'application/json; charset=utf-8')
             self._send_cors_headers()
             self.end_headers()
-            self.wfile.write(json.dumps({"error": str(e)}).encode('utf-8'))
+            self.wfile.write(json.dumps({
+                "success": False,
+                "error": f"Internal server error: {str(e)}"
+            }).encode('utf-8'))
