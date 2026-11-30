@@ -9,7 +9,7 @@
     "Gautam Kumar Maurya",
     "Suyash Dwivedi"
   ],
-  "license": "GPL-3.0-or-later",
+  "license": "MIT",
   "tool_type": "web app",
   "api_url": "https://wikisyllabus.toolforge.org/api/process",
   "bugtracker_url": "https://phabricator.wikimedia.org/tag/tool-wikisyllabus/",

@@ -24,7 +24,7 @@ Fixes / Closes #(issue number)
 - [ ] I have commented my code, particularly in hard-to-understand areas.
 - [ ] I have updated the documentation accordingly.
 - [ ] My changes generate no new warnings or unhandled exceptions.
-- [ ] I have run `python test_wikisyllabus.py` and all 6 tests pass without errors.
+- [ ] I have run `python test_wikisyllabus.py` and all 10 tests pass without errors.
 - [ ] My commit messages follow the Wikimedia Gerrit style (imperative subject <= 72 chars, wrapped body <= 72 chars).
 
 ---
@@ -32,4 +32,4 @@ Fixes / Closes #(issue number)
 ## Author Attribution
 
 - **Author**: [Your Name <your-email@example.com>]
-- **Lead Maintainer**: Gautam Kumar Maurya ([@gkm563](https://github.com/gkm563))
+- **Lead Maintainer**: Gautam Kumar Maurya ([User:Gkm563](https://meta.wikimedia.org/wiki/User:Gkm563))

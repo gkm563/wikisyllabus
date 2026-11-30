@@ -14,7 +14,8 @@
 [![CI Build Status](https://img.shields.io/badge/CI-Passing-brightgreen.svg?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/gkm563/wikisyllabus/actions)
 [![Deploy with Vercel](https://img.shields.io/badge/Vercel-Live%20Deployment-000000.svg?style=for-the-badge&logo=vercel&logoColor=white)](https://wikisyllabus.vercel.app)
 [![Wikimedia Toolforge](https://img.shields.io/badge/Wikimedia-Toolforge-990000.svg?style=for-the-badge&logo=wikipedia&logoColor=white)](https://toolhub.wikimedia.org)
-[![Lead Creator](https://img.shields.io/badge/Lead%20Author-Gautam%20Kumar%20Maurya-0052cc.svg?style=for-the-badge&logo=github)](https://github.com/gkm563)
+[![Lead Author](https://img.shields.io/badge/Lead%20Author-Gautam%20Kumar%20Maurya-0052cc.svg?style=for-the-badge&logo=wikipedia)](https://meta.wikimedia.org/wiki/User:Gkm563)
+[![Project Mentor](https://img.shields.io/badge/Project%20Mentor-Suyash%20Dwivedi-blueviolet.svg?style=for-the-badge&logo=wikipedia)](https://meta.wikimedia.org/wiki/User:Suyash.dwivedi)
 
 </div>
 
@@ -54,7 +55,7 @@ By accepting course syllabi in either plain text or image format (via client-sid
 4. **Wiktionary** linguistic definitions and etymologies.
 5. **Wikimedia Commons** peer-reviewed educational diagrams and media.
 
-WikiSyllabus is part of **Gautam Kumar Maurya Tools**, conceived, architected, and authored by Prayagraj Wikimedia developer **Gautam Kumar Maurya** ([@gkm563](https://github.com/gkm563)) and mentored by **Suyash Dwivedi** ([@SuyashDwivedi](https://github.com/SuyashDwivedi)).
+WikiSyllabus is part of **Gautam Kumar Maurya Tools**, conceived, architected, and authored by Prayagraj Wikimedia developer **Gautam Kumar Maurya** ([User:Gkm563](https://meta.wikimedia.org/wiki/User:Gkm563)) and mentored by **Suyash Dwivedi** ([User:Suyash.dwivedi](https://meta.wikimedia.org/wiki/User:Suyash.dwivedi)).
 
 ---
 
@@ -113,11 +114,15 @@ flowchart TD
 
 ## Project Attribution & Governance
 
-- **Lead Creator & Author**: **Gautam Kumar Maurya** ([@gkm563](https://github.com/gkm563))
+- **Lead Creator & Author**: **Gautam Kumar Maurya** ([User:Gkm563](https://meta.wikimedia.org/wiki/User:Gkm563))
   - *Role*: Project ideation, core engine architecture, frontend design, Wikidata reconciliation, multilingual fallback algorithms, and maintainer.
   - *Email*: `gkmwin563@gmail.com`
-- **Project Mentor & Advisor**: **Suyash Dwivedi** ([@SuyashDwivedi](https://github.com/SuyashDwivedi))
+  - *Meta-Wiki*: [User:Gkm563](https://meta.wikimedia.org/wiki/User:Gkm563)
+  - *GitHub*: [@gkm563](https://github.com/gkm563)
+- **Project Mentor & Advisor**: **Suyash Dwivedi** ([User:Suyash.dwivedi](https://meta.wikimedia.org/wiki/User:Suyash.dwivedi))
   - *Role*: Wikimedia community guidance, strategic mentorship, and Toolforge ecosystem alignment.
+  - *Meta-Wiki*: [User:Suyash.dwivedi](https://meta.wikimedia.org/wiki/User:Suyash.dwivedi)
+  - *GitHub*: [@SuyashDwivedi](https://github.com/SuyashDwivedi)
 
 ---
 

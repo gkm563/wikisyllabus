@@ -2,7 +2,7 @@
 
 Thank you for your interest in contributing to **WikiSyllabus**! WikiSyllabus is an open-source educational discovery platform that transforms raw academic syllabi into structured, multilingual learning pathways powered entirely by Wikimedia projects (Wikipedia, Wikibooks, Wikiversity, Wiktionary, and Wikimedia Commons).
 
-WikiSyllabus was created and led by **Gautam Kumar Maurya** ([@gkm563](https://github.com/gkm563)), mentored by **Suyash Dwivedi** ([@SuyashDwivedi](https://github.com/SuyashDwivedi)).
+WikiSyllabus was created and led by **Gautam Kumar Maurya** ([User:Gkm563](https://meta.wikimedia.org/wiki/User:Gkm563)), mentored by **Suyash Dwivedi** ([User:Suyash.dwivedi](https://meta.wikimedia.org/wiki/User:Suyash.dwivedi)).
 
 We welcome contributions of all kinds: code, documentation, bug reports, feature requests, and translations.
 
