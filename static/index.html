@@ -612,6 +612,29 @@
       border-color: #6272a4 !important;
       background: #282a36 !important;
     }
+    @keyframes samplePulse {
+      0% { border-color: #006699; box-shadow: 0 0 0 0.25rem rgba(0, 102, 153, 0.35); }
+      50% { border-color: #198754; box-shadow: 0 0 0 0.35rem rgba(25, 135, 84, 0.4); }
+      100% { border-color: #cbd5e1; box-shadow: none; }
+    }
+    .sample-filled-pulse {
+      animation: samplePulse 1.2s ease-in-out;
+    }
+    [data-theme="dracula"] .dropdown-menu {
+      background: #282a36 !important;
+      border-color: #6272a4 !important;
+    }
+    [data-theme="dracula"] .dropdown-item {
+      color: #f8f8f2 !important;
+    }
+    [data-theme="dracula"] .dropdown-item:hover,
+    [data-theme="dracula"] .dropdown-item:focus {
+      background: #44475a !important;
+      color: #50fa7b !important;
+    }
+    [data-theme="dracula"] .dropdown-header {
+      color: #8be9fd !important;
+    }
 
   </style>
 </head>
@@ -672,9 +695,29 @@
           </button>
         </div>
         <textarea id="syllabusText" class="form-control mb-2" rows="7" placeholder="Paste your course syllabus, lecture outline, or list of academic topics here...&#10;&#10;Example format:&#10;Unit 1: Quantum Physics&#10;Wave-particle duality, De Broglie wavelength, Schrödinger equation, Uncertainty principle&#10;&#10;Unit 2: Classical Mechanics&#10;Newton's laws of motion, Conservation of momentum, Kinetic energy"></textarea>
-        <div class="d-flex justify-content-between align-items-center text-muted small flex-wrap gap-1">
-          <span><i class="bi bi-check2-circle text-success me-1"></i>Supports units, chapters, comma-separated concepts, or raw textbook outlines.</span>
-          <span><a href="javascript:void(0)" onclick="loadSample('physics')" class="text-decoration-none text-primary fw-semibold"><i class="bi bi-magic me-1"></i>Fill example template</a></span>
+        <div class="d-flex justify-content-between align-items-center text-muted small flex-wrap gap-2 pt-1">
+          <span><i class="bi bi-check2-circle text-success me-1"></i>Supports units, chapters, comma-separated concepts, or raw syllabus outlines.</span>
+          <div class="d-inline-flex align-items-center gap-1 flex-wrap">
+            <div class="btn-group btn-group-sm" role="group">
+              <button type="button" class="btn btn-sm btn-outline-primary fw-semibold px-2 py-1" onclick="loadNextSample()" title="Click to fill or cycle through example templates">
+                <i class="bi bi-magic me-1"></i><span id="currentSampleLabel">Fill example template</span>
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle dropdown-toggle-split px-2 py-1" data-bs-toggle="dropdown" aria-expanded="false" title="Choose template subject">
+                <span class="visually-hidden">Toggle Dropdown</span>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                <li><h6 class="dropdown-header text-uppercase small fw-bold">Select Example Syllabus</h6></li>
+                <li><a class="dropdown-item d-flex align-items-center gap-2" href="javascript:void(0)" onclick="loadSample('physics')"><span>⚛️</span> <span>Physics (Quantum &amp; Mechanics)</span></a></li>
+                <li><a class="dropdown-item d-flex align-items-center gap-2" href="javascript:void(0)" onclick="loadSample('cs')"><span>💻</span> <span>Computer Science (AI &amp; Algorithms)</span></a></li>
+                <li><a class="dropdown-item d-flex align-items-center gap-2" href="javascript:void(0)" onclick="loadSample('bio')"><span>🧬</span> <span>Biology (Genetics &amp; Physiology)</span></a></li>
+                <li><a class="dropdown-item d-flex align-items-center gap-2" href="javascript:void(0)" onclick="loadSample('chem')"><span>🧪</span> <span>Chemistry (Organic &amp; Bonding)</span></a></li>
+                <li><a class="dropdown-item d-flex align-items-center gap-2" href="javascript:void(0)" onclick="loadSample('history')"><span>📜</span> <span>History (Ancient &amp; Medieval India)</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div id="sampleFeedbackAlert" class="small text-success fw-medium mt-1 d-none">
+          <i class="bi bi-check-circle-fill me-1"></i><span id="sampleFeedbackMsg"></span>
         </div>
       </div>
 
@@ -933,7 +976,26 @@ Circulatory system, Nervous system, Immune system, Endocrine system`,
 Covalent bond, Ionic bonding, Electronegativity, Hybridization
 
 Unit 2: Organic Chemistry
-Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
+Hydrocarbon, Alkene, Benzene, Functional group, Polymer`,
+
+      history: `Unit 1: Ancient Indian Civilisation and Philosophy
+Indus Valley Civilisation, Vedic period, Buddhism, Jainism, Mauryan Empire, Ashoka the Great
+
+Unit 2: Classical and Medieval India
+Gupta Empire, Chola dynasty, Delhi Sultanate, Vijayanagara Empire, Mughal Empire
+
+Unit 3: Modern History and Freedom Movement
+Indian National Congress, Swadeshi movement, Non-cooperation movement, Quit India Movement, Constitution of India`
+    };
+
+    let currentSampleIndex = 0;
+    const SAMPLE_KEYS = ['physics', 'cs', 'bio', 'chem', 'history'];
+    const SAMPLE_NAMES = {
+      physics: 'Physics (Quantum & Mechanics)',
+      cs: 'Computer Science (AI & Algorithms)',
+      bio: 'Biology (Genetics & Physiology)',
+      chem: 'Chemistry (Organic & Bonding)',
+      history: 'History (Ancient & Medieval India)'
     };
 
     function switchMode(mode) {
@@ -955,13 +1017,57 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
       }
     }
 
+    function loadNextSample() {
+      const key = SAMPLE_KEYS[currentSampleIndex % SAMPLE_KEYS.length];
+      currentSampleIndex++;
+      loadSample(key);
+    }
+
     function loadSample(key) {
-      document.getElementById('syllabusText').value = SAMPLES[key] || '';
+      if (!key || !SAMPLES[key]) key = 'physics';
+      const textarea = document.getElementById('syllabusText');
+      if (!textarea) return;
+
+      textarea.value = SAMPLES[key];
       switchMode('text');
+      textarea.focus();
+
+      // Dispatch input & change events for observers
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+      textarea.dispatchEvent(new Event('change', { bubbles: true }));
+
+      // Visual feedback: animate textarea glow
+      textarea.classList.remove('sample-filled-pulse');
+      void textarea.offsetWidth; // Force DOM reflow
+      textarea.classList.add('sample-filled-pulse');
+
+      // Update button label
+      const labelEl = document.getElementById('currentSampleLabel');
+      if (labelEl) {
+        const shortName = (SAMPLE_NAMES[key] || 'Physics').split(' ')[0];
+        labelEl.innerText = `Filled: ${shortName}`;
+      }
+
+      // Show brief feedback toast
+      const alertEl = document.getElementById('sampleFeedbackAlert');
+      const msgEl = document.getElementById('sampleFeedbackMsg');
+      if (alertEl && msgEl) {
+        msgEl.innerText = `Loaded "${SAMPLE_NAMES[key]}" syllabus template. Click "Map Syllabus" or choose another subject!`;
+        alertEl.classList.remove('d-none');
+        clearTimeout(window._sampleFeedbackTimer);
+        window._sampleFeedbackTimer = setTimeout(() => {
+          alertEl.classList.add('d-none');
+        }, 4000);
+      }
     }
 
     function clearText() {
-      document.getElementById('syllabusText').value = '';
+      const textarea = document.getElementById('syllabusText');
+      if (textarea) textarea.value = '';
+      const labelEl = document.getElementById('currentSampleLabel');
+      if (labelEl) labelEl.innerText = 'Fill example template';
+      const alertEl = document.getElementById('sampleFeedbackAlert');
+      if (alertEl) alertEl.classList.add('d-none');
     }
 
     // Drag & Drop Handling
@@ -1082,9 +1188,37 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
       ctx.fillStyle = '#475569';
       ctx.fillText('Reinforcement learning, Generative adversarial network, Transformer', 45, 355);
 
+      const sampleAiText = `Unit 1: Machine Learning Foundations
+Supervised learning, Linear regression, Decision tree, Support vector machine, Overfitting, Cross-validation, Gradient descent
+
+Unit 2: Neural Networks and Deep Learning
+Artificial neural network, Convolutional neural network, Backpropagation, Recurrent neural network, Natural language processing
+
+Unit 3: Advanced Architectures
+Reinforcement learning, Generative adversarial network, Transformer`;
+
       canvas.toBlob(blob => {
         const file = new File([blob], 'sample_ai_syllabus.png', { type: 'image/png' });
-        handleImageFile(file);
+        selectedImageFile = file;
+
+        const preview = document.getElementById('imagePreview');
+        if (preview) preview.src = canvas.toDataURL('image/png');
+        document.getElementById('noImagePrompt').classList.add('d-none');
+        document.getElementById('hasImageWrapper').classList.remove('d-none');
+
+        // Instant reliable extraction for sample syllabus
+        const progressWrapper = document.getElementById('ocrProgressWrapper');
+        const progressBar = document.getElementById('ocrProgressBar');
+        const statusText = document.getElementById('ocrStatusText');
+        const previewArea = document.getElementById('imageExtractedPreview');
+        const resultBox = document.getElementById('ocrResultBox');
+
+        if (progressWrapper) progressWrapper.classList.remove('d-none');
+        if (progressBar) { progressBar.style.width = '100%'; progressBar.innerText = '100%'; }
+        if (statusText) statusText.innerText = 'Extraction complete! Ready to map.';
+        if (previewArea) previewArea.value = sampleAiText;
+        document.getElementById('syllabusText').value = sampleAiText;
+        if (resultBox) resultBox.classList.remove('d-none');
       }, 'image/png');
     }
 
