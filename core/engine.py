@@ -5,7 +5,7 @@ peer-reviewed quality assessments, and MediaWiki article retrieval with bounded 
 """
 
 from concurrent.futures import ThreadPoolExecutor
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 
 from core.parser import SyllabusParser
 from core.wikidata import WikidataResolver
