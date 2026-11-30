@@ -3,7 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WikiSyllabus — Academic Curricula Mapped to Wikimedia Knowledge</title>
+    <title>WikiSyllabus — Academic Curricula Mapped to Wikimedia Knowledge | Gautam Kumar Maurya Tools</title>
+  <meta name="description" content="WikiSyllabus is an open-source educational curriculum tool by Prayagraj Wikimedia developer Gautam Kumar Maurya. It maps syllabi directly to Wikipedia, Wikidata, peer-reviewed Featured Articles, and Wikimedia sister projects across 300+ languages.">
+  <meta name="keywords" content="Gautam Kumar Maurya tools, wikipedia syllabus, WikiSyllabus, Prayagraj wiki developer, Wikimedia Toolforge, Wikidata curriculum mapping, academic syllabus Wikipedia, multilingual syllabus reader, peer-reviewed Wikipedia quality, Gautam Kumar Maurya Prayagraj">
+  <meta name="author" content="Gautam Kumar Maurya (Prayagraj Wiki Developer)">
+  <meta property="og:title" content="WikiSyllabus — Academic Curricula Mapped to Wikimedia Knowledge | Gautam Kumar Maurya Tools">
+  <meta property="og:description" content="Translate and map any academic syllabus to Wikipedia articles, Wikidata concepts, and peer-reviewed Featured Articles across 300+ languages.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://wikisyllabus.vercel.app">
+  <meta property="og:site_name" content="Gautam Kumar Maurya Tools">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:creator" content="@gkm563">
+  <meta name="twitter:title" content="WikiSyllabus — Gautam Kumar Maurya Tools">
+  <meta name="twitter:description" content="Open-source academic syllabus reader mapped to Wikimedia knowledge across 300+ languages by Prayagraj Wiki developer Gautam Kumar Maurya.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "WikiSyllabus",
+    "alternateName": "Wikipedia Syllabus Curriculum Mapper",
+    "url": "https://wikisyllabus.vercel.app",
+    "author": {
+      "@type": "Person",
+      "name": "Gautam Kumar Maurya",
+      "jobTitle": "Prayagraj Wikimedia Developer",
+      "url": "https://github.com/gkm563"
+    },
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "All",
+    "license": "https://opensource.org/licenses/MIT",
+    "description": "Maps academic curricula directly to Wikipedia, Wikidata, and peer-reviewed Wikimedia projects across 300+ languages."
+  }
+  </script>
   <link rel="icon" href="/logo.png">
   
   <!-- Inter Google Font -->
@@ -514,6 +545,74 @@
       color: var(--wm-muted);
       font-size: 0.88rem;
     }
+  
+    /* Dracula Dark Mode Theme */
+    [data-theme="dracula"] {
+      --wm-bg: #282a36;
+      --wm-card-bg: #343746;
+      --wm-text: #f8f8f2;
+      --wm-muted: #959cb6;
+      --wm-border: #44475a;
+      --wm-blue: #bd93f9;
+      --wm-blue-hover: #ff79c6;
+      --wm-blue-light: #44475a;
+    }
+    [data-theme="dracula"] body {
+      background-color: #282a36 !important;
+      color: #f8f8f2 !important;
+    }
+    [data-theme="dracula"] .clean-card,
+    [data-theme="dracula"] .concept-card,
+    [data-theme="dracula"] .unit-badge-header,
+    [data-theme="dracula"] .navbar,
+    [data-theme="dracula"] .form-control,
+    [data-theme="dracula"] .form-select,
+    [data-theme="dracula"] .input-group-text {
+      background-color: #343746 !important;
+      color: #f8f8f2 !important;
+      border-color: #44475a !important;
+    }
+    [data-theme="dracula"] .text-dark,
+    [data-theme="dracula"] h1, [data-theme="dracula"] h2, [data-theme="dracula"] h3,
+    [data-theme="dracula"] h4, [data-theme="dracula"] h5, [data-theme="dracula"] h6 {
+      color: #f8f8f2 !important;
+    }
+    [data-theme="dracula"] .text-muted {
+      color: #959cb6 !important;
+    }
+    [data-theme="dracula"] .bg-light {
+      background-color: #282a36 !important;
+      color: #f8f8f2 !important;
+      border-color: #44475a !important;
+    }
+    [data-theme="dracula"] .segmented-control {
+      background: #282a36 !important;
+    }
+    [data-theme="dracula"] .segmented-btn.active {
+      background: #44475a !important;
+      color: #50fa7b !important;
+    }
+    [data-theme="dracula"] .cross-project-chip,
+    [data-theme="dracula"] .comparison-chip {
+      background: #44475a !important;
+      color: #8be9fd !important;
+      border-color: #6272a4 !important;
+    }
+    [data-theme="dracula"] .quality-highlight-banner {
+      background: #44475a !important;
+      border-color: #f1fa8c !important;
+      color: #f8f8f2 !important;
+    }
+    [data-theme="dracula"] .sample-pill {
+      background: #343746 !important;
+      color: #f8f8f2 !important;
+      border-color: #6272a4 !important;
+    }
+    [data-theme="dracula"] .modern-dropzone {
+      border-color: #6272a4 !important;
+      background: #282a36 !important;
+    }
+
   </style>
 </head>
 <body>
@@ -764,10 +863,10 @@
           <span class="badge bg-primary-subtle text-primary border border-primary-subtle" id="statFallbackBadge">0 in Alternate / Other</span>
           <span class="badge bg-light text-secondary border d-none" id="statMissingBadge">0 Reference Only</span>
         </div>
-        <div class="d-flex align-items-center gap-2">
-          <button class="btn btn-sm btn-outline-dark" onclick="exportMarkdown()"><i class="bi bi-markdown me-1"></i>Markdown</button>
-          <button class="btn btn-sm btn-outline-dark" onclick="exportJSON()"><i class="bi bi-file-earmark-code me-1"></i>JSON</button>
-          <button class="btn btn-sm btn-outline-primary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="exportMediaWiki()" title="Export in MediaWiki Wikitext format for Wikipedia/Meta-Wiki"><i class="bi bi-wikipedia me-1"></i>MediaWiki</button>
+          <button class="btn btn-sm btn-outline-dark" onclick="exportJSON()" title="Export JSON dataset"><i class="bi bi-file-earmark-code me-1"></i>JSON</button>
+          <button class="btn btn-sm btn-outline-danger" onclick="exportPDF()" title="Print / Export PDF"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</button>
         </div>
       </div>
 
@@ -777,13 +876,26 @@
 
   </main>
 
-  <!-- Footer -->
-  <footer class="text-center mt-5">
+  <!-- Footer with Toolcounter, MIT License & Official API Attribution -->
+  <footer class="text-center mt-5 pb-4">
     <div class="container">
-      <p class="mb-1 fw-medium text-dark"><strong>WikiSyllabus</strong> — Created & Developed by <strong>Gautam Kumar Maurya</strong> | Project Mentor: <strong>Suyash Dwivedi</strong></p>
-      <p class="mb-0 text-muted small">Powered by Wikidata, Wikipedia, Wikibooks, Wikiversity, Wiktionary & Commons. Open Source under GPL-3.0-or-later.</p>
+      <div class="d-flex justify-content-center align-items-center gap-3 mb-2 flex-wrap">
+        <a href="https://toolcounter.toolforge.org/dashboard.php?tool=wikisyllabus" target="_blank" class="badge bg-light text-dark border text-decoration-none py-1 px-3 d-inline-flex align-items-center gap-2" title="Toolcounter Statistics on Wikimedia Toolforge">
+          <span class="text-primary fw-bold">🔢 Toolcounter:</span>
+          <span>👁 Total Views: <strong id="tc-views-footer">—</strong></span>
+          <span>| 👤 Unique Visits: <strong id="tc-sessions-footer">—</strong></span>
+          <img src="https://toolcounter.toolforge.org/badge.php?tool=wikisyllabus&page=index" alt="Views" height="18" class="ms-1">
+        </a>
+      </div>
+      <p class="mb-1 fw-medium text-dark">
+        <strong>WikiSyllabus</strong> — Created & Developed by <strong>Gautam Kumar Maurya</strong> (Prayagraj Wiki Developer) | Project Mentor: <strong>Suyash Dwivedi</strong>
+      </p>
+      <p class="mb-0 text-muted small">
+        Powered by official Wikimedia APIs: Wikidata API, Wikipedia MediaWiki API, Wikimedia MinT MT Engine & Sister Projects. Open Source under <strong>MIT License</strong>.
+      </p>
     </div>
   </footer>
+  <script src="https://toolcounter.toolforge.org/embed.js.php?tool=wikisyllabus&page=index"></script>
 
   <!-- Application Logic -->
   <script>
@@ -1060,11 +1172,13 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
         return;
       }
 
-      const targetLang = document.getElementById('targetLang').value;
-      const fallbackLang = document.getElementById('fallbackLang').value;
-      const crossLang = document.getElementById('crossLang') ? document.getElementById('crossLang').value : 'es';
+      const targetLang = (document.getElementById('targetCode')?.value || document.getElementById('targetLang').value || 'hi').trim().toLowerCase();
+      const fallbackLang = (document.getElementById('fallbackCode')?.value || document.getElementById('fallbackLang').value || 'en').trim().toLowerCase();
+      const crossLang = (document.getElementById('crossCode')?.value || document.getElementById('crossLang')?.value || 'es').trim().toLowerCase();
+      const usePivot = document.getElementById('usePivotSwitch') ? document.getElementById('usePivotSwitch').checked : true;
+      const comparedLangs = document.getElementById('customComparedLangs')?.value.trim() || '';
 
-      const cacheKey = `${targetLang}|${fallbackLang}|${crossLang}|${text}`;
+      const cacheKey = `${targetLang}|${fallbackLang}|${crossLang}|${usePivot}|${comparedLangs}|${text}`;
       if (clientCache.has(cacheKey)) {
         currentData = clientCache.get(cacheKey);
         renderResults(currentData);
@@ -1091,7 +1205,9 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
             target_lang: targetLang,
             fallback_lang: fallbackLang,
             cross_lang: crossLang,
-            cross_check_lang: crossLang
+            cross_check_lang: crossLang,
+            use_pivot: usePivot,
+            compared_langs: comparedLangs
           })
         });
 
@@ -1299,54 +1415,209 @@ Hydrocarbon, Alkene, Benzene, Functional group, Polymer`
     }
 
     // Export Options
-    function exportMarkdown() {
+    
+    // Language Code Sync Functions
+    function syncCodeFromSelect(selectId, inputId) {
+      const sel = document.getElementById(selectId);
+      const inp = document.getElementById(inputId);
+      if (sel && inp) {
+        inp.value = sel.value;
+        saveSettingsToCookies();
+      }
+    }
+
+    function syncSelectFromCode(selectId, inputId) {
+      const sel = document.getElementById(selectId);
+      const inp = document.getElementById(inputId);
+      if (sel && inp) {
+        const val = inp.value.trim().toLowerCase();
+        let matched = false;
+        for (let i = 0; i < sel.options.length; i++) {
+          if (sel.options[i].value.toLowerCase() === val) {
+            sel.selectedIndex = i;
+            matched = true;
+            break;
+          }
+        }
+        if (!matched) {
+          sel.value = "";
+        }
+        saveSettingsToCookies();
+      }
+    }
+
+    // Cookie & LocalStorage Persistence
+    function setCookie(name, value, days = 365) {
+      try { localStorage.setItem(name, value); } catch (e) {}
+      const d = new Date();
+      d.setTime(d.getTime() + (days * 24 * 60 * 60 * 1000));
+      document.cookie = `${name}=${encodeURIComponent(value)};expires=${d.toUTCString()};path=/;SameSite=Lax`;
+    }
+
+    function getCookie(name) {
+      try {
+        const v = localStorage.getItem(name);
+        if (v !== null) return v;
+      } catch (e) {}
+      const nameEQ = name + "=";
+      const ca = document.cookie.split(';');
+      for (let i = 0; i < ca.length; i++) {
+        let c = ca[i].trim();
+        if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length, c.length));
+      }
+      return null;
+    }
+
+    function saveSettingsToCookies() {
+      const target = document.getElementById('targetCode')?.value || 'hi';
+      const fallback = document.getElementById('fallbackCode')?.value || 'en';
+      const cross = document.getElementById('crossCode')?.value || 'es';
+      const usePivot = document.getElementById('usePivotSwitch')?.checked ? '1' : '0';
+      const compared = document.getElementById('customComparedLangs')?.value || '';
+
+      setCookie('ws_target_lang', target);
+      setCookie('ws_fallback_lang', fallback);
+      setCookie('ws_cross_lang', cross);
+      setCookie('ws_use_pivot', usePivot);
+      setCookie('ws_compared_langs', compared);
+    }
+
+    function loadSettingsFromCookies() {
+      const target = getCookie('ws_target_lang');
+      if (target) {
+        const inp = document.getElementById('targetCode');
+        if (inp) { inp.value = target; syncSelectFromCode('targetLang', 'targetCode'); }
+      }
+      const fallback = getCookie('ws_fallback_lang');
+      if (fallback) {
+        const inp = document.getElementById('fallbackCode');
+        if (inp) { inp.value = fallback; syncSelectFromCode('fallbackLang', 'fallbackCode'); }
+      }
+      const cross = getCookie('ws_cross_lang');
+      if (cross) {
+        const inp = document.getElementById('crossCode');
+        if (inp) { inp.value = cross; syncSelectFromCode('crossLang', 'crossCode'); }
+      }
+      const usePivot = getCookie('ws_use_pivot');
+      if (usePivot !== null) {
+        const sw = document.getElementById('usePivotSwitch');
+        if (sw) sw.checked = (usePivot === '1');
+      }
+      const compared = getCookie('ws_compared_langs');
+      if (compared) {
+        const inp = document.getElementById('customComparedLangs');
+        if (inp) inp.value = compared;
+      }
+
+      // Restore Theme
+      const savedTheme = getCookie('ws_theme') || 'light';
+      applyTheme(savedTheme);
+    }
+
+    // Dracula Theme Toggle
+    function applyTheme(theme) {
+      const htmlEl = document.documentElement;
+      const icon = document.getElementById('themeIcon');
+      const text = document.getElementById('themeText');
+      if (theme === 'dracula') {
+        htmlEl.setAttribute('data-theme', 'dracula');
+        if (icon) icon.className = 'bi bi-sun-fill text-warning';
+        if (text) text.innerText = 'Light';
+        setCookie('ws_theme', 'dracula');
+      } else {
+        htmlEl.removeAttribute('data-theme');
+        if (icon) icon.className = 'bi bi-moon-stars-fill text-warning';
+        if (text) text.innerText = 'Dracula';
+        setCookie('ws_theme', 'light');
+      }
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(current === 'dracula' ? 'light' : 'dracula');
+    }
+
+    // MediaWiki Wikitext Export (Strict MediaWiki Syntax: ==, ===, ''', '', [[Link]])
+    function exportMediaWiki() {
       if (!currentData) return;
-      let md = `# WikiSyllabus Learning Pathway
+      let txt = `== WikiSyllabus Educational Curriculum ==
+`;
+      txt += `<!-- Generated by WikiSyllabus | Author: Gautam Kumar Maurya (Prayagraj Wiki Developer) -->
+`;
+      txt += `* '''Primary Language:''' ${currentData.target_lang_name || currentData.target_lang} (${currentData.target_lang})
+`;
+      txt += `* '''Alternative Language:''' ${currentData.fallback_lang_name || currentData.fallback_lang} (${currentData.fallback_lang})
+`;
+      txt += `* '''Cross-Check Language:''' ${currentData.cross_lang_name || currentData.cross_lang} (${currentData.cross_lang})
+`;
+      txt += `* '''Available Coverage:''' ${currentData.stats?.coverage_pct || 100}% (${currentData.stats?.articles_available || 0}/${currentData.stats?.total_topics || 0} topics)
 
 `;
-      md += `**Target Language:** ${currentData.target_lang_name || currentData.target_lang.toUpperCase()} | **Alternative Language:** ${currentData.fallback_lang_name || currentData.fallback_lang.toUpperCase()}
-`;
-      md += `**Available Articles:** ${currentData.stats?.coverage_pct || 100}%
 
----
+      currentData.units.forEach((u, uIdx) => {
+        txt += `== Unit ${uIdx + 1}: ${u.unit_title} ==
 
 `;
-
-      currentData.units.forEach(u => {
-        md += `## ${u.unit_title}
-
+        u.topics.forEach((t, tIdx) => {
+          const num = `${uIdx + 1}.${tIdx + 1}`;
+          const starMark = (t.quality && t.quality.is_high_quality) ? `${t.quality.icon} ` : '';
+          txt += `=== ${num} ${starMark}${t.query_topic} ===
 `;
-        u.topics.forEach(t => {
-          const statusMark = t.is_fallback ? `📖 (${t.status_text})` : (t.status === 'EXACT_MATCH' ? '✅' : 'ℹ️');
-          md += `### ${statusMark} ${t.query_topic}
-`;
-          if (t.qid) md += `- **Wikidata:** [${t.qid}](${t.wikidata_url})
-`;
-          if (t.article) {
-            md += `- **Wikipedia Article:** [${t.article.title}](${t.article.page_url})
-`;
-            md += `- **Overview:** ${t.article.extract}
+          if (t.qid) {
+            txt += `* '''Wikidata Item:''' [[d:Special:EntityPage/${t.qid}|${t.qid}]]
 `;
           }
-          if (t.wikibooks) md += `- **Wikibooks:** [${t.wikibooks.title}](${t.wikibooks.url})
+          if (t.article) {
+            txt += `* '''Wikipedia Article:''' [${t.article.page_url} ${t.article.title}]
 `;
-          if (t.wikiversity) md += `- **Wikiversity:** [${t.wikiversity.title}](${t.wikiversity.url})
+            if (t.quality && t.quality.is_high_quality) {
+              txt += `* '''Community Quality Rating:''' ${t.quality.icon} '''${t.quality.badge_name}''' (${t.quality.desc})
 `;
-          if (t.wiktionary) md += `- **Wiktionary:** [${t.wiktionary.title}](${t.wiktionary.url})
+            }
+            if (t.article.extract) {
+              const cleanExtract = t.article.extract.replace(/
+/g, ' ');
+              txt += `* '''Summary Overview:''' ''${cleanExtract}''
 `;
-          if (t.commons) md += `- **Commons Media:** [${t.commons.title}](${t.commons.url})
+            }
+          }
+          if (t.quality_highlight && !t.quality_highlight.is_current) {
+            txt += `* '''Recommended High-Quality Edition:''' [${t.quality_highlight.url} ${t.quality_highlight.lang_name} Wikipedia] (${t.quality_highlight.icon} ${t.quality_highlight.badge_name})
 `;
-          md += `
+          }
+          if (t.compared_wikis && t.compared_wikis.length > 0) {
+            txt += `* '''Cross-Check Across 5 Wikipedias:'''
+`;
+            t.compared_wikis.forEach(w => {
+              const qBadge = w.quality.is_high_quality ? ` [${w.quality.icon} ${w.quality.badge_name}]` : '';
+              txt += `** [${w.url} ${w.lang_name}: ${w.title}]${qBadge}
+`;
+            });
+          }
+          if (t.wikibooks) txt += `* '''Wikibooks Study Guide:''' [${t.wikibooks.url} ${t.wikibooks.title}]
+`;
+          if (t.wikiversity) txt += `* '''Wikiversity Course Resource:''' [${t.wikiversity.url} ${t.wikiversity.title}]
+`;
+          if (t.wiktionary) txt += `* '''Wiktionary Lexical Entry:''' [${t.wiktionary.url} ${t.wiktionary.title}]
+`;
+          if (t.commons) txt += `* '''Wikimedia Commons Diagrams:''' [${t.commons.url} Diagrams]
+`;
+          txt += `
 `;
         });
       });
 
-      const blob = new Blob([md], { type: 'text/markdown' });
+      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'wikisyllabus_study_guide.md';
+      a.download = 'wikisyllabus_curriculum.wiki';
       a.click();
     }
+
+    function exportPDF() {
+      window.print();
+    }
+
 
     function exportJSON() {
       if (!currentData) return;

@@ -100,7 +100,36 @@ class SitelinkResolver:
         "sk": "Slovak",
         "sl": "Slovenian",
         "sr": "Serbian",
-        "sw": "Swahili"
+        "sw": "Swahili",
+        "awa": "Awadhi",
+        "bho": "Bhojpuri",
+        "mai": "Maithili",
+        "mag": "Magahi",
+        "new": "Newari",
+        "gom": "Goan Konkani",
+        "sat": "Santali",
+        "ks": "Kashmiri",
+        "sd": "Sindhi",
+        "doi": "Dogri",
+        "brx": "Bodo",
+        "ast": "Asturian",
+        "an": "Aragonese",
+        "oc": "Occitan",
+        "cy": "Welsh",
+        "ga": "Irish",
+        "gd": "Scottish Gaelic",
+        "ia": "Interlingua",
+        "yo": "Yoruba",
+        "ig": "Igbo",
+        "ha": "Hausa",
+        "am": "Amharic",
+        "so": "Somali",
+        "qu": "Quechua",
+        "ay": "Aymara",
+        "gn": "Guarani",
+        "tl": "Tagalog",
+        "jv": "Javanese",
+        "su": "Sundanese"
     }
 
     def resolve(
@@ -108,24 +137,34 @@ class SitelinkResolver:
         sitelinks: Dict[str, Any],
         target_lang: str = "hi",
         fallback_lang: str = "en",
-        cross_lang: str = "es"
+        cross_lang: str = "es",
+        compared_langs: Optional[List[str]] = None
     ) -> Dict[str, Any]:
         """
         Determines the best available Wikipedia article for reading:
-        1. Primary Target Language (e.g. Hindi)
-        2. Selected Alternative Language (e.g. English)
+        1. Primary Target Language (e.g. Hindi, Awadhi, Portuguese)
+        2. Selected Alternative Language (e.g. English, Sanskrit)
         3. Selected Cross-Check Language (e.g. Spanish)
         4. Universal Wikipedia Fallback (English, Simple English, or any other available wiki)
         5. Performs peer-reviewed quality assessment (Featured ⭐ / Good 🌟 Articles)
         6. Assembles 5-language comparative cross-check list
         """
-        target_site = f"{target_lang}wiki"
-        fallback_site = f"{fallback_lang}wiki"
-        cross_site = f"{cross_lang}wiki"
+        target_lang = (target_lang or "hi").strip().lower()
+        fallback_lang = (fallback_lang or "en").strip().lower()
+        cross_lang = (cross_lang or "es").strip().lower()
 
-        target_name = self.LANGUAGE_NAMES.get(target_lang, target_lang.upper())
-        fallback_name = self.LANGUAGE_NAMES.get(fallback_lang, fallback_lang.upper())
-        cross_name = self.LANGUAGE_NAMES.get(cross_lang, cross_lang.upper())
+        # Handle hyphenated variants like pt-br -> pt
+        target_wiki_code = target_lang.split("-")[0] if "-" in target_lang else target_lang
+        fallback_wiki_code = fallback_lang.split("-")[0] if "-" in fallback_lang else fallback_lang
+        cross_wiki_code = cross_lang.split("-")[0] if "-" in cross_lang else cross_lang
+
+        target_site = f"{target_wiki_code}wiki"
+        fallback_site = f"{fallback_wiki_code}wiki"
+        cross_site = f"{cross_wiki_code}wiki"
+
+        target_name = self.LANGUAGE_NAMES.get(target_lang, self.LANGUAGE_NAMES.get(target_wiki_code, target_lang.upper()))
+        fallback_name = self.LANGUAGE_NAMES.get(fallback_lang, self.LANGUAGE_NAMES.get(fallback_wiki_code, fallback_lang.upper()))
+        cross_name = self.LANGUAGE_NAMES.get(cross_lang, self.LANGUAGE_NAMES.get(cross_wiki_code, cross_lang.upper()))
 
         result: Dict[str, Any] = {
             "target_lang": target_lang,
@@ -223,10 +262,11 @@ class SitelinkResolver:
         # Assemble Comparative List of 5 Other Wikipedias with Quality Ratings
         result["compared_wikis"] = self._assemble_compared_wikis(
             sitelinks=sitelinks,
-            target_lang=target_lang,
-            fallback_lang=fallback_lang,
-            cross_lang=cross_lang,
-            active_lang=result["active_lang"]
+            target_lang=target_wiki_code,
+            fallback_lang=fallback_wiki_code,
+            cross_lang=cross_wiki_code,
+            active_lang=result["active_lang"],
+            compared_langs=compared_langs
         )
 
         # Highlight High-Quality (Featured ⭐ or Good 🌟) Articles
@@ -310,25 +350,41 @@ class SitelinkResolver:
         target_lang: str,
         fallback_lang: str,
         cross_lang: str,
-        active_lang: Optional[str]
+        active_lang: Optional[str],
+        compared_langs: Optional[List[str]] = None
     ) -> List[Dict[str, Any]]:
         """
         Selects up to 5 Wikipedia language editions for comparative study:
-        Prioritizes user's target, fallback, cross-check languages, high-quality editions,
-        and major world reference languages.
+        Prioritizes user's custom compared_langs, target, fallback, cross-check languages,
+        peer-reviewed Featured (⭐) and Good (🌟) quality editions, and major world reference languages.
         """
-        candidate_order = [target_lang, fallback_lang, cross_lang]
+        candidate_order: List[str] = []
 
-        # Prioritize languages that have Featured or Good articles
+        # 1. Custom comparison languages chosen by user
+        if compared_langs:
+            for cl in compared_langs:
+                cl_clean = cl.strip().lower().split("-")[0]
+                if cl_clean and cl_clean not in candidate_order:
+                    candidate_order.append(cl_clean)
+
+        # 2. Selected primary, fallback, and cross-check languages
+        for lang in [target_lang, fallback_lang, cross_lang]:
+            if lang and lang not in candidate_order:
+                candidate_order.append(lang)
+
+        # 3. Prioritize ANY languages that have Featured ⭐ or Good 🌟 quality badges
+        quality_codes: List[str] = []
         for site_key, val in sitelinks.items():
             if site_key.endswith("wiki") and not site_key.startswith(("commons", "meta", "species", "wikidata")):
                 code = site_key[:-4]
                 for b in val.get("badges", []):
-                    if b in self.QUALITY_BADGES and code not in candidate_order:
-                        candidate_order.append(code)
+                    if b in self.QUALITY_BADGES and code not in candidate_order and code not in quality_codes:
+                        quality_codes.append(code)
 
-        # Append major reference editions
-        major_editions = ["en", "es", "fr", "de", "zh", "ja", "ru", "hi", "ar", "pt", "simple", "it"]
+        candidate_order.extend(quality_codes)
+
+        # 4. Major reference editions as fallback
+        major_editions = ["en", "es", "fr", "de", "zh", "ja", "ru", "hi", "ar", "pt", "sa", "simple", "it"]
         for m in major_editions:
             if m not in candidate_order:
                 candidate_order.append(m)

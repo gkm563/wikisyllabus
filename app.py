@@ -65,6 +65,12 @@ class WikiSyllabusHandler(BaseHTTPRequestHandler):
                 target_lang = payload.get("target_lang") or payload.get("lang") or "en"
                 fallback_lang = payload.get("fallback_lang") or "en"
                 cross_lang = payload.get("cross_lang") or payload.get("cross_check_lang") or "es"
+                compared_langs = payload.get("compared_langs") or payload.get("comparison_langs") or []
+                if isinstance(compared_langs, str):
+                    compared_langs = [c.strip() for c in compared_langs.split(",") if c.strip()]
+                use_pivot = payload.get("use_pivot", True)
+                if isinstance(use_pivot, str):
+                    use_pivot = use_pivot.lower() not in ("false", "0", "no")
 
                 if not raw_text:
                     self._send_json({
@@ -77,7 +83,9 @@ class WikiSyllabusHandler(BaseHTTPRequestHandler):
                     raw_text=raw_text,
                     target_lang=target_lang,
                     fallback_lang=fallback_lang,
-                    cross_lang=cross_lang
+                    cross_lang=cross_lang,
+                    compared_langs=compared_langs,
+                    use_pivot=use_pivot
                 )
                 self._send_json(result)
             except Exception as e:

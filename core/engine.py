@@ -11,6 +11,7 @@ from core.parser import SyllabusParser
 from core.wikidata import WikidataResolver
 from core.sitelinks import SitelinkResolver
 from core.summary import WikimediaSummaryFetcher
+from core.translator import TranslatorService
 
 
 class WikiSyllabusEngine:
@@ -19,20 +20,25 @@ class WikiSyllabusEngine:
         self.wikidata = WikidataResolver()
         self.sitelinks = SitelinkResolver()
         self.summary_fetcher = WikimediaSummaryFetcher()
+        self.translator = TranslatorService()
 
     def _resolve_single_topic(
         self,
         topic_name: str,
         target_lang: str = "hi",
         fallback_lang: str = "en",
-        cross_lang: str = "es"
+        cross_lang: str = "es",
+        compared_langs: Optional[List[str]] = None,
+        use_pivot: bool = True
     ) -> Dict[str, Any]:
         """
         Resolves a single topic against Wikidata and determines multilingual Wikipedia
         resources, 5-language cross-checks, and peer-reviewed quality ratings.
+        Supports English-pivot translation for low-resource or non-English curricula.
         """
         topic_info: Dict[str, Any] = {
             "query_topic": topic_name,
+            "pivot_english": None,
             "qid": None,
             "wikidata_label": None,
             "wikidata_desc": None,
@@ -60,6 +66,16 @@ class WikiSyllabusEngine:
         if not entity and target_lang != "en" and fallback_lang != "en" and cross_lang != "en":
             entity = self.wikidata.search_entity(topic_name, language="en")
 
+        # Step 1b: English Pivot Translation (if entity not found or pivot requested)
+        if (not entity or use_pivot) and target_lang != "en":
+            trans_res = self.translator.translate_to_english(topic_name, source_lang=target_lang)
+            if trans_res.get("used_pivot") and trans_res.get("translated"):
+                pivot_term = trans_res["translated"]
+                if not entity:
+                    entity = self.wikidata.search_entity(pivot_term, language="en")
+                if entity:
+                    topic_info["pivot_english"] = pivot_term
+
         if entity:
             qid = entity["id"]
             topic_info["qid"] = qid
@@ -75,7 +91,8 @@ class WikiSyllabusEngine:
                 sitelinks,
                 target_lang=target_lang,
                 fallback_lang=fallback_lang,
-                cross_lang=cross_lang
+                cross_lang=cross_lang,
+                compared_langs=compared_langs
             )
             topic_info["status"] = resolved["status"]
             topic_info["status_text"] = resolved["status_text"]
@@ -114,11 +131,14 @@ class WikiSyllabusEngine:
         raw_text: str,
         target_lang: str = "hi",
         fallback_lang: str = "en",
-        cross_lang: str = "es"
+        cross_lang: str = "es",
+        compared_langs: Optional[List[str]] = None,
+        use_pivot: bool = True
     ) -> Dict[str, Any]:
         """
         Processes a raw academic syllabus and generates a mapped Wikimedia pathway.
         Uses concurrent thread pool to resolve topics in parallel for maximum speed.
+        Supports English-pivot translation and customizable 5-wiki cross-checking.
         """
         units = self.parser.parse(raw_text)
         if not units:
@@ -138,7 +158,15 @@ class WikiSyllabusEngine:
         worker_count = min(8, max(1, len(unique_topic_names)))
         with ThreadPoolExecutor(max_workers=worker_count) as executor:
             future_to_topic = {
-                executor.submit(self._resolve_single_topic, name, target_lang, fallback_lang, cross_lang): name
+                executor.submit(
+                    self._resolve_single_topic,
+                    name,
+                    target_lang,
+                    fallback_lang,
+                    cross_lang,
+                    compared_langs,
+                    use_pivot
+                ): name
                 for name in unique_topic_names
             }
             for future in future_to_topic:
@@ -178,7 +206,9 @@ class WikiSyllabusEngine:
 
             for topic_name in unit["topics"]:
                 total_topics += 1
-                topic_info = topic_cache.get(topic_name) or self._resolve_single_topic(topic_name, target_lang, fallback_lang, cross_lang)
+                topic_info = topic_cache.get(topic_name) or self._resolve_single_topic(
+                    topic_name, target_lang, fallback_lang, cross_lang, compared_langs, use_pivot
+                )
 
                 if topic_info["status"] == "EXACT_MATCH":
                     exact_matches += 1
@@ -207,6 +237,8 @@ class WikiSyllabusEngine:
             "fallback_lang_name": fallback_name,
             "cross_lang": cross_lang,
             "cross_lang_name": cross_name,
+            "compared_langs": compared_langs or [],
+            "use_pivot": use_pivot,
             "stats": {
                 "total_topics": total_topics,
                 "exact_matches": exact_matches,

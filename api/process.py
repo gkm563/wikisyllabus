@@ -65,6 +65,12 @@ class handler(BaseHTTPRequestHandler):
             lang = data.get('target_lang') or data.get('lang') or 'en'
             fallback_lang = data.get('fallback_lang') or 'en'
             cross_lang = data.get('cross_lang') or data.get('cross_check_lang') or 'es'
+            compared_langs = data.get('compared_langs') or data.get('comparison_langs') or []
+            if isinstance(compared_langs, str):
+                compared_langs = [c.strip() for c in compared_langs.split(',') if c.strip()]
+            use_pivot = data.get('use_pivot', True)
+            if isinstance(use_pivot, str):
+                use_pivot = use_pivot.lower() not in ('false', '0', 'no')
 
             if not syllabus:
                 self.send_response(400)
@@ -81,7 +87,9 @@ class handler(BaseHTTPRequestHandler):
                 raw_text=syllabus,
                 target_lang=lang,
                 fallback_lang=fallback_lang,
-                cross_lang=cross_lang
+                cross_lang=cross_lang,
+                compared_langs=compared_langs,
+                use_pivot=use_pivot
             )
             self.send_response(200)
             self.send_header('Content-Type', 'application/json; charset=utf-8')

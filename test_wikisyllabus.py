@@ -136,5 +136,21 @@ class TestWikiSyllabus(unittest.TestCase):
         self.assertIn("quality_highlight", topic)
         self.assertGreaterEqual(len(topic["compared_wikis"]), 1)
 
+    def test_translator_and_custom_wiki_codes(self):
+        from core.translator import TranslatorService
+        trans = TranslatorService()
+        tr = trans.translate_to_english("mecânica quântica", source_lang="pt")
+        self.assertIn("quantum", tr["translated"].lower())
+
+        # Test resolution with custom language codes
+        mock_sitelinks = {
+            "sawiki": {"title": "प्रकाशसंश्लेषणम्"},
+            "awawiki": {"title": "प्रकाश-संश्लेषण"},
+            "ptwiki": {"title": "Fotossíntese"}
+        }
+        res = self.sitelinks.resolve(mock_sitelinks, target_lang="sa", fallback_lang="pt", cross_lang="awa")
+        self.assertEqual(res["active_lang"], "sa")
+        self.assertEqual(res["target_lang_name"], "Sanskrit")
+
 if __name__ == "__main__":
     unittest.main()

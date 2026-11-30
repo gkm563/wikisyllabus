@@ -10,10 +10,11 @@ readme = "README.md"
 authors = [
     { name = "Gautam Kumar Maurya", email = "gkmwin563@gmail.com" }
 ]
-license = "GPL-3.0-or-later"
+license = "MIT"
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Education",
+    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
@@ -26,7 +27,7 @@ classifiers = [
 keywords = [
     "wikimedia", "wikipedia", "wikidata", "wikiversity", "wikibooks",
     "wiktionary", "commons", "syllabus", "education", "open-educational-resources",
-    "sparql", "oer"
+    "gautam-kumar-maurya-tools", "wikipedia-syllabus", "prayagraj-wiki-developer"
 ]
 requires-python = ">=3.10"
 dependencies = []

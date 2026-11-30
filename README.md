@@ -8,7 +8,8 @@
 
 ### Transform Academic Syllabi into Structured, Multilingual Learning Pathways Powered by the Wikimedia Ecosystem
 
-[![License: GPL-3.0](https://img.shields.io/badge/License-GPLv3-3366cc.svg?style=for-the-badge&logo=gnu)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
+[![Toolcounter Views](https://toolcounter.toolforge.org/badge.php?tool=wikisyllabus&page=index)](https://toolcounter.toolforge.org/dashboard.php?tool=wikisyllabus)
 [![Python Version](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-3776AB.svg?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![CI Build Status](https://img.shields.io/badge/CI-Passing-brightgreen.svg?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/gkm563/wikisyllabus/actions)
 [![Deploy with Vercel](https://img.shields.io/badge/Vercel-Live%20Deployment-000000.svg?style=for-the-badge&logo=vercel&logoColor=white)](https://wikisyllabus.vercel.app)
@@ -53,7 +54,7 @@ By accepting course syllabi in either plain text or image format (via client-sid
 4. **Wiktionary** linguistic definitions and etymologies.
 5. **Wikimedia Commons** peer-reviewed educational diagrams and media.
 
-WikiSyllabus was conceived, architected, and authored by **Gautam Kumar Maurya** ([@gkm563](https://github.com/gkm563)) and mentored by **Suyash Dwivedi** ([@SuyashDwivedi](https://github.com/SuyashDwivedi)).
+WikiSyllabus is part of **Gautam Kumar Maurya Tools**, conceived, architected, and authored by Prayagraj Wikimedia developer **Gautam Kumar Maurya** ([@gkm563](https://github.com/gkm563)) and mentored by **Suyash Dwivedi** ([@SuyashDwivedi](https://github.com/SuyashDwivedi)).
 
 ---
 
@@ -316,6 +317,6 @@ WikiSyllabus adheres to the [Contributor Covenant Code of Conduct](CODE_OF_CONDU
 
 ## License
 
-WikiSyllabus is licensed under the **GNU General Public License v3.0** (GNU GPL v3.0). See [LICENSE](LICENSE) for complete terms.
+WikiSyllabus is open source software licensed under the **MIT License**. See [LICENSE](LICENSE) for complete details.
 
-Copyright (C) 2026 **Gautam Kumar Maurya** <gkmwin563@gmail.com>.
+Copyright (c) 2026 **Gautam Kumar Maurya** <gkmwin563@gmail.com>.
