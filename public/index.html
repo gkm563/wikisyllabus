@@ -95,12 +95,13 @@
     }
     .ambient-globe {
       position: absolute;
-      left: -68px;
-      top: 42%;
-      width: 185px;
-      height: 185px;
-      opacity: 0.24;
-      color: #94a3b8;
+      left: -62px;
+      top: 40%;
+      width: 195px;
+      height: 195px;
+      object-fit: contain;
+      opacity: 0.42;
+      filter: contrast(0.95) drop-shadow(0 6px 14px rgba(15, 23, 42, 0.08));
     }
     .ambient-tricolor-arcs {
       position: absolute;
@@ -681,8 +682,8 @@
       color: #f1f5f9 !important;
     }
     [data-theme="dracula"] .ambient-globe {
-      opacity: 0.34 !important;
-      color: #64748b !important;
+      opacity: 0.36 !important;
+      filter: brightness(0.88) contrast(1.06) drop-shadow(0 0 18px rgba(59, 130, 246, 0.25)) !important;
     }
     [data-theme="dracula"] .ambient-tricolor-arcs {
       opacity: 0.9 !important;
@@ -1005,17 +1006,8 @@
 
   <!-- Ambient Wikimedia Background Decor -->
   <div class="ambient-bg-decor no-print" aria-hidden="true">
-    <!-- Soft Left Wikipedia-inspired Puzzle Silhouette -->
-    <svg class="ambient-globe" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.4">
-      <circle cx="60" cy="60" r="52" stroke-dasharray="6 4"/>
-      <ellipse cx="60" cy="60" rx="30" ry="52"/>
-      <ellipse cx="60" cy="60" rx="52" ry="22"/>
-      <line x1="8" y1="60" x2="112" y2="60"/>
-      <line x1="60" y1="8" x2="60" y2="112"/>
-      <text x="45" y="54" fill="currentColor" stroke="none" font-size="18" font-family="Georgia, serif" font-weight="bold">W</text>
-      <text x="72" y="75" fill="currentColor" stroke="none" font-size="14" font-family="serif">Ω</text>
-      <text x="26" y="78" fill="currentColor" stroke="none" font-size="13" font-family="serif">अ</text>
-    </svg>
+    <!-- Official Wikipedia Puzzle Globe Watermark (Light & Night Mode) -->
+    <img src="/wikipedia-globe.png" alt="" class="ambient-globe">
     <!-- Top-Right Wikimedia Tricolor Concentric Arcs -->
     <svg class="ambient-tricolor-arcs" viewBox="0 0 140 180" fill="none">
       <path d="M25,18 A95,95 0 0,1 130,90" stroke="#b91c1c" stroke-width="12" stroke-linecap="round"/>
