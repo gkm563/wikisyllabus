@@ -185,5 +185,41 @@ class TestWikiSyllabus(unittest.TestCase):
         self.assertIn("Coulomb's law", parsed[0]["topics"])
         self.assertIn("Total internal reflection", parsed[1]["topics"])
 
+    def test_frontend_html_js_syntax_and_sync(self):
+        import os, re, shutil, subprocess, tempfile
+        with open("static/index.html", encoding="utf-8") as f:
+            static_html = f.read()
+        with open("public/index.html", encoding="utf-8") as f:
+            public_html = f.read()
+        self.assertEqual(static_html, public_html, "static/index.html and public/index.html must be identical")
+
+        # Validate every inline JS <script> block compiles cleanly
+        scripts = re.findall(r"<script(?:\s+[^>]*)?>(.*?)</script>", static_html, flags=re.S | re.I)
+        defined_funcs = set(re.findall(r"(?:async\s+)?function\s+([a-zA-Z0-9_]+)\s*\(", static_html))
+
+        # Ensure every inline event handler calls an existing JS function
+        for call in re.findall(r'on(?:click|change|input)="([^"]+)"', static_html):
+            for fn_name in re.findall(r"\b([a-zA-Z_][a-zA-Z0-9_]*)\s*\(", call):
+                if fn_name in ("stopPropagation", "getElementById", "click", "switchMode"):
+                    if fn_name == "switchMode":
+                        self.assertIn("switchMode", defined_funcs)
+                    continue
+                if fn_name in ("if",):
+                    continue
+                self.assertIn(fn_name, defined_funcs, f"Handler calls undefined function: {fn_name}")
+
+        if shutil.which("node"):
+            for s in scripts:
+                if not s.strip() or '"@context"' in s:
+                    continue
+                with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tf:
+                    tf.write(s)
+                    js_path = tf.name
+                try:
+                    res = subprocess.run(["node", "--check", js_path], capture_output=True, text=True)
+                    self.assertEqual(res.returncode, 0, f"JS syntax error in index.html:\n{res.stderr}")
+                finally:
+                    os.unlink(js_path)
+
 if __name__ == "__main__":
     unittest.main()

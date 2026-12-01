@@ -657,6 +657,12 @@
           <small class="text-muted d-block" style="font-size: 0.78rem; margin-top: -2px;">Map academic syllabi to Wikimedia educational resources</small>
         </div>
       </div>
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 fw-semibold" onclick="toggleTheme()" title="Toggle Dracula Dark Mode">
+          <i id="themeIcon" class="bi bi-moon-stars-fill text-warning"></i>
+          <span id="themeText">Dracula</span>
+        </button>
+      </div>
     </div>
     <div class="wm-stripe">
       <div class="st-red"></div>
@@ -803,7 +809,7 @@
           <label for="targetLang" class="form-label fw-semibold text-dark small mb-1">
             <i class="bi bi-translate text-primary me-1"></i> Primary Language:
           </label>
-          <select id="targetLang" class="form-select">
+          <select id="targetLang" class="form-select" onchange="saveSettingsToCookies()">
             <optgroup label="Indian Languages (Indic)">
               <option value="hi" selected>Hindi (हिन्दी)</option>
               <option value="bn">Bengali (বাংলা)</option>
@@ -836,7 +842,7 @@
           <label for="fallbackLang" class="form-label fw-semibold text-dark small mb-1">
             <i class="bi bi-arrow-repeat text-warning me-1"></i> Alternative Language:
           </label>
-          <select id="fallbackLang" class="form-select">
+          <select id="fallbackLang" class="form-select" onchange="saveSettingsToCookies()">
             <option value="en" selected>English</option>
             <option value="hi">Hindi (हिन्दी)</option>
             <option value="bn">Bengali (বাংলা)</option>
@@ -853,7 +859,7 @@
           <label for="crossLang" class="form-label fw-semibold text-dark small mb-1">
             <i class="bi bi-patch-check-fill text-info me-1"></i> Cross-Check Language:
           </label>
-          <select id="crossLang" class="form-select">
+          <select id="crossLang" class="form-select" onchange="saveSettingsToCookies()">
             <optgroup label="Compare with Global Editions">
               <option value="es" selected>Spanish (Español)</option>
               <option value="en">English</option>
@@ -1562,7 +1568,9 @@ Reinforcement learning, Generative adversarial network, Transformer`;
 
     // Instant Filter Bar
     function filterTopics() {
-      const q = document.getElementById('topicFilterInput').value.toLowerCase().trim();
+      const filterEl = document.getElementById('topicFilterInput');
+      if (!filterEl) return;
+      const q = filterEl.value.toLowerCase().trim();
       const cards = document.querySelectorAll('.concept-card');
       cards.forEach(c => {
         const name = c.getAttribute('data-topic-name') || '';
@@ -1574,8 +1582,6 @@ Reinforcement learning, Generative adversarial network, Transformer`;
       });
     }
 
-    // Export Options
-    
     // Language Code Sync Functions
     function syncCodeFromSelect(selectId, inputId) {
       const sel = document.getElementById(selectId);
@@ -1629,9 +1635,9 @@ Reinforcement learning, Generative adversarial network, Transformer`;
     }
 
     function saveSettingsToCookies() {
-      const target = document.getElementById('targetCode')?.value || 'hi';
-      const fallback = document.getElementById('fallbackCode')?.value || 'en';
-      const cross = document.getElementById('crossCode')?.value || 'es';
+      const target = document.getElementById('targetCode')?.value || document.getElementById('targetLang')?.value || 'hi';
+      const fallback = document.getElementById('fallbackCode')?.value || document.getElementById('fallbackLang')?.value || 'en';
+      const cross = document.getElementById('crossCode')?.value || document.getElementById('crossLang')?.value || 'es';
       const usePivot = document.getElementById('usePivotSwitch')?.checked ? '1' : '0';
       const compared = document.getElementById('customComparedLangs')?.value || '';
 
@@ -1645,17 +1651,23 @@ Reinforcement learning, Generative adversarial network, Transformer`;
     function loadSettingsFromCookies() {
       const target = getCookie('ws_target_lang');
       if (target) {
+        const sel = document.getElementById('targetLang');
         const inp = document.getElementById('targetCode');
+        if (sel) sel.value = target;
         if (inp) { inp.value = target; syncSelectFromCode('targetLang', 'targetCode'); }
       }
       const fallback = getCookie('ws_fallback_lang');
       if (fallback) {
+        const sel = document.getElementById('fallbackLang');
         const inp = document.getElementById('fallbackCode');
+        if (sel) sel.value = fallback;
         if (inp) { inp.value = fallback; syncSelectFromCode('fallbackLang', 'fallbackCode'); }
       }
       const cross = getCookie('ws_cross_lang');
       if (cross) {
+        const sel = document.getElementById('crossLang');
         const inp = document.getElementById('crossCode');
+        if (sel) sel.value = cross;
         if (inp) { inp.value = cross; syncSelectFromCode('crossLang', 'crossCode'); }
       }
       const usePivot = getCookie('ws_use_pivot');
@@ -1700,70 +1712,47 @@ Reinforcement learning, Generative adversarial network, Transformer`;
     // MediaWiki Wikitext Export (Strict MediaWiki Syntax: ==, ===, ''', '', [[Link]])
     function exportMediaWiki() {
       if (!currentData) return;
-      let txt = `== WikiSyllabus Educational Curriculum ==
-`;
-      txt += `<!-- Generated by WikiSyllabus | Author: Gautam Kumar Maurya (https://meta.wikimedia.org/wiki/User:Gkm563) | Project Mentor: Suyash Dwivedi (https://meta.wikimedia.org/wiki/User:Suyash.dwivedi) -->
-`;
-      txt += `* '''Primary Language:''' ${currentData.target_lang_name || currentData.target_lang} (${currentData.target_lang})
-`;
-      txt += `* '''Alternative Language:''' ${currentData.fallback_lang_name || currentData.fallback_lang} (${currentData.fallback_lang})
-`;
-      txt += `* '''Cross-Check Language:''' ${currentData.cross_lang_name || currentData.cross_lang} (${currentData.cross_lang})
-`;
-      txt += `* '''Available Coverage:''' ${currentData.stats?.coverage_pct || 100}% (${currentData.stats?.articles_available || 0}/${currentData.stats?.total_topics || 0} topics)
-
-`;
+      let txt = `== WikiSyllabus Educational Curriculum ==\n`;
+      txt += `<!-- Generated by WikiSyllabus | Author: Gautam Kumar Maurya (https://meta.wikimedia.org/wiki/User:Gkm563) | Project Mentor: Suyash Dwivedi (https://meta.wikimedia.org/wiki/User:Suyash.dwivedi) -->\n`;
+      txt += `* '''Primary Language:''' ${currentData.target_lang_name || currentData.target_lang} (${currentData.target_lang})\n`;
+      txt += `* '''Alternative Language:''' ${currentData.fallback_lang_name || currentData.fallback_lang} (${currentData.fallback_lang})\n`;
+      txt += `* '''Cross-Check Language:''' ${currentData.cross_lang_name || currentData.cross_lang} (${currentData.cross_lang})\n`;
+      txt += `* '''Available Coverage:''' ${currentData.stats?.coverage_pct || 100}% (${currentData.stats?.articles_available || 0}/${currentData.stats?.total_topics || 0} topics)\n\n`;
 
       currentData.units.forEach((u, uIdx) => {
-        txt += `== Unit ${uIdx + 1}: ${u.unit_title} ==
-
-`;
+        txt += `== Unit ${uIdx + 1}: ${u.unit_title} ==\n\n`;
         u.topics.forEach((t, tIdx) => {
           const num = `${uIdx + 1}.${tIdx + 1}`;
           const starMark = (t.quality && t.quality.is_high_quality) ? `${t.quality.icon} ` : '';
-          txt += `=== ${num} ${starMark}${t.query_topic} ===
-`;
+          txt += `=== ${num} ${starMark}${t.query_topic} ===\n`;
           if (t.qid) {
-            txt += `* '''Wikidata Item:''' [[d:Special:EntityPage/${t.qid}|${t.qid}]]
-`;
+            txt += `* '''Wikidata Item:''' [[d:Special:EntityPage/${t.qid}|${t.qid}]]\n`;
           }
           if (t.article) {
-            txt += `* '''Wikipedia Article:''' [${t.article.page_url} ${t.article.title}]
-`;
+            txt += `* '''Wikipedia Article:''' [${t.article.page_url} ${t.article.title}]\n`;
             if (t.quality && t.quality.is_high_quality) {
-              txt += `* '''Community Quality Rating:''' ${t.quality.icon} '''${t.quality.badge_name}''' (${t.quality.desc})
-`;
+              txt += `* '''Community Quality Rating:''' ${t.quality.icon} '''${t.quality.badge_name}''' (${t.quality.desc})\n`;
             }
             if (t.article.extract) {
-              const cleanExtract = t.article.extract.replace(/
-/g, ' ');
-              txt += `* '''Summary Overview:''' ''${cleanExtract}''
-`;
+              const cleanExtract = t.article.extract.replace(/\r?\n/g, ' ');
+              txt += `* '''Summary Overview:''' ''${cleanExtract}''\n`;
             }
           }
           if (t.quality_highlight && !t.quality_highlight.is_current) {
-            txt += `* '''Recommended High-Quality Edition:''' [${t.quality_highlight.url} ${t.quality_highlight.lang_name} Wikipedia] (${t.quality_highlight.icon} ${t.quality_highlight.badge_name})
-`;
+            txt += `* '''Recommended High-Quality Edition:''' [${t.quality_highlight.url} ${t.quality_highlight.lang_name} Wikipedia] (${t.quality_highlight.icon} ${t.quality_highlight.badge_name})\n`;
           }
           if (t.compared_wikis && t.compared_wikis.length > 0) {
-            txt += `* '''Cross-Check Across 5 Wikipedias:'''
-`;
+            txt += `* '''Cross-Check Across 5 Wikipedias:'''\n`;
             t.compared_wikis.forEach(w => {
               const qBadge = w.quality.is_high_quality ? ` [${w.quality.icon} ${w.quality.badge_name}]` : '';
-              txt += `** [${w.url} ${w.lang_name}: ${w.title}]${qBadge}
-`;
+              txt += `** [${w.url} ${w.lang_name}: ${w.title}]${qBadge}\n`;
             });
           }
-          if (t.wikibooks) txt += `* '''Wikibooks Study Guide:''' [${t.wikibooks.url} ${t.wikibooks.title}]
-`;
-          if (t.wikiversity) txt += `* '''Wikiversity Course Resource:''' [${t.wikiversity.url} ${t.wikiversity.title}]
-`;
-          if (t.wiktionary) txt += `* '''Wiktionary Lexical Entry:''' [${t.wiktionary.url} ${t.wiktionary.title}]
-`;
-          if (t.commons) txt += `* '''Wikimedia Commons Diagrams:''' [${t.commons.url} Diagrams]
-`;
-          txt += `
-`;
+          if (t.wikibooks) txt += `* '''Wikibooks Study Guide:''' [${t.wikibooks.url} ${t.wikibooks.title}]\n`;
+          if (t.wikiversity) txt += `* '''Wikiversity Course Resource:''' [${t.wikiversity.url} ${t.wikiversity.title}]\n`;
+          if (t.wiktionary) txt += `* '''Wiktionary Lexical Entry:''' [${t.wiktionary.url} ${t.wiktionary.title}]\n`;
+          if (t.commons) txt += `* '''Wikimedia Commons Diagrams:''' [${t.commons.url} Diagrams]\n`;
+          txt += `\n`;
         });
       });
 
@@ -1780,7 +1769,6 @@ Reinforcement learning, Generative adversarial network, Transformer`;
       window.print();
     }
 
-
     function exportJSON() {
       if (!currentData) return;
       const blob = new Blob([JSON.stringify(currentData, null, 2)], { type: 'application/json' });
@@ -1790,7 +1778,8 @@ Reinforcement learning, Generative adversarial network, Transformer`;
       a.click();
     }
 
-    // Language Selection Strategy Handlers
+    window.addEventListener('DOMContentLoaded', loadSettingsFromCookies);
+
     // Ctrl + Enter shortcut to trigger mapping
     window.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
