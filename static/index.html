@@ -232,17 +232,17 @@
     }
 
     .form-select {
-      padding-right: 2rem !important;
+      padding: 6px 2.25rem 6px 10px !important;
+      font-size: 0.85rem !important;
+      line-height: 1.35 !important;
       height: 40px;
-      white-space: nowrap;
-      overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .form-select-sm {
-      height: 32px;
-      font-size: 0.84rem !important;
-      padding: 4px 1.85rem 4px 10px !important;
+      height: 32px !important;
+      font-size: 0.82rem !important;
+      padding: 4px 2rem 4px 10px !important;
     }
 
     .input-group > .form-select,
@@ -1129,7 +1129,7 @@
           </label>
           <div class="input-group">
             <select id="targetLang" class="form-select" onchange="syncCodeFromSelect('targetLang', 'targetCode')"></select>
-            <input type="text" id="targetCode" class="form-control text-center wiki-code-box" style="max-width: 72px;" value="hi" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('targetLang', 'targetCode')" title="Enter any Wikipedia language code (e.g. hi, awa, sa, pt, bho)">
+            <input type="text" id="targetCode" class="form-control text-center wiki-code-box" style="max-width: 58px; padding: 6px 4px;" value="hi" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('targetLang', 'targetCode')" title="Enter any Wikipedia language code (e.g. hi, awa, sa, pt, bho)">
           </div>
         </div>
 
@@ -1140,7 +1140,7 @@
           </label>
           <div class="input-group">
             <select id="fallbackLang" class="form-select" onchange="syncCodeFromSelect('fallbackLang', 'fallbackCode')"></select>
-            <input type="text" id="fallbackCode" class="form-control text-center wiki-code-box" style="max-width: 72px;" value="en" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('fallbackLang', 'fallbackCode')" title="Enter any Wikipedia language code (e.g. en, sa, pt)">
+            <input type="text" id="fallbackCode" class="form-control text-center wiki-code-box" style="max-width: 58px; padding: 6px 4px;" value="en" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('fallbackLang', 'fallbackCode')" title="Enter any Wikipedia language code (e.g. en, sa, pt)">
           </div>
         </div>
 
@@ -1151,7 +1151,7 @@
           </label>
           <div class="input-group">
             <select id="crossLang" class="form-select" onchange="syncCodeFromSelect('crossLang', 'crossCode')"></select>
-            <input type="text" id="crossCode" class="form-control text-center wiki-code-box" style="max-width: 72px;" value="es" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('crossLang', 'crossCode')" title="Enter any Wikipedia language code (e.g. es, fr, de, sa)">
+            <input type="text" id="crossCode" class="form-control text-center wiki-code-box" style="max-width: 58px; padding: 6px 4px;" value="es" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('crossLang', 'crossCode')" title="Enter any Wikipedia language code (e.g. es, fr, de, sa)">
           </div>
         </div>
 
@@ -2003,7 +2003,7 @@ Reinforcement learning, Generative adversarial network, Transformer`;
           grp.langs.forEach(([code, name]) => {
             const opt = document.createElement('option');
             opt.value = code;
-            opt.textContent = `${name} [${code}]`;
+            opt.textContent = cfg.isPicker ? `${name} [${code}]` : name;
             if (!cfg.isPicker && code === cfg.def) opt.selected = true;
             og.appendChild(opt);
           });
