@@ -640,6 +640,150 @@
       color: #8be9fd !important;
     }
 
+    /* Clean Print / PDF Export Formatting */
+    .print-only-header {
+      display: none;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 13mm 12mm;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      html, body,
+      [data-theme="dracula"],
+      [data-theme="dracula"] body,
+      [data-theme="dracula"] .clean-card,
+      [data-theme="dracula"] .concept-card,
+      [data-theme="dracula"] .unit-badge-header,
+      [data-theme="dracula"] .cross-project-chip,
+      [data-theme="dracula"] .comparison-chip,
+      [data-theme="dracula"] .quality-highlight-banner {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+
+      [data-theme="dracula"] .text-dark,
+      [data-theme="dracula"] .text-primary,
+      [data-theme="dracula"] h1, [data-theme="dracula"] h2,
+      [data-theme="dracula"] h3, [data-theme="dracula"] h4,
+      [data-theme="dracula"] h5, [data-theme="dracula"] h6 {
+        color: #0f172a !important;
+      }
+
+      [data-theme="dracula"] .text-muted,
+      [data-theme="dracula"] small {
+        color: #475569 !important;
+      }
+
+      body {
+        font-size: 9.2pt !important;
+        line-height: 1.42 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .top-navbar,
+      .no-print,
+      #inputSectionCard,
+      #loadingIndicator {
+        display: none !important;
+      }
+
+      main.container {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .print-only-header {
+        display: block !important;
+        border: 1px solid #cbd5e1 !important;
+        border-top: 4px solid #006699 !important;
+        border-radius: 8px !important;
+        padding: 10px 14px !important;
+        margin-bottom: 12px !important;
+        background: #f8fafc !important;
+      }
+
+      .clean-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+      }
+
+      .unit-section {
+        margin-bottom: 14px !important;
+      }
+
+      .unit-badge-header {
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+        background: #f1f5f9 !important;
+        border: 1px solid #cbd5e1 !important;
+        border-left: 4px solid #006699 !important;
+        padding: 6px 10px !important;
+        margin-bottom: 8px !important;
+        font-size: 10.2pt !important;
+      }
+
+      .concept-card {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 6px !important;
+        padding: 8px 10px !important;
+        margin-bottom: 8px !important;
+      }
+
+      .concept-card.fallback-match {
+        border-left: 4px solid #d97706 !important;
+      }
+
+      .quality-highlight-banner {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        padding: 5px 8px !important;
+        border: 1px solid #fcd34d !important;
+        background: #fffbeb !important;
+      }
+
+      .article-thumb {
+        width: 54px !important;
+        height: 54px !important;
+        border-radius: 5px !important;
+      }
+
+      .cross-project-chip,
+      .comparison-chip,
+      .pill-badge {
+        border: 1px solid #cbd5e1 !important;
+        font-size: 7.5pt !important;
+        padding: 2px 6px !important;
+      }
+
+      a {
+        color: #0052cc !important;
+        text-decoration: none !important;
+      }
+
+      footer {
+        margin-top: 14px !important;
+        padding-top: 8px !important;
+        border-top: 1px solid #cbd5e1 !important;
+        font-size: 8pt !important;
+        break-inside: avoid !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -675,7 +819,7 @@
   <main class="container my-3">
 
     <!-- Input Section Card -->
-    <div class="clean-card p-4 mb-4">
+    <div id="inputSectionCard" class="clean-card p-4 mb-4 no-print">
       
       <!-- Mode Switcher -->
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3 pb-3 border-bottom">
@@ -892,8 +1036,11 @@
     <!-- Results Section -->
     <div id="resultsContainer" class="d-none">
 
+      <!-- Publication-grade Print Header (visible in PDF / Print) -->
+      <div id="printReportHeader" class="print-only-header"></div>
+
       <!-- Simplified Results Header -->
-      <div class="clean-card p-3 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div class="clean-card p-3 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2 no-print">
         <div class="d-flex align-items-center gap-2 flex-wrap">
           <span class="fw-bold text-dark fs-6" id="resultsSummaryText">Syllabus Reading Pathway</span>
           <span class="badge bg-success-subtle text-success border border-success-subtle" id="statExactBadge">0 in Primary</span>
@@ -916,7 +1063,7 @@
   <!-- Footer with Toolcounter, MIT License & Official API Attribution -->
   <footer class="text-center mt-5 pb-4">
     <div class="container">
-      <div class="d-flex justify-content-center align-items-center gap-3 mb-2 flex-wrap">
+      <div class="d-flex justify-content-center align-items-center gap-3 mb-2 flex-wrap no-print">
         <a href="https://toolcounter.toolforge.org/dashboard.php?tool=wikisyllabus" target="_blank" class="badge bg-light text-dark border text-decoration-none py-1 px-3 d-inline-flex align-items-center gap-2" title="Toolcounter Statistics on Wikimedia Toolforge">
           <span class="text-primary fw-bold">🔢 Toolcounter:</span>
           <span>👁 Total Views: <strong id="tc-views-footer">—</strong></span>
@@ -1395,6 +1542,32 @@ Reinforcement learning, Generative adversarial network, Transformer`;
         } else {
           missingBadge.classList.add('d-none');
         }
+      }
+
+      const printHeader = document.getElementById('printReportHeader');
+      if (printHeader) {
+        const crossName = data.cross_lang_name || (data.cross_lang || 'es').toUpperCase();
+        const covPct = data.stats?.coverage_pct ?? 100;
+        const dateStr = new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' });
+        const sourceNote = data.source_title
+          ? `<div class="small text-muted mt-1"><strong>Source:</strong> ${(data.source_title || '').replace(/</g, '&lt;')}</div>`
+          : '';
+        printHeader.innerHTML = `
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2">
+              <img src="/logo.png" alt="WikiSyllabus" style="width: 34px; height: 34px; object-fit: contain; border-radius: 6px; border: 1px solid #cbd5e1; padding: 2px; background: #fff;">
+              <div>
+                <div class="fw-bold" style="font-size: 13pt; color: #0f172a; line-height: 1.1;">WikiSyllabus — Academic Study Guide</div>
+                <div class="small text-muted" style="font-size: 8.2pt;">Curated Multilingual Wikimedia Learning Pathway &bull; Generated ${dateStr}</div>
+              </div>
+            </div>
+            <div class="text-end" style="font-size: 8.3pt;">
+              <div><strong>Coverage:</strong> ${covPct}% (${exact + fallback}/${total} topics)</div>
+              <div class="text-muted"><strong>Languages:</strong> ${targetName} (${data.target_lang}) &rarr; ${fallbackName} (${data.fallback_lang}) &bull; Cross: ${crossName}</div>
+            </div>
+          </div>
+          ${sourceNote}
+        `;
       }
 
       const container = document.getElementById('unitsContainer');
@@ -1883,7 +2056,20 @@ Reinforcement learning, Generative adversarial network, Transformer`;
     }
 
     function exportPDF() {
+      if (!currentData) {
+        alert('Please map a syllabus first before exporting to PDF!');
+        return;
+      }
+      const origTitle = document.title;
+      const targetName = currentData.target_lang_name || currentData.target_lang || 'Study';
+      document.title = `WikiSyllabus - ${targetName} Study Guide`;
+      const restore = () => {
+        document.title = origTitle;
+        window.removeEventListener('afterprint', restore);
+      };
+      window.addEventListener('afterprint', restore);
       window.print();
+      setTimeout(restore, 1500);
     }
 
     function exportJSON() {

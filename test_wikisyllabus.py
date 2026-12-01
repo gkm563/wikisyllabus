@@ -175,8 +175,9 @@ class TestWikiSyllabus(unittest.TestCase):
         # Verify wiki code inputs and 5 extra reader slots exist in frontend HTML
         with open("static/index.html", encoding="utf-8") as f:
             html = f.read()
-        for elem_id in ("targetCode", "fallbackCode", "crossCode", "extraLang1", "extraLang5", "wikiLangCodes"):
+        for elem_id in ("targetCode", "fallbackCode", "crossCode", "extraLang1", "extraLang5", "wikiLangCodes", "printReportHeader", "inputSectionCard"):
             self.assertIn(f'id="{elem_id}"', html)
+        self.assertIn("@media print", html)
 
     def test_parser_strips_parentheticals_and_table_noise(self):
         raw = """
