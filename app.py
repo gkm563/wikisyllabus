@@ -39,6 +39,7 @@ class WikiSyllabusHandler(BaseHTTPRequestHandler):
                 elif file_path.endswith(".js"): content_type = "application/javascript"
                 elif file_path.endswith(".svg"): content_type = "image/svg+xml"
                 elif file_path.endswith(".png"): content_type = "image/png"
+                elif file_path.endswith(".ico"): content_type = "image/x-icon"
                 elif file_path.endswith(".jpg") or file_path.endswith(".jpeg"): content_type = "image/jpeg"
                 self._serve_file(file_path, content_type)
             else:

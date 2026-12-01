@@ -37,7 +37,10 @@
     "description": "Maps academic curricula directly to Wikipedia, Wikidata, and peer-reviewed Wikimedia projects across 300+ languages."
   }
   </script>
-  <link rel="icon" href="/logo.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png?v=eduwiki2">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=eduwiki2">
+  <link rel="shortcut icon" href="/favicon.ico?v=eduwiki2">
+  <link rel="apple-touch-icon" href="/favicon.png?v=eduwiki2">
   
   <!-- Inter Google Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -139,10 +142,10 @@
     }
 
     .brand-logo {
-      width: 42px;
-      height: 42px;
+      width: 58px;
+      height: 58px;
       object-fit: contain;
-      padding: 2px;
+      padding: 3px;
       background: #ffffff;
       border-radius: 50%;
       border: 1.5px solid #dbe4f0;
@@ -150,7 +153,7 @@
 
     .brand-title {
       font-weight: 800;
-      font-size: 1.38rem;
+      font-size: 1.78rem;
       letter-spacing: -0.025em;
       color: #0f172a;
       line-height: 1.1;
@@ -159,17 +162,17 @@
     .brand-badge {
       background: #0066cc;
       color: #ffffff;
-      font-size: 0.68rem;
+      font-size: 0.76rem;
       font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 6px;
+      padding: 4px 11px;
+      border-radius: 7px;
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
 
     /* Wikimedia Tricolor Bar */
     .wm-stripe {
-      height: 3.5px;
+      height: 4px;
       display: flex;
       width: 100%;
     }
@@ -1083,19 +1086,19 @@
 
   <!-- Top Header (Clean Wikimedia Toolforge Style) -->
   <header class="top-navbar">
-    <div class="container py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
-      <div class="d-flex align-items-center gap-2">
-        <img src="/logo.png" alt="WikiSyllabus Logo" class="brand-logo shadow-sm">
+    <div class="container py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <img src="/logo.png?v=eduwiki2" alt="WikiSyllabus Logo" class="brand-logo shadow-sm">
         <div>
-          <div class="d-flex align-items-center gap-2">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
             <span class="brand-title">WikiSyllabus</span>
             <span class="brand-badge">Toolforge</span>
           </div>
-          <small class="text-muted d-block" style="font-size: 0.78rem; margin-top: -2px;">Map academic syllabi to Wikimedia educational resources</small>
+          <small class="text-muted d-block" style="font-size: 0.9rem; margin-top: 2px;">Map academic syllabi to Wikimedia educational resources</small>
         </div>
       </div>
       <div class="d-flex align-items-center gap-2">
-        <button type="button" id="themeToggleBtn" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 fw-semibold" style="border-radius: 10px;" onclick="toggleTheme()" title="Switch Light / Night Mode">
+        <button type="button" id="themeToggleBtn" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 fw-semibold" style="border-radius: 10px; padding: 7px 15px; font-size: 0.9rem;" onclick="toggleTheme()" title="Switch Light / Night Mode">
           <i id="themeIcon" class="bi bi-sun-fill text-warning"></i>
           <span id="themeText">Light</span>
         </button>
@@ -1109,7 +1112,7 @@
   </header>
 
   <!-- Main App Container -->
-  <main class="container my-3">
+  <main class="container my-4">
 
     <!-- Input Section Card -->
     <div id="inputSectionCard" class="clean-card p-4 mb-4 no-print">
