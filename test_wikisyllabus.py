@@ -175,7 +175,7 @@ class TestWikiSyllabus(unittest.TestCase):
         # Verify wiki code inputs and 5 extra reader slots exist in frontend HTML
         with open("static/index.html", encoding="utf-8") as f:
             html = f.read()
-        for elem_id in ("targetCode", "fallbackCode", "crossCode", "extraLang1", "extraLang5", "wikiLangCodes", "printReportHeader", "inputSectionCard"):
+        for elem_id in ("targetCode", "fallbackCode", "crossCode", "extraLang1", "extraLang5", "wikiLangCodes", "printReportHeader", "inputSectionCard", "scrollTopBtn", "scrollBottomBtn"):
             self.assertIn(f'id="{elem_id}"', html)
         self.assertIn("@media print", html)
         self.assertIn("_isRestoringSettings", html)

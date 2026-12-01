@@ -852,6 +852,62 @@
       color: #8be9fd !important;
     }
 
+    /* Floating Go to Top / Bottom Buttons */
+    .scroll-nav-stack {
+      position: fixed;
+      right: 22px;
+      bottom: 24px;
+      z-index: 1030;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .scroll-circle-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+    }
+    .scroll-circle-btn:hover {
+      background: #f8fafc;
+      color: #0066cc;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0, 102, 204, 0.22);
+    }
+    .scroll-circle-btn:active {
+      transform: translateY(0);
+    }
+    [data-theme="dracula"] .scroll-circle-btn {
+      background: #132238 !important;
+      color: #f1f5f9 !important;
+      border-color: #2b476e !important;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45) !important;
+    }
+    [data-theme="dracula"] .scroll-circle-btn:hover {
+      background: #1b3152 !important;
+      color: #60a5fa !important;
+      border-color: #3b82f6 !important;
+    }
+    @media (max-width: 576px) {
+      .scroll-nav-stack {
+        right: 14px;
+        bottom: 16px;
+      }
+      .scroll-circle-btn {
+        width: 40px;
+        height: 40px;
+      }
+    }
+
     /* Clean Print / PDF Export Formatting */
     .print-only-header {
       display: none;
@@ -1318,6 +1374,16 @@
     </div>
   </footer>
   <script src="https://toolcounter.toolforge.org/embed.js.php?tool=wikisyllabus&page=index"></script>
+
+  <!-- Floating Scroll Top / Bottom Buttons -->
+  <div class="scroll-nav-stack no-print" aria-label="Page scroll navigation">
+    <button type="button" id="scrollTopBtn" class="scroll-circle-btn" onclick="scrollToTop()" title="Go to top" aria-label="Go to top">
+      <i class="bi bi-arrow-up"></i>
+    </button>
+    <button type="button" id="scrollBottomBtn" class="scroll-circle-btn" onclick="scrollToBottom()" title="Go to bottom" aria-label="Go to bottom">
+      <i class="bi bi-arrow-down"></i>
+    </button>
+  </div>
 
   <!-- Application Logic -->
   <script>
@@ -2391,6 +2457,17 @@ Reinforcement learning, Generative adversarial network, Transformer`;
       a.href = URL.createObjectURL(blob);
       a.download = 'wikisyllabus_study_guide.json';
       a.click();
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function scrollToBottom() {
+      window.scrollTo({
+        top: Math.max(document.body.scrollHeight, document.documentElement.scrollHeight),
+        behavior: 'smooth'
+      });
     }
 
     window.addEventListener('DOMContentLoaded', () => {
