@@ -123,6 +123,7 @@ flowchart TD
   - *Role*: Wikimedia community guidance, strategic mentorship, and Toolforge ecosystem alignment.
   - *Meta-Wiki*: [User:Suyash.dwivedi](https://meta.wikimedia.org/wiki/User:Suyash.dwivedi)
   - *GitHub*: [@SuyashDwivedi](https://github.com/SuyashDwivedi)
+- **Visual Identity / Logo**: [EduWiki Hub Logo (without text)](https://commons.wikimedia.org/wiki/File:EduWiki_Hub_Logo_without_text.png) by [Muze'n](https://commons.wikimedia.org/wiki/User:Muze%27n), available under [CC0](https://creativecommons.org/publicdomain/zero/1.0/) on Wikimedia Commons.
 
 ---
 
