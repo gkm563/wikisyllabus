@@ -75,17 +75,63 @@
     }
 
     body {
-      background-color: var(--wm-bg);
+      background: linear-gradient(180deg, #f4f7fc 0%, #edf3fa 100%);
+      min-height: 100vh;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--wm-text);
       -webkit-font-smoothing: antialiased;
       line-height: 1.5;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Wikimedia Decorative Watermarks */
+    .ambient-bg-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .ambient-globe {
+      position: absolute;
+      left: -68px;
+      top: 42%;
+      width: 185px;
+      height: 185px;
+      opacity: 0.24;
+      color: #94a3b8;
+    }
+    .ambient-tricolor-arcs {
+      position: absolute;
+      right: -28px;
+      top: 120px;
+      width: 140px;
+      height: 180px;
+      opacity: 0.85;
+    }
+    .ambient-temple {
+      position: absolute;
+      right: 18px;
+      bottom: 85px;
+      width: 105px;
+      height: 105px;
+      opacity: 0.14;
+      color: #64748b;
+    }
+    main.container, footer {
+      position: relative;
+      z-index: 1;
+    }
+    @media (max-width: 991px) {
+      .ambient-bg-decor { display: none; }
     }
 
     /* Top Header */
     .top-navbar {
-      background: #ffffff;
-      border-bottom: 1px solid var(--wm-border);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #dbe4f0;
       position: sticky;
       top: 0;
       z-index: 1020;
@@ -95,53 +141,54 @@
       width: 42px;
       height: 42px;
       object-fit: contain;
-      padding: 3px;
+      padding: 2px;
       background: #ffffff;
-      border-radius: 8px;
-      border: 1px solid var(--wm-border);
+      border-radius: 50%;
+      border: 1.5px solid #dbe4f0;
     }
 
     .brand-title {
       font-weight: 800;
-      font-size: 1.35rem;
-      letter-spacing: -0.02em;
+      font-size: 1.38rem;
+      letter-spacing: -0.025em;
       color: #0f172a;
       line-height: 1.1;
     }
 
     .brand-badge {
-      background: var(--wm-blue-light);
-      color: var(--wm-blue);
-      font-size: 0.72rem;
+      background: #0066cc;
+      color: #ffffff;
+      font-size: 0.68rem;
       font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 12px;
+      padding: 3px 9px;
+      border-radius: 6px;
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
 
     /* Wikimedia Tricolor Bar */
     .wm-stripe {
-      height: 3px;
+      height: 3.5px;
       display: flex;
       width: 100%;
     }
-    .wm-stripe .st-red { background: #990000; flex: 1; }
-    .wm-stripe .st-green { background: #339966; flex: 1; }
-    .wm-stripe .st-blue { background: #006699; flex: 1; }
+    .wm-stripe .st-red { background: #b91c1c; flex: 1; }
+    .wm-stripe .st-green { background: #15803d; flex: 1; }
+    .wm-stripe .st-blue { background: #0066cc; flex: 1; }
 
     /* Main Container Cards */
     .clean-card {
       background: var(--wm-card-bg);
-      border: 1px solid var(--wm-border);
-      border-radius: 16px;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -2px rgba(0, 0, 0, 0.02);
+      border: 1px solid #dbe4f0;
+      border-radius: 18px;
+      box-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.07), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
       transition: box-shadow 0.2s ease;
     }
 
     /* Segmented Control for Tabs */
     .segmented-control {
-      background: #f1f5f9;
+      background: #f4f7fb;
+      border: 1px solid #e2e8f0;
       border-radius: 12px;
       padding: 4px;
       display: inline-flex;
@@ -149,13 +196,13 @@
     }
 
     .segmented-btn {
-      border: none;
+      border: 1px solid transparent;
       background: transparent;
       color: var(--wm-muted);
       font-weight: 600;
       font-size: 0.88rem;
-      padding: 8px 18px;
-      border-radius: 8px;
+      padding: 7px 16px;
+      border-radius: 9px;
       transition: all 0.18s ease;
       cursor: pointer;
       display: flex;
@@ -164,27 +211,61 @@
     }
 
     .segmented-btn.active {
-      background: #ffffff;
-      color: var(--wm-blue);
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+      background: #e8f1fc;
+      color: #0066cc;
+      border-color: #c7ddf8;
+      box-shadow: 0 1px 3px rgba(0, 102, 204, 0.1);
     }
 
     .segmented-btn:hover:not(.active) {
       color: var(--wm-text);
+      background: rgba(255, 255, 255, 0.65);
     }
 
     /* Form Inputs */
     .form-control, .form-select {
       border-radius: 10px;
-      border: 1.5px solid var(--wm-border);
-      font-size: 0.95rem;
-      padding: 10px 14px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 0.94rem;
+      padding: 9px 13px;
       transition: all 0.2s ease;
     }
 
+    .wiki-code-box {
+      background-color: #edf4fc !important;
+      color: #0052cc !important;
+      border-color: #cbd5e1 !important;
+      font-weight: 700 !important;
+    }
+
+    .extra-langs-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 767px) {
+      .extra-langs-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .extra-lang-input {
+      background: #edf3fb !important;
+      border: 1.5px solid #d4e0ee !important;
+      border-radius: 10px !important;
+      height: 38px;
+      font-size: 0.88rem !important;
+      font-weight: 700 !important;
+      color: #0f172a !important;
+    }
+    .extra-lang-input:focus {
+      background: #ffffff !important;
+      border-color: #0066cc !important;
+    }
+
     .form-control:focus, .form-select:focus {
-      border-color: var(--wm-blue);
-      box-shadow: 0 0 0 3px rgba(0, 102, 153, 0.15);
+      border-color: #0066cc;
+      box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.14);
     }
 
     /* Sample Pills */
@@ -237,13 +318,14 @@
 
     /* Main Action Button */
     .btn-action-primary {
-      background: var(--wm-blue);
+      background: linear-gradient(180deg, #0b74de 0%, #005bb5 100%);
       color: #ffffff;
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.98rem;
       border-radius: 10px;
-      padding: 12px 24px;
+      padding: 10px 22px;
       border: none;
+      box-shadow: 0 4px 12px rgba(0, 102, 204, 0.25);
       transition: all 0.2s ease;
       display: inline-flex;
       align-items: center;
@@ -252,29 +334,43 @@
     }
 
     .btn-action-primary:hover {
-      background: var(--wm-blue-hover);
+      background: linear-gradient(180deg, #0066cc 0%, #004999 100%);
       color: #ffffff;
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(0, 102, 153, 0.25);
+      box-shadow: 0 6px 16px rgba(0, 102, 204, 0.34);
     }
 
     .btn-action-primary:active {
       transform: translateY(0);
     }
 
-    /* Unit Header */
+    /* Unit Header (Accordion Style) */
     .unit-badge-header {
       background: #ffffff;
-      border: 1px solid var(--wm-border);
+      border: 1px solid #dbe4f0;
       border-radius: 12px;
       padding: 12px 18px;
       font-weight: 700;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       color: #0f172a;
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.16s ease;
+    }
+    .unit-badge-header:hover {
+      border-color: #b6cbe4;
+      background: #f8fbff;
+    }
+    .unit-chevron {
+      transition: transform 0.2s ease;
+      color: #0066cc;
+    }
+    .unit-badge-header.collapsed .unit-chevron {
+      transform: rotate(-90deg);
     }
 
     /* Topic Concept Card */
@@ -562,8 +658,15 @@
       --wm-blue-light: #44475a;
     }
     [data-theme="dracula"] body {
-      background-color: #282a36 !important;
+      background: #282a36 !important;
       color: #f8f8f2 !important;
+    }
+    [data-theme="dracula"] .ambient-bg-decor {
+      opacity: 0.25;
+    }
+    [data-theme="dracula"] .top-navbar {
+      background: rgba(40, 42, 54, 0.96) !important;
+      border-bottom-color: #44475a !important;
     }
     [data-theme="dracula"] .clean-card,
     [data-theme="dracula"] .concept-card,
@@ -571,10 +674,15 @@
     [data-theme="dracula"] .navbar,
     [data-theme="dracula"] .form-control,
     [data-theme="dracula"] .form-select,
-    [data-theme="dracula"] .input-group-text {
+    [data-theme="dracula"] .input-group-text,
+    [data-theme="dracula"] .wiki-code-box,
+    [data-theme="dracula"] .extra-lang-input {
       background-color: #343746 !important;
       color: #f8f8f2 !important;
       border-color: #44475a !important;
+    }
+    [data-theme="dracula"] .wiki-code-box {
+      color: #8be9fd !important;
     }
     [data-theme="dracula"] .text-dark,
     [data-theme="dracula"] h1, [data-theme="dracula"] h2, [data-theme="dracula"] h3,
@@ -691,9 +799,13 @@
 
       .top-navbar,
       .no-print,
+      .ambient-bg-decor,
       #inputSectionCard,
       #loadingIndicator {
         display: none !important;
+      }
+      .unit-topics-body {
+        display: block !important;
       }
 
       main.container {
@@ -788,6 +900,36 @@
 </head>
 <body>
 
+  <!-- Ambient Wikimedia Background Decor -->
+  <div class="ambient-bg-decor no-print" aria-hidden="true">
+    <!-- Soft Left Wikipedia-inspired Puzzle Silhouette -->
+    <svg class="ambient-globe" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.4">
+      <circle cx="60" cy="60" r="52" stroke-dasharray="6 4"/>
+      <ellipse cx="60" cy="60" rx="30" ry="52"/>
+      <ellipse cx="60" cy="60" rx="52" ry="22"/>
+      <line x1="8" y1="60" x2="112" y2="60"/>
+      <line x1="60" y1="8" x2="60" y2="112"/>
+      <text x="45" y="54" fill="currentColor" stroke="none" font-size="18" font-family="Georgia, serif" font-weight="bold">W</text>
+      <text x="72" y="75" fill="currentColor" stroke="none" font-size="14" font-family="serif">Ω</text>
+      <text x="26" y="78" fill="currentColor" stroke="none" font-size="13" font-family="serif">अ</text>
+    </svg>
+    <!-- Top-Right Wikimedia Tricolor Concentric Arcs -->
+    <svg class="ambient-tricolor-arcs" viewBox="0 0 140 180" fill="none">
+      <path d="M25,18 A95,95 0 0,1 130,90" stroke="#b91c1c" stroke-width="12" stroke-linecap="round"/>
+      <path d="M40,48 A70,70 0 0,1 128,112" stroke="#15803d" stroke-width="12" stroke-linecap="round"/>
+      <path d="M55,78 A45,45 0 0,1 126,134" stroke="#0066cc" stroke-width="12" stroke-linecap="round"/>
+    </svg>
+    <!-- Bottom-Right Classical Knowledge Pillars Silhouette -->
+    <svg class="ambient-temple" viewBox="0 0 100 100" fill="currentColor">
+      <polygon points="50,12 10,34 90,34"/>
+      <rect x="14" y="37" width="72" height="6" rx="2"/>
+      <rect x="20" y="46" width="10" height="36" rx="2"/>
+      <rect x="45" y="46" width="10" height="36" rx="2"/>
+      <rect x="70" y="46" width="10" height="36" rx="2"/>
+      <rect x="10" y="84" width="80" height="7" rx="2"/>
+    </svg>
+  </div>
+
   <!-- Top Header (Clean Wikimedia Toolforge Style) -->
   <header class="top-navbar">
     <div class="container py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -825,7 +967,7 @@
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3 pb-3 border-bottom">
         <div>
           <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-file-earmark-text text-primary me-2"></i>Provide Syllabus Content</h5>
-          <small class="text-muted">Choose your preferred input method:</small>
+          <small class="text-muted">Choose your preferred input method to map your syllabus to Wikimedia resources.</small>
         </div>
 
         <div class="segmented-control" role="tablist">
@@ -957,29 +1099,29 @@
           </label>
           <div class="input-group">
             <select id="targetLang" class="form-select" onchange="syncCodeFromSelect('targetLang', 'targetCode')"></select>
-            <input type="text" id="targetCode" class="form-control text-center fw-bold text-primary" style="max-width: 76px;" value="hi" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('targetLang', 'targetCode')" title="Enter any Wikipedia language code (e.g. hi, awa, sa, pt, bho)">
+            <input type="text" id="targetCode" class="form-control text-center wiki-code-box" style="max-width: 74px;" value="hi" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('targetLang', 'targetCode')" title="Enter any Wikipedia language code (e.g. hi, awa, sa, pt, bho)">
           </div>
         </div>
 
         <div class="col-lg-3 col-md-6">
           <label for="fallbackLang" class="form-label fw-semibold text-dark small mb-1 d-flex justify-content-between">
-            <span><i class="bi bi-arrow-repeat text-warning me-1"></i> Alternative Language:</span>
+            <span><i class="bi bi-layers-fill text-warning me-1"></i> Alternative Language:</span>
             <span class="text-muted fw-normal" style="font-size: 0.72rem;">Wiki Code</span>
           </label>
           <div class="input-group">
             <select id="fallbackLang" class="form-select" onchange="syncCodeFromSelect('fallbackLang', 'fallbackCode')"></select>
-            <input type="text" id="fallbackCode" class="form-control text-center fw-bold" style="max-width: 76px;" value="en" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('fallbackLang', 'fallbackCode')" title="Enter any Wikipedia language code (e.g. en, sa, pt)">
+            <input type="text" id="fallbackCode" class="form-control text-center wiki-code-box" style="max-width: 74px;" value="en" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('fallbackLang', 'fallbackCode')" title="Enter any Wikipedia language code (e.g. en, sa, pt)">
           </div>
         </div>
 
         <div class="col-lg-3 col-md-6">
           <label for="crossLang" class="form-label fw-semibold text-dark small mb-1 d-flex justify-content-between">
-            <span><i class="bi bi-patch-check-fill text-info me-1"></i> Cross-Check Language:</span>
+            <span><i class="bi bi-patch-check-fill text-primary me-1"></i> Cross-Check Language:</span>
             <span class="text-muted fw-normal" style="font-size: 0.72rem;">Wiki Code</span>
           </label>
           <div class="input-group">
             <select id="crossLang" class="form-select" onchange="syncCodeFromSelect('crossLang', 'crossCode')"></select>
-            <input type="text" id="crossCode" class="form-control text-center fw-bold" style="max-width: 76px;" value="es" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('crossLang', 'crossCode')" title="Enter any Wikipedia language code (e.g. es, fr, de, sa)">
+            <input type="text" id="crossCode" class="form-control text-center wiki-code-box" style="max-width: 74px;" value="es" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('crossLang', 'crossCode')" title="Enter any Wikipedia language code (e.g. es, fr, de, sa)">
           </div>
         </div>
 
@@ -991,27 +1133,27 @@
       </div>
 
       <!-- +5 Additional Reader Fallback & Cross-Check Languages -->
-      <div class="mt-3 pt-2 border-top">
+      <div class="mt-3 pt-3 border-top">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
           <span class="small fw-semibold text-dark">
-            <i class="bi bi-plus-circle-fill text-success me-1"></i> +5 Alternate Reader Languages <span class="text-muted fw-normal">(Optional fallback &amp; cross-check wiki codes, e.g. <code>sa</code>, <code>awa</code>, <code>bho</code>, <code>pt</code>, <code>fr</code>):</span>
+            <i class="bi bi-plus-circle-fill text-success me-1"></i> +5 Alternate Reader Languages <span class="text-muted fw-normal">(Optional fallback &amp; cross-check wiki codes, e.g. <span class="text-danger">sa, awa, bho, pt, fr</span>):</span>
           </span>
           <div class="d-flex align-items-center gap-2 flex-wrap">
             <div class="form-check form-switch mb-0 small" title="Automatically translate non-English/regional syllabi via Wikimedia MinT to English for higher Wikidata accuracy">
               <input class="form-check-input" type="checkbox" id="usePivotSwitch" checked onchange="saveSettingsToCookies()">
               <label class="form-check-label small text-muted fw-medium" for="usePivotSwitch">MinT English Pivot</label>
             </div>
-            <select id="extraLangPicker" class="form-select form-select-sm w-auto" onchange="addExtraLangFromPicker(this)" title="Pick an unnotified or global language to add into the 5 slots">
-              <option value="">+ Pick language...</option>
+            <select id="extraLangPicker" class="form-select form-select-sm w-auto" style="border-radius: 9px;" onchange="addExtraLangFromPicker(this)" title="Pick an unnotified or global language to add into the 5 slots">
+              <option value="">+ Pick unnotified / global language...</option>
             </select>
           </div>
         </div>
-        <div class="row g-2 align-items-center">
-          <div class="col"><input type="text" id="extraLang1" class="form-control form-control-sm text-center fw-semibold extra-lang-input" placeholder="1: e.g. sa" list="wikiLangCodes" oninput="syncExtraLangsCookie()" title="Extra Reader Language #1 (Wiki Code)"></div>
-          <div class="col"><input type="text" id="extraLang2" class="form-control form-control-sm text-center fw-semibold extra-lang-input" placeholder="2: e.g. awa" list="wikiLangCodes" oninput="syncExtraLangsCookie()" title="Extra Reader Language #2 (Wiki Code)"></div>
-          <div class="col"><input type="text" id="extraLang3" class="form-control form-control-sm text-center fw-semibold extra-lang-input" placeholder="3: e.g. bho" list="wikiLangCodes" oninput="syncExtraLangsCookie()" title="Extra Reader Language #3 (Wiki Code)"></div>
-          <div class="col"><input type="text" id="extraLang4" class="form-control form-control-sm text-center fw-semibold extra-lang-input" placeholder="4: e.g. pt" list="wikiLangCodes" oninput="syncExtraLangsCookie()" title="Extra Reader Language #4 (Wiki Code)"></div>
-          <div class="col"><input type="text" id="extraLang5" class="form-control form-control-sm text-center fw-semibold extra-lang-input" placeholder="5: e.g. fr" list="wikiLangCodes" oninput="syncExtraLangsCookie()" title="Extra Reader Language #5 (Wiki Code)"></div>
+        <div class="extra-langs-grid">
+          <input type="text" id="extraLang1" class="form-control form-control-sm text-center extra-lang-input" placeholder="1: e.g. sa" list="wikiLangCodes" oninput="syncExtraLangsCookie()" title="Extra Reader Language #1 (Wiki Code)">
+          <input type="text" id="extraLang2" class="form-control form-control-sm text-center extra-lang-input" placeholder="2: e.g. awa" list="wikiLangCodes" oninput="syncExtraLangsCookie()" title="Extra Reader Language #2 (Wiki Code)">
+          <input type="text" id="extraLang3" class="form-control form-control-sm text-center extra-lang-input" placeholder="3: e.g. bho" list="wikiLangCodes" oninput="syncExtraLangsCookie()" title="Extra Reader Language #3 (Wiki Code)">
+          <input type="text" id="extraLang4" class="form-control form-control-sm text-center extra-lang-input" placeholder="4: e.g. pt" list="wikiLangCodes" oninput="syncExtraLangsCookie()" title="Extra Reader Language #4 (Wiki Code)">
+          <input type="text" id="extraLang5" class="form-control form-control-sm text-center extra-lang-input" placeholder="5: e.g. fr" list="wikiLangCodes" oninput="syncExtraLangsCookie()" title="Extra Reader Language #5 (Wiki Code)">
           <input type="hidden" id="customComparedLangs" value="">
         </div>
       </div>
@@ -1711,17 +1853,29 @@ Reinforcement learning, Generative adversarial network, Transformer`;
         });
 
         unitEl.innerHTML = `
-          <div class="unit-badge-header">
-            <span><i class="bi bi-folder2-open text-primary me-2"></i>${unit.unit_title}</span>
-            <span class="badge bg-light text-dark border">${unit.topics.length} concepts</span>
+          <div class="unit-badge-header" onclick="toggleUnitSection(this)" title="Click to expand or collapse unit">
+            <span class="d-inline-flex align-items-center gap-2">
+              <i class="bi bi-chevron-down unit-chevron"></i>
+              <i class="bi bi-book text-primary"></i>
+              <span>${unit.unit_title}</span>
+            </span>
+            <span class="badge bg-light text-dark border fw-semibold">${unit.topics.length} concepts</span>
           </div>
-          <div>${topicsHtml}</div>
+          <div class="unit-topics-body">${topicsHtml}</div>
         `;
 
         container.appendChild(unitEl);
       });
 
       document.getElementById('resultsContainer').classList.remove('d-none');
+    }
+
+    function toggleUnitSection(headerEl) {
+      if (!headerEl) return;
+      const body = headerEl.nextElementSibling;
+      if (!body) return;
+      const isCollapsed = headerEl.classList.toggle('collapsed');
+      body.classList.toggle('d-none', isCollapsed);
     }
 
     // Instant Filter Bar
