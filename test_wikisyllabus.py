@@ -178,6 +178,8 @@ class TestWikiSyllabus(unittest.TestCase):
         for elem_id in ("targetCode", "fallbackCode", "crossCode", "extraLang1", "extraLang5", "wikiLangCodes", "printReportHeader", "inputSectionCard"):
             self.assertIn(f'id="{elem_id}"', html)
         self.assertIn("@media print", html)
+        self.assertIn("_isRestoringSettings", html)
+        self.assertIn("ws_extra_slots", html)
 
     def test_parser_strips_parentheticals_and_table_noise(self):
         raw = """

@@ -1147,7 +1147,7 @@
                 <div class="card p-3 border-0 shadow-sm text-start bg-white w-100 mt-2">
                   <div class="d-flex align-items-center justify-content-between mb-2">
                     <label class="small fw-bold text-muted mb-0">OCR Recognition Language:</label>
-                    <select id="ocrLang" class="form-select form-select-sm w-auto" onchange="if(selectedImageFile) startOcr()">
+                    <select id="ocrLang" class="form-select form-select-sm w-auto" onchange="saveSettingsToCookies(); if(selectedImageFile) startOcr()">
                       <option value="eng" selected>English (eng)</option>
                       <option value="hin">Hindi (hin)</option>
                       <option value="eng+hin">English + Hindi</option>
@@ -1194,7 +1194,7 @@
           </label>
           <div class="input-group">
             <select id="targetLang" class="form-select" onchange="syncCodeFromSelect('targetLang', 'targetCode')"></select>
-            <input type="text" id="targetCode" class="form-control text-center wiki-code-box" style="max-width: 58px; padding: 6px 4px;" value="hi" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('targetLang', 'targetCode')" title="Enter any Wikipedia language code (e.g. hi, awa, sa, pt, bho)">
+            <input type="text" id="targetCode" class="form-control text-center wiki-code-box" style="max-width: 58px; padding: 6px 4px;" value="hi" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('targetLang', 'targetCode')" onchange="syncSelectFromCode('targetLang', 'targetCode')" title="Enter any Wikipedia language code (e.g. hi, awa, sa, pt, bho)">
           </div>
         </div>
 
@@ -1205,7 +1205,7 @@
           </label>
           <div class="input-group">
             <select id="fallbackLang" class="form-select" onchange="syncCodeFromSelect('fallbackLang', 'fallbackCode')"></select>
-            <input type="text" id="fallbackCode" class="form-control text-center wiki-code-box" style="max-width: 58px; padding: 6px 4px;" value="en" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('fallbackLang', 'fallbackCode')" title="Enter any Wikipedia language code (e.g. en, sa, pt)">
+            <input type="text" id="fallbackCode" class="form-control text-center wiki-code-box" style="max-width: 58px; padding: 6px 4px;" value="en" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('fallbackLang', 'fallbackCode')" onchange="syncSelectFromCode('fallbackLang', 'fallbackCode')" title="Enter any Wikipedia language code (e.g. en, sa, pt)">
           </div>
         </div>
 
@@ -1216,7 +1216,7 @@
           </label>
           <div class="input-group">
             <select id="crossLang" class="form-select" onchange="syncCodeFromSelect('crossLang', 'crossCode')"></select>
-            <input type="text" id="crossCode" class="form-control text-center wiki-code-box" style="max-width: 58px; padding: 6px 4px;" value="es" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('crossLang', 'crossCode')" title="Enter any Wikipedia language code (e.g. es, fr, de, sa)">
+            <input type="text" id="crossCode" class="form-control text-center wiki-code-box" style="max-width: 58px; padding: 6px 4px;" value="es" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('crossLang', 'crossCode')" onchange="syncSelectFromCode('crossLang', 'crossCode')" title="Enter any Wikipedia language code (e.g. es, fr, de, sa)">
           </div>
         </div>
 
@@ -1230,8 +1230,9 @@
       <!-- +5 Additional Reader Fallback & Cross-Check Languages -->
       <div class="mt-3 pt-3 border-top">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-          <span class="small fw-semibold text-dark">
+          <span class="small fw-semibold text-dark d-inline-flex align-items-center flex-wrap gap-1">
             <i class="bi bi-plus-circle-fill text-success me-1"></i> +5 Alternate Reader Languages <span class="text-muted fw-normal">(Optional fallback &amp; cross-check wiki codes, e.g. <span class="text-danger">sa, awa, bho, pt, fr</span>):</span>
+            <span id="settingsSavedBadge" class="badge bg-success-subtle text-success border border-success-subtle d-none" style="font-size: 0.72rem;"><i class="bi bi-check2 me-1"></i>Saved</span>
           </span>
           <div class="d-flex align-items-center gap-2 flex-wrap">
             <div class="form-check form-switch mb-0 small" title="Automatically translate non-English/regional syllabi via Wikimedia MinT to English for higher Wikidata accuracy">
@@ -1244,11 +1245,11 @@
           </div>
         </div>
         <div class="extra-langs-grid">
-          <input type="text" id="extraLang1" class="form-control form-control-sm text-center extra-lang-input" placeholder="1: e.g. sa" list="wikiLangCodes" oninput="syncExtraLangsCookie()" title="Extra Reader Language #1 (Wiki Code)">
-          <input type="text" id="extraLang2" class="form-control form-control-sm text-center extra-lang-input" placeholder="2: e.g. awa" list="wikiLangCodes" oninput="syncExtraLangsCookie()" title="Extra Reader Language #2 (Wiki Code)">
-          <input type="text" id="extraLang3" class="form-control form-control-sm text-center extra-lang-input" placeholder="3: e.g. bho" list="wikiLangCodes" oninput="syncExtraLangsCookie()" title="Extra Reader Language #3 (Wiki Code)">
-          <input type="text" id="extraLang4" class="form-control form-control-sm text-center extra-lang-input" placeholder="4: e.g. pt" list="wikiLangCodes" oninput="syncExtraLangsCookie()" title="Extra Reader Language #4 (Wiki Code)">
-          <input type="text" id="extraLang5" class="form-control form-control-sm text-center extra-lang-input" placeholder="5: e.g. fr" list="wikiLangCodes" oninput="syncExtraLangsCookie()" title="Extra Reader Language #5 (Wiki Code)">
+          <input type="text" id="extraLang1" class="form-control form-control-sm text-center extra-lang-input" placeholder="1: e.g. sa" list="wikiLangCodes" oninput="syncExtraLangsCookie()" onchange="syncExtraLangsCookie()" title="Extra Reader Language #1 (Wiki Code)">
+          <input type="text" id="extraLang2" class="form-control form-control-sm text-center extra-lang-input" placeholder="2: e.g. awa" list="wikiLangCodes" oninput="syncExtraLangsCookie()" onchange="syncExtraLangsCookie()" title="Extra Reader Language #2 (Wiki Code)">
+          <input type="text" id="extraLang3" class="form-control form-control-sm text-center extra-lang-input" placeholder="3: e.g. bho" list="wikiLangCodes" oninput="syncExtraLangsCookie()" onchange="syncExtraLangsCookie()" title="Extra Reader Language #3 (Wiki Code)">
+          <input type="text" id="extraLang4" class="form-control form-control-sm text-center extra-lang-input" placeholder="4: e.g. pt" list="wikiLangCodes" oninput="syncExtraLangsCookie()" onchange="syncExtraLangsCookie()" title="Extra Reader Language #4 (Wiki Code)">
+          <input type="text" id="extraLang5" class="form-control form-control-sm text-center extra-lang-input" placeholder="5: e.g. fr" list="wikiLangCodes" oninput="syncExtraLangsCookie()" onchange="syncExtraLangsCookie()" title="Extra Reader Language #5 (Wiki Code)">
           <input type="hidden" id="customComparedLangs" value="">
         </div>
       </div>
@@ -2083,15 +2084,22 @@ Reinforcement learning, Generative adversarial network, Transformer`;
       });
     }
 
+    let _isRestoringSettings = false;
+
     function syncExtraLangsCookie() {
+      const slots = [];
       const vals = [];
       for (let i = 1; i <= 5; i++) {
         const v = (document.getElementById(`extraLang${i}`)?.value || '').trim().toLowerCase();
+        slots.push(v);
         if (v && !vals.includes(v)) vals.push(v);
       }
       const hidden = document.getElementById('customComparedLangs');
       if (hidden) hidden.value = vals.join(',');
-      saveSettingsToCookies();
+      if (!_isRestoringSettings) {
+        setCookie('ws_extra_slots', JSON.stringify(slots));
+        saveSettingsToCookies();
+      }
     }
 
     function addExtraLangFromPicker(sel) {
@@ -2123,16 +2131,16 @@ Reinforcement learning, Generative adversarial network, Transformer`;
     }
 
     // Language Code Sync Functions
-    function syncCodeFromSelect(selectId, inputId) {
+    function syncCodeFromSelect(selectId, inputId, skipSave = false) {
       const sel = document.getElementById(selectId);
       const inp = document.getElementById(inputId);
       if (sel && inp && sel.value) {
         inp.value = sel.value;
-        saveSettingsToCookies();
+        if (!skipSave && !_isRestoringSettings) saveSettingsToCookies();
       }
     }
 
-    function syncSelectFromCode(selectId, inputId) {
+    function syncSelectFromCode(selectId, inputId, skipSave = false) {
       const sel = document.getElementById(selectId);
       const inp = document.getElementById(inputId);
       if (sel && inp) {
@@ -2148,16 +2156,17 @@ Reinforcement learning, Generative adversarial network, Transformer`;
         if (!matched) {
           sel.value = "";
         }
-        saveSettingsToCookies();
+        if (!skipSave && !_isRestoringSettings && val !== '') saveSettingsToCookies();
       }
     }
 
-    // Cookie & LocalStorage Persistence
+    // Cookie & LocalStorage Persistence (dual-write for reload/session reliability)
     function setCookie(name, value, days = 365) {
       try { localStorage.setItem(name, value); } catch (e) {}
+      const maxAge = days * 24 * 60 * 60;
       const d = new Date();
-      d.setTime(d.getTime() + (days * 24 * 60 * 60 * 1000));
-      document.cookie = `${name}=${encodeURIComponent(value)};expires=${d.toUTCString()};path=/;SameSite=Lax`;
+      d.setTime(d.getTime() + maxAge * 1000);
+      document.cookie = `${name}=${encodeURIComponent(value)};max-age=${maxAge};expires=${d.toUTCString()};path=/;SameSite=Lax`;
     }
 
     function getCookie(name) {
@@ -2169,64 +2178,118 @@ Reinforcement learning, Generative adversarial network, Transformer`;
       const ca = document.cookie.split(';');
       for (let i = 0; i < ca.length; i++) {
         let c = ca[i].trim();
-        if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length, c.length));
+        if (c.indexOf(nameEQ) === 0) {
+          const decoded = decodeURIComponent(c.substring(nameEQ.length, c.length));
+          try { localStorage.setItem(name, decoded); } catch (e) {}
+          return decoded;
+        }
       }
       return null;
     }
 
+    function showSettingsSavedToast() {
+      const badge = document.getElementById('settingsSavedBadge');
+      if (!badge) return;
+      badge.classList.remove('d-none');
+      clearTimeout(window._savedBadgeTimer);
+      window._savedBadgeTimer = setTimeout(() => badge.classList.add('d-none'), 2200);
+    }
+
     function saveSettingsToCookies() {
+      if (_isRestoringSettings) return;
       const target = document.getElementById('targetCode')?.value.trim().toLowerCase() || document.getElementById('targetLang')?.value || 'hi';
       const fallback = document.getElementById('fallbackCode')?.value.trim().toLowerCase() || document.getElementById('fallbackLang')?.value || 'en';
       const cross = document.getElementById('crossCode')?.value.trim().toLowerCase() || document.getElementById('crossLang')?.value || 'es';
       const usePivot = document.getElementById('usePivotSwitch')?.checked ? '1' : '0';
-      const compared = document.getElementById('customComparedLangs')?.value || '';
+      const ocrLang = document.getElementById('ocrLang')?.value || 'eng';
+
+      const slots = [];
+      const vals = [];
+      for (let i = 1; i <= 5; i++) {
+        const v = (document.getElementById(`extraLang${i}`)?.value || '').trim().toLowerCase();
+        slots.push(v);
+        if (v && !vals.includes(v)) vals.push(v);
+      }
+      const compared = vals.join(',');
+      const hidden = document.getElementById('customComparedLangs');
+      if (hidden) hidden.value = compared;
 
       setCookie('ws_target_lang', target);
       setCookie('ws_fallback_lang', fallback);
       setCookie('ws_cross_lang', cross);
       setCookie('ws_use_pivot', usePivot);
       setCookie('ws_compared_langs', compared);
+      setCookie('ws_extra_slots', JSON.stringify(slots));
+      setCookie('ws_ocr_lang', ocrLang);
+      showSettingsSavedToast();
     }
 
     function loadSettingsFromCookies() {
-      const target = getCookie('ws_target_lang');
-      if (target) {
-        const inp = document.getElementById('targetCode');
-        if (inp) { inp.value = target; syncSelectFromCode('targetLang', 'targetCode'); }
-      }
-      const fallback = getCookie('ws_fallback_lang');
-      if (fallback) {
-        const inp = document.getElementById('fallbackCode');
-        if (inp) { inp.value = fallback; syncSelectFromCode('fallbackLang', 'fallbackCode'); }
-      }
-      const cross = getCookie('ws_cross_lang');
-      if (cross) {
-        const inp = document.getElementById('crossCode');
-        if (inp) { inp.value = cross; syncSelectFromCode('crossLang', 'crossCode'); }
-      }
-      const usePivot = getCookie('ws_use_pivot');
-      if (usePivot !== null) {
-        const sw = document.getElementById('usePivotSwitch');
-        if (sw) sw.checked = (usePivot === '1');
-      }
-      const compared = getCookie('ws_compared_langs');
-      if (compared) {
-        const parts = compared.split(',').map(x => x.trim()).filter(Boolean).slice(0, 5);
-        parts.forEach((code, idx) => {
-          const slot = document.getElementById(`extraLang${idx + 1}`);
-          if (slot) slot.value = code;
-        });
-        const hidden = document.getElementById('customComparedLangs');
-        if (hidden) hidden.value = parts.join(',');
-      }
+      _isRestoringSettings = true;
+      try {
+        const target = getCookie('ws_target_lang');
+        if (target) {
+          const inp = document.getElementById('targetCode');
+          if (inp) { inp.value = target; syncSelectFromCode('targetLang', 'targetCode', true); }
+        }
+        const fallback = getCookie('ws_fallback_lang');
+        if (fallback) {
+          const inp = document.getElementById('fallbackCode');
+          if (inp) { inp.value = fallback; syncSelectFromCode('fallbackLang', 'fallbackCode', true); }
+        }
+        const cross = getCookie('ws_cross_lang');
+        if (cross) {
+          const inp = document.getElementById('crossCode');
+          if (inp) { inp.value = cross; syncSelectFromCode('crossLang', 'crossCode', true); }
+        }
+        const usePivot = getCookie('ws_use_pivot');
+        if (usePivot !== null) {
+          const sw = document.getElementById('usePivotSwitch');
+          if (sw) sw.checked = (usePivot === '1');
+        }
+        const ocrLang = getCookie('ws_ocr_lang');
+        if (ocrLang) {
+          const ocrSel = document.getElementById('ocrLang');
+          if (ocrSel) ocrSel.value = ocrLang;
+        }
 
-      // Restore Theme
-      const savedTheme = getCookie('ws_theme') || 'light';
-      applyTheme(savedTheme);
+        // Restore exact 5 extra reader slots if saved, or fall back to ws_compared_langs
+        let restoredSlots = null;
+        const rawSlots = getCookie('ws_extra_slots');
+        if (rawSlots) {
+          try {
+            const parsed = JSON.parse(rawSlots);
+            if (Array.isArray(parsed)) restoredSlots = parsed;
+          } catch (e) {}
+        }
+        if (!restoredSlots) {
+          const compared = getCookie('ws_compared_langs');
+          if (compared) {
+            restoredSlots = compared.split(',').map(x => x.trim()).filter(Boolean).slice(0, 5);
+          }
+        }
+        if (restoredSlots) {
+          const nonEmpty = [];
+          for (let i = 0; i < 5; i++) {
+            const val = (restoredSlots[i] || '').trim().toLowerCase();
+            const slot = document.getElementById(`extraLang${i + 1}`);
+            if (slot) slot.value = val;
+            if (val && !nonEmpty.includes(val)) nonEmpty.push(val);
+          }
+          const hidden = document.getElementById('customComparedLangs');
+          if (hidden) hidden.value = nonEmpty.join(',');
+        }
+
+        // Restore Theme
+        const savedTheme = getCookie('ws_theme') || 'light';
+        applyTheme(savedTheme, true);
+      } finally {
+        _isRestoringSettings = false;
+      }
     }
 
     // Light / Night Theme Toggle
-    function applyTheme(theme) {
+    function applyTheme(theme, skipSave = false) {
       const htmlEl = document.documentElement;
       const icon = document.getElementById('themeIcon');
       const text = document.getElementById('themeText');
@@ -2234,12 +2297,12 @@ Reinforcement learning, Generative adversarial network, Transformer`;
         htmlEl.setAttribute('data-theme', 'dracula');
         if (icon) icon.className = 'bi bi-moon-stars-fill text-warning';
         if (text) text.innerText = 'Night';
-        setCookie('ws_theme', 'dracula');
+        if (!skipSave) setCookie('ws_theme', 'dracula');
       } else {
         htmlEl.removeAttribute('data-theme');
         if (icon) icon.className = 'bi bi-sun-fill text-warning';
         if (text) text.innerText = 'Light';
-        setCookie('ws_theme', 'light');
+        if (!skipSave) setCookie('ws_theme', 'light');
       }
     }
 
@@ -2334,6 +2397,7 @@ Reinforcement learning, Generative adversarial network, Transformer`;
       populateLanguageDropdowns();
       loadSettingsFromCookies();
     });
+    window.addEventListener('beforeunload', saveSettingsToCookies);
 
     // Ctrl + Enter shortcut to trigger mapping
     window.addEventListener('keydown', (e) => {
