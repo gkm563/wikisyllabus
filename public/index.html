@@ -803,88 +803,72 @@
         </div>
       </div>
 
-      <!-- Simple Language Selection & Action -->
+      <!-- Multilingual Selection, Wiki Codes & +5 Reader Languages -->
+      <datalist id="wikiLangCodes"></datalist>
       <div class="row g-3 align-items-end mt-3 pt-3 border-top">
         <div class="col-lg-3 col-md-6">
-          <label for="targetLang" class="form-label fw-semibold text-dark small mb-1">
-            <i class="bi bi-translate text-primary me-1"></i> Primary Language:
+          <label for="targetLang" class="form-label fw-semibold text-dark small mb-1 d-flex justify-content-between">
+            <span><i class="bi bi-translate text-primary me-1"></i> Primary Language:</span>
+            <span class="text-muted fw-normal" style="font-size: 0.72rem;">Wiki Code Priority</span>
           </label>
-          <select id="targetLang" class="form-select" onchange="saveSettingsToCookies()">
-            <optgroup label="Indian Languages (Indic)">
-              <option value="hi" selected>Hindi (हिन्दी)</option>
-              <option value="bn">Bengali (বাংলা)</option>
-              <option value="mr">Marathi (मराठी)</option>
-              <option value="te">Telugu (తెలుగు)</option>
-              <option value="ta">Tamil (தமிழ்)</option>
-              <option value="gu">Gujarati (ગુજરાતી)</option>
-              <option value="kn">Kannada (ಕನ್ನಡ)</option>
-              <option value="ml">Malayalam (മലയാളം)</option>
-              <option value="pa">Punjabi (ਪੰਜਾਬੀ)</option>
-              <option value="ur">Urdu (اردو)</option>
-              <option value="or">Odia (ଓଡ଼ିଆ)</option>
-              <option value="as">Assamese (অসমীয়া)</option>
-              <option value="sa">Sanskrit (संस्कृतम्)</option>
-            </optgroup>
-            <optgroup label="International Languages">
-              <option value="en">English</option>
-              <option value="es">Spanish (Español)</option>
-              <option value="fr">French (Français)</option>
-              <option value="de">German (Deutsch)</option>
-              <option value="ru">Russian (Русский)</option>
-              <option value="ar">Arabic (العربية)</option>
-              <option value="zh">Chinese (中文)</option>
-              <option value="ja">Japanese (日本語)</option>
-            </optgroup>
-          </select>
+          <div class="input-group">
+            <select id="targetLang" class="form-select" onchange="syncCodeFromSelect('targetLang', 'targetCode')"></select>
+            <input type="text" id="targetCode" class="form-control text-center fw-bold text-primary" style="max-width: 76px;" value="hi" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('targetLang', 'targetCode')" title="Enter any Wikipedia language code (e.g. hi, awa, sa, pt, bho)">
+          </div>
         </div>
 
         <div class="col-lg-3 col-md-6">
-          <label for="fallbackLang" class="form-label fw-semibold text-dark small mb-1">
-            <i class="bi bi-arrow-repeat text-warning me-1"></i> Alternative Language:
+          <label for="fallbackLang" class="form-label fw-semibold text-dark small mb-1 d-flex justify-content-between">
+            <span><i class="bi bi-arrow-repeat text-warning me-1"></i> Alternative Language:</span>
+            <span class="text-muted fw-normal" style="font-size: 0.72rem;">Wiki Code</span>
           </label>
-          <select id="fallbackLang" class="form-select" onchange="saveSettingsToCookies()">
-            <option value="en" selected>English</option>
-            <option value="hi">Hindi (हिन्दी)</option>
-            <option value="bn">Bengali (বাংলা)</option>
-            <option value="mr">Marathi (मराठी)</option>
-            <option value="ta">Tamil (தமிழ்)</option>
-            <option value="te">Telugu (తెలుగు)</option>
-            <option value="es">Spanish (Español)</option>
-            <option value="fr">French (Français)</option>
-            <option value="de">German (Deutsch)</option>
-          </select>
+          <div class="input-group">
+            <select id="fallbackLang" class="form-select" onchange="syncCodeFromSelect('fallbackLang', 'fallbackCode')"></select>
+            <input type="text" id="fallbackCode" class="form-control text-center fw-bold" style="max-width: 76px;" value="en" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('fallbackLang', 'fallbackCode')" title="Enter any Wikipedia language code (e.g. en, sa, pt)">
+          </div>
         </div>
 
         <div class="col-lg-3 col-md-6">
-          <label for="crossLang" class="form-label fw-semibold text-dark small mb-1">
-            <i class="bi bi-patch-check-fill text-info me-1"></i> Cross-Check Language:
+          <label for="crossLang" class="form-label fw-semibold text-dark small mb-1 d-flex justify-content-between">
+            <span><i class="bi bi-patch-check-fill text-info me-1"></i> Cross-Check Language:</span>
+            <span class="text-muted fw-normal" style="font-size: 0.72rem;">Wiki Code</span>
           </label>
-          <select id="crossLang" class="form-select" onchange="saveSettingsToCookies()">
-            <optgroup label="Compare with Global Editions">
-              <option value="es" selected>Spanish (Español)</option>
-              <option value="en">English</option>
-              <option value="fr">French (Français)</option>
-              <option value="de">German (Deutsch)</option>
-              <option value="ru">Russian (Русский)</option>
-              <option value="zh">Chinese (中文)</option>
-              <option value="ja">Japanese (日本語)</option>
-              <option value="ar">Arabic (العربية)</option>
-            </optgroup>
-            <optgroup label="Compare with Regional Editions">
-              <option value="hi">Hindi (हिन्दी)</option>
-              <option value="bn">Bengali (বাংলা)</option>
-              <option value="mr">Marathi (मराठी)</option>
-              <option value="ta">Tamil (தமிழ்)</option>
-              <option value="te">Telugu (తెలుగు)</option>
-              <option value="sa">Sanskrit (संस्कृतम्)</option>
-            </optgroup>
-          </select>
+          <div class="input-group">
+            <select id="crossLang" class="form-select" onchange="syncCodeFromSelect('crossLang', 'crossCode')"></select>
+            <input type="text" id="crossCode" class="form-control text-center fw-bold" style="max-width: 76px;" value="es" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('crossLang', 'crossCode')" title="Enter any Wikipedia language code (e.g. es, fr, de, sa)">
+          </div>
         </div>
 
         <div class="col-lg-3 col-md-6">
           <button id="processBtn" class="btn btn-action-primary w-100" onclick="processSyllabus()">
             <i class="bi bi-lightning-charge-fill me-1"></i> Map Syllabus
           </button>
+        </div>
+      </div>
+
+      <!-- +5 Additional Reader Fallback & Cross-Check Languages -->
+      <div class="mt-3 pt-2 border-top">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <span class="small fw-semibold text-dark">
+            <i class="bi bi-plus-circle-fill text-success me-1"></i> +5 Alternate Reader Languages <span class="text-muted fw-normal">(Optional fallback &amp; cross-check wiki codes, e.g. <code>sa</code>, <code>awa</code>, <code>bho</code>, <code>pt</code>, <code>fr</code>):</span>
+          </span>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="form-check form-switch mb-0 small" title="Automatically translate non-English/regional syllabi via Wikimedia MinT to English for higher Wikidata accuracy">
+              <input class="form-check-input" type="checkbox" id="usePivotSwitch" checked onchange="saveSettingsToCookies()">
+              <label class="form-check-label small text-muted fw-medium" for="usePivotSwitch">MinT English Pivot</label>
+            </div>
+            <select id="extraLangPicker" class="form-select form-select-sm w-auto" onchange="addExtraLangFromPicker(this)" title="Pick an unnotified or global language to add into the 5 slots">
+              <option value="">+ Pick language...</option>
+            </select>
+          </div>
+        </div>
+        <div class="row g-2 align-items-center">
+          <div class="col"><input type="text" id="extraLang1" class="form-control form-control-sm text-center fw-semibold extra-lang-input" placeholder="1: e.g. sa" list="wikiLangCodes" oninput="syncExtraLangsCookie()" title="Extra Reader Language #1 (Wiki Code)"></div>
+          <div class="col"><input type="text" id="extraLang2" class="form-control form-control-sm text-center fw-semibold extra-lang-input" placeholder="2: e.g. awa" list="wikiLangCodes" oninput="syncExtraLangsCookie()" title="Extra Reader Language #2 (Wiki Code)"></div>
+          <div class="col"><input type="text" id="extraLang3" class="form-control form-control-sm text-center fw-semibold extra-lang-input" placeholder="3: e.g. bho" list="wikiLangCodes" oninput="syncExtraLangsCookie()" title="Extra Reader Language #3 (Wiki Code)"></div>
+          <div class="col"><input type="text" id="extraLang4" class="form-control form-control-sm text-center fw-semibold extra-lang-input" placeholder="4: e.g. pt" list="wikiLangCodes" oninput="syncExtraLangsCookie()" title="Extra Reader Language #4 (Wiki Code)"></div>
+          <div class="col"><input type="text" id="extraLang5" class="form-control form-control-sm text-center fw-semibold extra-lang-input" placeholder="5: e.g. fr" list="wikiLangCodes" oninput="syncExtraLangsCookie()" title="Extra Reader Language #5 (Wiki Code)"></div>
+          <input type="hidden" id="customComparedLangs" value="">
         </div>
       </div>
     </div>
@@ -1316,6 +1300,7 @@ Reinforcement learning, Generative adversarial network, Transformer`;
         return;
       }
 
+      syncExtraLangsCookie();
       const targetLang = (document.getElementById('targetCode')?.value || document.getElementById('targetLang').value || 'hi').trim().toLowerCase();
       const fallbackLang = (document.getElementById('fallbackCode')?.value || document.getElementById('fallbackLang').value || 'en').trim().toLowerCase();
       const crossLang = (document.getElementById('crossCode')?.value || document.getElementById('crossLang')?.value || 'es').trim().toLowerCase();
@@ -1582,11 +1567,144 @@ Reinforcement learning, Generative adversarial network, Transformer`;
       });
     }
 
+    // Comprehensive Catalog of Scheduled, Unnotified/Regional & Global Wikipedia Languages
+    const WIKI_LANGUAGE_GROUPS = [
+      {
+        label: 'Indian Scheduled & Classical Languages',
+        langs: [
+          ['hi', 'Hindi (हिन्दी)'], ['sa', 'Sanskrit (संस्कृतम्)'], ['bn', 'Bengali (বাংলা)'],
+          ['mr', 'Marathi (मराठी)'], ['te', 'Telugu (తెలుగు)'], ['ta', 'Tamil (தமிழ்)'],
+          ['gu', 'Gujarati (ગુજરાતી)'], ['kn', 'Kannada (ಕನ್ನಡ)'], ['ml', 'Malayalam (മലയാളം)'],
+          ['pa', 'Punjabi (ਪੰਜਾਬੀ)'], ['ur', 'Urdu (اردو)'], ['or', 'Odia (ଓଡ଼ିଆ)'],
+          ['as', 'Assamese (অসমীয়া)'], ['mai', 'Maithili (मैथिली)'], ['sat', 'Santali (ᱥᱟᱱᱛᱟᱲᱤ)'],
+          ['ks', 'Kashmiri (کٲشُر)'], ['sd', 'Sindhi (سنڌي)'], ['doi', 'Dogri (डोगरी)'],
+          ['brx', 'Bodo (बड़ो)'], ['gom', 'Konkani (कोंकणी)'], ['mni', 'Meitei / Manipuri'],
+          ['ne', 'Nepali (नेपाली)']
+        ]
+      },
+      {
+        label: 'Unnotified & Regional Indian Languages',
+        langs: [
+          ['awa', 'Awadhi (अवधी)'], ['bho', 'Bhojpuri (भोजपुरी)'], ['mag', 'Magahi (मगही)'],
+          ['anp', 'Angika (अंगिका)'], ['bpy', 'Bishnupriya Manipuri'], ['new', 'Newari (नेपाल भाषा)'],
+          ['tcy', 'Tulu (ತುಳು)'], ['dty', 'Doteli (डोटेली)'], ['pnb', 'Western Punjabi'],
+          ['pi', 'Pali (पाळि)'], ['bh', 'Bihari'], ['si', 'Sinhala (සිංහල)'],
+          ['syl', 'Sylheti'], ['lus', 'Mizo']
+        ]
+      },
+      {
+        label: 'Global & International Languages (incl. Brazil & Latin America)',
+        langs: [
+          ['en', 'English'], ['simple', 'Simple English'], ['pt', 'Portuguese / Brazil (Português)'],
+          ['es', 'Spanish (Español)'], ['fr', 'French (Français)'], ['de', 'German (Deutsch)'],
+          ['it', 'Italian (Italiano)'], ['ru', 'Russian (Русский)'], ['zh', 'Chinese (中文)'],
+          ['ja', 'Japanese (日本語)'], ['ar', 'Arabic (العربية)'], ['fa', 'Persian (فارسی)'],
+          ['ko', 'Korean (한국어)'], ['id', 'Indonesian (Bahasa Indonesia)'], ['ms', 'Malay (Bahasa Melayu)'],
+          ['tr', 'Turkish (Türkçe)'], ['vi', 'Vietnamese (Tiếng Việt)'], ['nl', 'Dutch (Nederlands)'],
+          ['pl', 'Polish (Polski)'], ['uk', 'Ukrainian (Українська)'], ['sv', 'Swedish (Svenska)'],
+          ['he', 'Hebrew (עברית)'], ['el', 'Greek (Ελληνικά)'], ['th', 'Thai (ไทย)'],
+          ['my', 'Burmese (မြန်မာ)'], ['sw', 'Swahili (Kiswahili)'], ['la', 'Latin (Latina)'],
+          ['eo', 'Esperanto']
+        ]
+      }
+    ];
+
+    function populateLanguageDropdowns() {
+      const datalist = document.getElementById('wikiLangCodes');
+      if (datalist) {
+        datalist.innerHTML = '';
+        WIKI_LANGUAGE_GROUPS.forEach(grp => {
+          grp.langs.forEach(([code, name]) => {
+            const opt = document.createElement('option');
+            opt.value = code;
+            opt.label = `${name} (${code})`;
+            datalist.appendChild(opt);
+          });
+        });
+      }
+
+      const selectConfigs = [
+        { id: 'targetLang', def: 'hi' },
+        { id: 'fallbackLang', def: 'en' },
+        { id: 'crossLang', def: 'es' },
+        { id: 'extraLangPicker', def: '', isPicker: true }
+      ];
+
+      selectConfigs.forEach(cfg => {
+        const sel = document.getElementById(cfg.id);
+        if (!sel) return;
+        sel.innerHTML = '';
+        if (cfg.isPicker) {
+          const placeholder = document.createElement('option');
+          placeholder.value = '';
+          placeholder.textContent = '+ Pick unnotified / global language...';
+          sel.appendChild(placeholder);
+        }
+        WIKI_LANGUAGE_GROUPS.forEach(grp => {
+          const og = document.createElement('optgroup');
+          og.label = grp.label;
+          grp.langs.forEach(([code, name]) => {
+            const opt = document.createElement('option');
+            opt.value = code;
+            opt.textContent = `${name} [${code}]`;
+            if (!cfg.isPicker && code === cfg.def) opt.selected = true;
+            og.appendChild(opt);
+          });
+          sel.appendChild(og);
+        });
+        if (!cfg.isPicker) {
+          const customOpt = document.createElement('option');
+          customOpt.value = '';
+          customOpt.textContent = 'Custom Wiki Code →';
+          sel.appendChild(customOpt);
+        }
+      });
+    }
+
+    function syncExtraLangsCookie() {
+      const vals = [];
+      for (let i = 1; i <= 5; i++) {
+        const v = (document.getElementById(`extraLang${i}`)?.value || '').trim().toLowerCase();
+        if (v && !vals.includes(v)) vals.push(v);
+      }
+      const hidden = document.getElementById('customComparedLangs');
+      if (hidden) hidden.value = vals.join(',');
+      saveSettingsToCookies();
+    }
+
+    function addExtraLangFromPicker(sel) {
+      const code = (sel?.value || '').trim().toLowerCase();
+      if (!code) return;
+      for (let i = 1; i <= 5; i++) {
+        const inp = document.getElementById(`extraLang${i}`);
+        if (inp && inp.value.trim().toLowerCase() === code) {
+          sel.value = '';
+          return;
+        }
+      }
+      for (let i = 1; i <= 5; i++) {
+        const inp = document.getElementById(`extraLang${i}`);
+        if (inp && !inp.value.trim()) {
+          inp.value = code;
+          syncExtraLangsCookie();
+          sel.value = '';
+          return;
+        }
+      }
+      // Overwrite slot 5 if all 5 are filled
+      const last = document.getElementById('extraLang5');
+      if (last) {
+        last.value = code;
+        syncExtraLangsCookie();
+      }
+      sel.value = '';
+    }
+
     // Language Code Sync Functions
     function syncCodeFromSelect(selectId, inputId) {
       const sel = document.getElementById(selectId);
       const inp = document.getElementById(inputId);
-      if (sel && inp) {
+      if (sel && inp && sel.value) {
         inp.value = sel.value;
         saveSettingsToCookies();
       }
@@ -1599,7 +1717,7 @@ Reinforcement learning, Generative adversarial network, Transformer`;
         const val = inp.value.trim().toLowerCase();
         let matched = false;
         for (let i = 0; i < sel.options.length; i++) {
-          if (sel.options[i].value.toLowerCase() === val) {
+          if (sel.options[i].value.toLowerCase() === val && val !== '') {
             sel.selectedIndex = i;
             matched = true;
             break;
@@ -1635,9 +1753,9 @@ Reinforcement learning, Generative adversarial network, Transformer`;
     }
 
     function saveSettingsToCookies() {
-      const target = document.getElementById('targetCode')?.value || document.getElementById('targetLang')?.value || 'hi';
-      const fallback = document.getElementById('fallbackCode')?.value || document.getElementById('fallbackLang')?.value || 'en';
-      const cross = document.getElementById('crossCode')?.value || document.getElementById('crossLang')?.value || 'es';
+      const target = document.getElementById('targetCode')?.value.trim().toLowerCase() || document.getElementById('targetLang')?.value || 'hi';
+      const fallback = document.getElementById('fallbackCode')?.value.trim().toLowerCase() || document.getElementById('fallbackLang')?.value || 'en';
+      const cross = document.getElementById('crossCode')?.value.trim().toLowerCase() || document.getElementById('crossLang')?.value || 'es';
       const usePivot = document.getElementById('usePivotSwitch')?.checked ? '1' : '0';
       const compared = document.getElementById('customComparedLangs')?.value || '';
 
@@ -1651,23 +1769,17 @@ Reinforcement learning, Generative adversarial network, Transformer`;
     function loadSettingsFromCookies() {
       const target = getCookie('ws_target_lang');
       if (target) {
-        const sel = document.getElementById('targetLang');
         const inp = document.getElementById('targetCode');
-        if (sel) sel.value = target;
         if (inp) { inp.value = target; syncSelectFromCode('targetLang', 'targetCode'); }
       }
       const fallback = getCookie('ws_fallback_lang');
       if (fallback) {
-        const sel = document.getElementById('fallbackLang');
         const inp = document.getElementById('fallbackCode');
-        if (sel) sel.value = fallback;
         if (inp) { inp.value = fallback; syncSelectFromCode('fallbackLang', 'fallbackCode'); }
       }
       const cross = getCookie('ws_cross_lang');
       if (cross) {
-        const sel = document.getElementById('crossLang');
         const inp = document.getElementById('crossCode');
-        if (sel) sel.value = cross;
         if (inp) { inp.value = cross; syncSelectFromCode('crossLang', 'crossCode'); }
       }
       const usePivot = getCookie('ws_use_pivot');
@@ -1677,8 +1789,13 @@ Reinforcement learning, Generative adversarial network, Transformer`;
       }
       const compared = getCookie('ws_compared_langs');
       if (compared) {
-        const inp = document.getElementById('customComparedLangs');
-        if (inp) inp.value = compared;
+        const parts = compared.split(',').map(x => x.trim()).filter(Boolean).slice(0, 5);
+        parts.forEach((code, idx) => {
+          const slot = document.getElementById(`extraLang${idx + 1}`);
+          if (slot) slot.value = code;
+        });
+        const hidden = document.getElementById('customComparedLangs');
+        if (hidden) hidden.value = parts.join(',');
       }
 
       // Restore Theme
@@ -1778,7 +1895,10 @@ Reinforcement learning, Generative adversarial network, Transformer`;
       a.click();
     }
 
-    window.addEventListener('DOMContentLoaded', loadSettingsFromCookies);
+    window.addEventListener('DOMContentLoaded', () => {
+      populateLanguageDropdowns();
+      loadSettingsFromCookies();
+    });
 
     // Ctrl + Enter shortcut to trigger mapping
     window.addEventListener('keydown', (e) => {

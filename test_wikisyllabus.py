@@ -152,6 +152,32 @@ class TestWikiSyllabus(unittest.TestCase):
         self.assertEqual(res["active_lang"], "sa")
         self.assertEqual(res["target_lang_name"], "Sanskrit")
 
+    def test_extra_5_reader_languages_and_unnotified_codes(self):
+        # Concept unavailable in target/fallback/cross, available in 4th extra reader language (bho)
+        mock_sitelinks = {
+            "bhowiki": {"title": "प्रकाश संश्लेषण"},
+            "enwiki": {"title": "Photosynthesis"},
+        }
+        res = self.sitelinks.resolve(
+            mock_sitelinks,
+            target_lang="awa",
+            fallback_lang="sa",
+            cross_lang="mai",
+            compared_langs=["mag", "anp", "tcy", "bho", "pt"],
+        )
+        self.assertEqual(res["active_lang"], "bho")
+        self.assertEqual(res["status"], "FALLBACK_MATCH")
+        self.assertEqual(res["status_text"], "Available in Bhojpuri")
+        self.assertIn("awa", self.sitelinks.LANGUAGE_NAMES)
+        self.assertIn("anp", self.sitelinks.LANGUAGE_NAMES)
+        self.assertIn("tcy", self.sitelinks.LANGUAGE_NAMES)
+
+        # Verify wiki code inputs and 5 extra reader slots exist in frontend HTML
+        with open("static/index.html", encoding="utf-8") as f:
+            html = f.read()
+        for elem_id in ("targetCode", "fallbackCode", "crossCode", "extraLang1", "extraLang5", "wikiLangCodes"):
+            self.assertIn(f'id="{elem_id}"', html)
+
     def test_parser_strips_parentheticals_and_table_noise(self):
         raw = """
         Unit 1: Electrostatics

@@ -21,7 +21,9 @@ class WikidataResolver:
 
     NON_LATIN_LANGS = {
         "hi", "mr", "bn", "ta", "te", "kn", "ml", "gu", "pa", "or", "as",
-        "ur", "sa", "awa", "bho", "mai", "ne", "si", "sd", "ks", "kok",
+        "ur", "sa", "awa", "bho", "mai", "mag", "anp", "bpy", "new", "sat",
+        "doi", "brx", "mni", "tcy", "dty", "pnb", "pi", "bh", "ne", "si",
+        "sd", "ks", "kok", "gom",
         "ar", "fa", "ps", "he", "yi", "ru", "uk", "be", "bg", "sr", "mk",
         "kk", "ky", "tg", "mn", "el", "hy", "ka", "zh", "wuu", "yue", "ja",
         "ko", "th", "lo", "km", "my", "am", "ti", "bo", "dv",

@@ -105,6 +105,8 @@ class SitelinkResolver:
         "bho": "Bhojpuri",
         "mai": "Maithili",
         "mag": "Magahi",
+        "anp": "Angika",
+        "bpy": "Bishnupriya Manipuri",
         "new": "Newari",
         "gom": "Goan Konkani",
         "sat": "Santali",
@@ -112,6 +114,15 @@ class SitelinkResolver:
         "sd": "Sindhi",
         "doi": "Dogri",
         "brx": "Bodo",
+        "mni": "Meitei (Manipuri)",
+        "tcy": "Tulu",
+        "dty": "Doteli",
+        "pnb": "Western Punjabi",
+        "pi": "Pali",
+        "bh": "Bihari",
+        "syl": "Sylheti",
+        "lus": "Mizo",
+        "pt-br": "Portuguese (Brazil)",
         "ast": "Asturian",
         "an": "Aragonese",
         "oc": "Occitan",
@@ -218,46 +229,70 @@ class SitelinkResolver:
             result["status_text"] = f"Available in {cross_name}"
             result["quality"] = self._get_quality_info(sitelinks[cross_site])
 
-        # Priority 4: English (Universal Fallback)
-        elif target_lang != "en" and fallback_lang != "en" and cross_lang != "en" and "enwiki" in sitelinks and sitelinks["enwiki"].get("title"):
-            result["status"] = "FALLBACK_MATCH"
-            result["active_lang"] = "en"
-            result["article_title"] = sitelinks["enwiki"].get("title")
-            result["is_fallback"] = True
-            result["badge_class"] = "badge-primary"
-            result["status_text"] = "Available in English"
-            result["quality"] = self._get_quality_info(sitelinks["enwiki"])
-
-        # Priority 5: Simple English
-        elif "simplewiki" in sitelinks and sitelinks["simplewiki"].get("title"):
-            result["status"] = "FALLBACK_MATCH"
-            result["active_lang"] = "simple"
-            result["article_title"] = sitelinks["simplewiki"].get("title")
-            result["is_fallback"] = True
-            result["badge_class"] = "badge-primary"
-            result["status_text"] = "Available in Simple English"
-            result["quality"] = self._get_quality_info(sitelinks["simplewiki"])
-
-        # Priority 6: ANY other language Wikipedia where this concept has an article
+        # Priority 4: User's 4-5 Additional Alternate Reader Languages
         else:
-            excluded_sites = {
-                "commonswiki", "metawiki", "specieswiki", "wikidatawiki",
-                "sourceswiki", "incubatorwiki", "outreachwiki"
-            }
-            for site_key, site_val in sitelinks.items():
-                if site_key.endswith("wiki") and site_key not in excluded_sites:
-                    lang_code = site_key[:-4]
-                    title = site_val.get("title")
-                    if lang_code and title:
-                        lang_name = self.LANGUAGE_NAMES.get(lang_code, lang_code.upper())
+            extra_matched = False
+            if compared_langs:
+                for extra_code in compared_langs:
+                    clean_code = (extra_code or "").strip().lower()
+                    if not clean_code:
+                        continue
+                    wiki_prefix = clean_code.split("-")[0] if "-" in clean_code else clean_code
+                    extra_site = f"{wiki_prefix}wiki"
+                    if extra_site in sitelinks and sitelinks[extra_site].get("title"):
+                        extra_name = self.LANGUAGE_NAMES.get(
+                            clean_code, self.LANGUAGE_NAMES.get(wiki_prefix, clean_code.upper())
+                        )
                         result["status"] = "FALLBACK_MATCH"
-                        result["active_lang"] = lang_code
-                        result["article_title"] = title
+                        result["active_lang"] = wiki_prefix
+                        result["article_title"] = sitelinks[extra_site].get("title")
                         result["is_fallback"] = True
-                        result["badge_class"] = "badge-info"
-                        result["status_text"] = f"Available in {lang_name}"
-                        result["quality"] = self._get_quality_info(site_val)
+                        result["badge_class"] = "badge-primary"
+                        result["status_text"] = f"Available in {extra_name}"
+                        result["quality"] = self._get_quality_info(sitelinks[extra_site])
+                        extra_matched = True
                         break
+
+            # Priority 5: English (Universal Fallback)
+            if not extra_matched and target_lang != "en" and fallback_lang != "en" and cross_lang != "en" and "enwiki" in sitelinks and sitelinks["enwiki"].get("title"):
+                result["status"] = "FALLBACK_MATCH"
+                result["active_lang"] = "en"
+                result["article_title"] = sitelinks["enwiki"].get("title")
+                result["is_fallback"] = True
+                result["badge_class"] = "badge-primary"
+                result["status_text"] = "Available in English"
+                result["quality"] = self._get_quality_info(sitelinks["enwiki"])
+
+            # Priority 6: Simple English
+            elif not extra_matched and "simplewiki" in sitelinks and sitelinks["simplewiki"].get("title"):
+                result["status"] = "FALLBACK_MATCH"
+                result["active_lang"] = "simple"
+                result["article_title"] = sitelinks["simplewiki"].get("title")
+                result["is_fallback"] = True
+                result["badge_class"] = "badge-primary"
+                result["status_text"] = "Available in Simple English"
+                result["quality"] = self._get_quality_info(sitelinks["simplewiki"])
+
+            # Priority 7: ANY other language Wikipedia where this concept has an article
+            elif not extra_matched:
+                excluded_sites = {
+                    "commonswiki", "metawiki", "specieswiki", "wikidatawiki",
+                    "sourceswiki", "incubatorwiki", "outreachwiki"
+                }
+                for site_key, site_val in sitelinks.items():
+                    if site_key.endswith("wiki") and site_key not in excluded_sites:
+                        lang_code = site_key[:-4]
+                        title = site_val.get("title")
+                        if lang_code and title:
+                            lang_name = self.LANGUAGE_NAMES.get(lang_code, lang_code.upper())
+                            result["status"] = "FALLBACK_MATCH"
+                            result["active_lang"] = lang_code
+                            result["article_title"] = title
+                            result["is_fallback"] = True
+                            result["badge_class"] = "badge-info"
+                            result["status_text"] = f"Available in {lang_name}"
+                            result["quality"] = self._get_quality_info(site_val)
+                            break
 
         # Assemble Comparative List of 5 Other Wikipedias with Quality Ratings
         result["compared_wikis"] = self._assemble_compared_wikis(
