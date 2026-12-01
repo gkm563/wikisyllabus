@@ -226,9 +226,28 @@
     .form-control, .form-select {
       border-radius: 10px;
       border: 1.5px solid #cbd5e1;
-      font-size: 0.94rem;
-      padding: 9px 13px;
+      font-size: 0.92rem;
+      padding: 8px 12px;
       transition: all 0.2s ease;
+    }
+
+    .form-select {
+      padding-right: 2rem !important;
+      height: 40px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .form-select-sm {
+      height: 32px;
+      font-size: 0.84rem !important;
+      padding: 4px 1.85rem 4px 10px !important;
+    }
+
+    .input-group > .form-select,
+    .input-group > .wiki-code-box {
+      height: 40px;
     }
 
     .wiki-code-box {
@@ -684,6 +703,17 @@
     [data-theme="dracula"] .wiki-code-box {
       color: #8be9fd !important;
     }
+    [data-theme="dracula"] .brand-title {
+      color: #f8f8f2 !important;
+    }
+    [data-theme="dracula"] .btn-outline-dark {
+      color: #f8f8f2 !important;
+      border-color: #6272a4 !important;
+    }
+    [data-theme="dracula"] .btn-outline-dark:hover {
+      background-color: #44475a !important;
+      color: #ffffff !important;
+    }
     [data-theme="dracula"] .text-dark,
     [data-theme="dracula"] h1, [data-theme="dracula"] h2, [data-theme="dracula"] h3,
     [data-theme="dracula"] h4, [data-theme="dracula"] h5, [data-theme="dracula"] h6 {
@@ -1093,35 +1123,35 @@
       <datalist id="wikiLangCodes"></datalist>
       <div class="row g-3 align-items-end mt-3 pt-3 border-top">
         <div class="col-lg-3 col-md-6">
-          <label for="targetLang" class="form-label fw-semibold text-dark small mb-1 d-flex justify-content-between">
+          <label for="targetLang" class="form-label fw-semibold text-dark small mb-1 d-flex justify-content-between align-items-center text-nowrap gap-1">
             <span><i class="bi bi-translate text-primary me-1"></i> Primary Language:</span>
-            <span class="text-muted fw-normal" style="font-size: 0.72rem;">Wiki Code Priority</span>
+            <span class="text-muted fw-normal" style="font-size: 0.7rem;">Wiki Code</span>
           </label>
           <div class="input-group">
             <select id="targetLang" class="form-select" onchange="syncCodeFromSelect('targetLang', 'targetCode')"></select>
-            <input type="text" id="targetCode" class="form-control text-center wiki-code-box" style="max-width: 74px;" value="hi" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('targetLang', 'targetCode')" title="Enter any Wikipedia language code (e.g. hi, awa, sa, pt, bho)">
+            <input type="text" id="targetCode" class="form-control text-center wiki-code-box" style="max-width: 72px;" value="hi" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('targetLang', 'targetCode')" title="Enter any Wikipedia language code (e.g. hi, awa, sa, pt, bho)">
           </div>
         </div>
 
         <div class="col-lg-3 col-md-6">
-          <label for="fallbackLang" class="form-label fw-semibold text-dark small mb-1 d-flex justify-content-between">
+          <label for="fallbackLang" class="form-label fw-semibold text-dark small mb-1 d-flex justify-content-between align-items-center text-nowrap gap-1">
             <span><i class="bi bi-layers-fill text-warning me-1"></i> Alternative Language:</span>
-            <span class="text-muted fw-normal" style="font-size: 0.72rem;">Wiki Code</span>
+            <span class="text-muted fw-normal" style="font-size: 0.7rem;">Wiki Code</span>
           </label>
           <div class="input-group">
             <select id="fallbackLang" class="form-select" onchange="syncCodeFromSelect('fallbackLang', 'fallbackCode')"></select>
-            <input type="text" id="fallbackCode" class="form-control text-center wiki-code-box" style="max-width: 74px;" value="en" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('fallbackLang', 'fallbackCode')" title="Enter any Wikipedia language code (e.g. en, sa, pt)">
+            <input type="text" id="fallbackCode" class="form-control text-center wiki-code-box" style="max-width: 72px;" value="en" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('fallbackLang', 'fallbackCode')" title="Enter any Wikipedia language code (e.g. en, sa, pt)">
           </div>
         </div>
 
         <div class="col-lg-3 col-md-6">
-          <label for="crossLang" class="form-label fw-semibold text-dark small mb-1 d-flex justify-content-between">
-            <span><i class="bi bi-patch-check-fill text-primary me-1"></i> Cross-Check Language:</span>
-            <span class="text-muted fw-normal" style="font-size: 0.72rem;">Wiki Code</span>
+          <label for="crossLang" class="form-label fw-semibold text-dark small mb-1 d-flex justify-content-between align-items-center text-nowrap gap-1">
+            <span><i class="bi bi-patch-check-fill text-primary me-1"></i> Cross-Check:</span>
+            <span class="text-muted fw-normal" style="font-size: 0.7rem;">Wiki Code</span>
           </label>
           <div class="input-group">
             <select id="crossLang" class="form-select" onchange="syncCodeFromSelect('crossLang', 'crossCode')"></select>
-            <input type="text" id="crossCode" class="form-control text-center wiki-code-box" style="max-width: 74px;" value="es" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('crossLang', 'crossCode')" title="Enter any Wikipedia language code (e.g. es, fr, de, sa)">
+            <input type="text" id="crossCode" class="form-control text-center wiki-code-box" style="max-width: 72px;" value="es" placeholder="code" list="wikiLangCodes" oninput="syncSelectFromCode('crossLang', 'crossCode')" title="Enter any Wikipedia language code (e.g. es, fr, de, sa)">
           </div>
         </div>
 
