@@ -29,7 +29,9 @@ keywords = [
     "gautam-kumar-maurya-tools", "wikipedia-syllabus", "prayagraj-wiki-developer"
 ]
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+    "requests>=2.31.0"
+]
 
 [project.optional-dependencies]
 production = [
