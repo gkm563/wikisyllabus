@@ -665,94 +665,167 @@
       font-size: 0.88rem;
     }
   
-    /* Dracula Dark Mode Theme */
+    /* Night Mode Theme (Midnight Slate & Wikimedia Blue) */
     [data-theme="dracula"] {
-      --wm-bg: #282a36;
-      --wm-card-bg: #343746;
-      --wm-text: #f8f8f2;
-      --wm-muted: #959cb6;
-      --wm-border: #44475a;
-      --wm-blue: #bd93f9;
-      --wm-blue-hover: #ff79c6;
-      --wm-blue-light: #44475a;
+      --wm-bg: #070e1c;
+      --wm-card-bg: #0e1828;
+      --wm-text: #f1f5f9;
+      --wm-muted: #94a3b8;
+      --wm-border: #1e314d;
+      --wm-blue: #3b82f6;
+      --wm-blue-hover: #60a5fa;
+      --wm-blue-light: #132540;
     }
     [data-theme="dracula"] body {
-      background: #282a36 !important;
-      color: #f8f8f2 !important;
+      background: radial-gradient(circle at 18% 42%, #0c2242 0%, #07101f 52%, #050a14 100%) !important;
+      color: #f1f5f9 !important;
     }
-    [data-theme="dracula"] .ambient-bg-decor {
-      opacity: 0.25;
+    [data-theme="dracula"] .ambient-globe {
+      opacity: 0.34 !important;
+      color: #64748b !important;
+    }
+    [data-theme="dracula"] .ambient-tricolor-arcs {
+      opacity: 0.9 !important;
+    }
+    [data-theme="dracula"] .ambient-temple {
+      opacity: 0.2 !important;
+      color: #64748b !important;
     }
     [data-theme="dracula"] .top-navbar {
-      background: rgba(40, 42, 54, 0.96) !important;
-      border-bottom-color: #44475a !important;
+      background: rgba(9, 17, 30, 0.94) !important;
+      border-bottom-color: #1c2d45 !important;
+    }
+    [data-theme="dracula"] #themeToggleBtn {
+      background: #132136 !important;
+      border-color: #2b4263 !important;
+      color: #f8fafc !important;
+    }
+    [data-theme="dracula"] .brand-logo {
+      border-color: #253b59 !important;
     }
     [data-theme="dracula"] .clean-card,
     [data-theme="dracula"] .concept-card,
     [data-theme="dracula"] .unit-badge-header,
-    [data-theme="dracula"] .navbar,
+    [data-theme="dracula"] footer {
+      background: #0e1828 !important;
+      color: #f1f5f9 !important;
+      border-color: #1e314d !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5) !important;
+    }
+    [data-theme="dracula"] .unit-badge-header:hover {
+      background: #132238 !important;
+      border-color: #2b476e !important;
+    }
+    [data-theme="dracula"] .unit-chevron {
+      color: #60a5fa !important;
+    }
+    [data-theme="dracula"] .concept-card {
+      border-left: 5px solid #0b74de !important;
+    }
+    [data-theme="dracula"] .concept-card.fallback-match {
+      border-left-color: #f59e0b !important;
+    }
+    [data-theme="dracula"] .concept-card.missing-match {
+      border-left-color: #ef4444 !important;
+    }
     [data-theme="dracula"] .form-control,
     [data-theme="dracula"] .form-select,
-    [data-theme="dracula"] .input-group-text,
-    [data-theme="dracula"] .wiki-code-box,
-    [data-theme="dracula"] .extra-lang-input {
-      background-color: #343746 !important;
-      color: #f8f8f2 !important;
-      border-color: #44475a !important;
+    [data-theme="dracula"] .input-group-text {
+      background-color: #0b1322 !important;
+      color: #f1f5f9 !important;
+      border-color: #243854 !important;
+    }
+    [data-theme="dracula"] .form-select {
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23cbd5e1' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+    }
+    [data-theme="dracula"] .form-control::placeholder {
+      color: #64748b !important;
     }
     [data-theme="dracula"] .wiki-code-box {
-      color: #8be9fd !important;
+      background-color: #142f52 !important;
+      color: #60a5fa !important;
+      border-color: #244b7a !important;
+    }
+    [data-theme="dracula"] #fallbackCode,
+    [data-theme="dracula"] #crossCode {
+      background-color: #122033 !important;
+      color: #e2e8f0 !important;
+      border-color: #243854 !important;
+    }
+    [data-theme="dracula"] .extra-lang-input {
+      background-color: #111d30 !important;
+      color: #f1f5f9 !important;
+      border-color: #263a57 !important;
     }
     [data-theme="dracula"] .brand-title {
-      color: #f8f8f2 !important;
+      color: #ffffff !important;
+    }
+    [data-theme="dracula"] .btn-outline-primary {
+      background-color: #11243e !important;
+      border-color: #25548f !important;
+      color: #60a5fa !important;
+    }
+    [data-theme="dracula"] .btn-outline-primary:hover {
+      background-color: #183459 !important;
+      color: #93c5fd !important;
     }
     [data-theme="dracula"] .btn-outline-dark {
-      color: #f8f8f2 !important;
-      border-color: #6272a4 !important;
+      background-color: #131f32 !important;
+      color: #e2e8f0 !important;
+      border-color: #3b4f6e !important;
     }
     [data-theme="dracula"] .btn-outline-dark:hover {
-      background-color: #44475a !important;
+      background-color: #1e2f4a !important;
       color: #ffffff !important;
+    }
+    [data-theme="dracula"] .btn-outline-danger {
+      background-color: #2a1219 !important;
+      border-color: #dc2626 !important;
+      color: #f87171 !important;
     }
     [data-theme="dracula"] .text-dark,
     [data-theme="dracula"] h1, [data-theme="dracula"] h2, [data-theme="dracula"] h3,
     [data-theme="dracula"] h4, [data-theme="dracula"] h5, [data-theme="dracula"] h6 {
-      color: #f8f8f2 !important;
+      color: #f1f5f9 !important;
     }
     [data-theme="dracula"] .text-muted {
-      color: #959cb6 !important;
+      color: #94a3b8 !important;
     }
     [data-theme="dracula"] .bg-light {
-      background-color: #282a36 !important;
-      color: #f8f8f2 !important;
-      border-color: #44475a !important;
+      background-color: #152236 !important;
+      color: #cbd5e1 !important;
+      border-color: #283d5c !important;
+    }
+    [data-theme="dracula"] .border-top,
+    [data-theme="dracula"] .border-bottom {
+      border-color: #1e314d !important;
     }
     [data-theme="dracula"] .segmented-control {
-      background: #282a36 !important;
+      background: #131f32 !important;
+      border-color: #233550 !important;
+    }
+    [data-theme="dracula"] .segmented-btn {
+      color: #94a3b8 !important;
     }
     [data-theme="dracula"] .segmented-btn.active {
-      background: #44475a !important;
-      color: #50fa7b !important;
+      background: linear-gradient(180deg, #1b65b8 0%, #124c8f 100%) !important;
+      color: #ffffff !important;
+      border-color: #2b79cf !important;
     }
     [data-theme="dracula"] .cross-project-chip,
     [data-theme="dracula"] .comparison-chip {
-      background: #44475a !important;
-      color: #8be9fd !important;
-      border-color: #6272a4 !important;
+      background: #142238 !important;
+      color: #93c5fd !important;
+      border-color: #263f63 !important;
     }
     [data-theme="dracula"] .quality-highlight-banner {
-      background: #44475a !important;
-      border-color: #f1fa8c !important;
-      color: #f8f8f2 !important;
-    }
-    [data-theme="dracula"] .sample-pill {
-      background: #343746 !important;
-      color: #f8f8f2 !important;
-      border-color: #6272a4 !important;
+      background: #231e10 !important;
+      border-color: #b45309 !important;
+      color: #fef3c7 !important;
     }
     [data-theme="dracula"] .modern-dropzone {
-      border-color: #6272a4 !important;
-      background: #282a36 !important;
+      border-color: #2b4466 !important;
+      background: #0b1322 !important;
     }
     @keyframes samplePulse {
       0% { border-color: #006699; box-shadow: 0 0 0 0.25rem rgba(0, 102, 153, 0.35); }
@@ -974,9 +1047,9 @@
         </div>
       </div>
       <div class="d-flex align-items-center gap-2">
-        <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 fw-semibold" onclick="toggleTheme()" title="Toggle Dracula Dark Mode">
-          <i id="themeIcon" class="bi bi-moon-stars-fill text-warning"></i>
-          <span id="themeText">Dracula</span>
+        <button type="button" id="themeToggleBtn" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 fw-semibold" style="border-radius: 10px;" onclick="toggleTheme()" title="Switch Light / Night Mode">
+          <i id="themeIcon" class="bi bi-sun-fill text-warning"></i>
+          <span id="themeText">Light</span>
         </button>
       </div>
     </div>
@@ -2160,20 +2233,20 @@ Reinforcement learning, Generative adversarial network, Transformer`;
       applyTheme(savedTheme);
     }
 
-    // Dracula Theme Toggle
+    // Light / Night Theme Toggle
     function applyTheme(theme) {
       const htmlEl = document.documentElement;
       const icon = document.getElementById('themeIcon');
       const text = document.getElementById('themeText');
-      if (theme === 'dracula') {
+      if (theme === 'dracula' || theme === 'night') {
         htmlEl.setAttribute('data-theme', 'dracula');
-        if (icon) icon.className = 'bi bi-sun-fill text-warning';
-        if (text) text.innerText = 'Light';
+        if (icon) icon.className = 'bi bi-moon-stars-fill text-warning';
+        if (text) text.innerText = 'Night';
         setCookie('ws_theme', 'dracula');
       } else {
         htmlEl.removeAttribute('data-theme');
-        if (icon) icon.className = 'bi bi-moon-stars-fill text-warning';
-        if (text) text.innerText = 'Dracula';
+        if (icon) icon.className = 'bi bi-sun-fill text-warning';
+        if (text) text.innerText = 'Light';
         setCookie('ws_theme', 'light');
       }
     }
