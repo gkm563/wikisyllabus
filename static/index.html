@@ -692,15 +692,15 @@
       <div id="mode-text-container">
         <div class="d-flex justify-content-between align-items-center mb-2">
           <label for="syllabusText" class="form-label fw-semibold text-dark mb-0">
-            <i class="bi bi-pencil-square text-primary me-1"></i> Enter academic topics or paste your syllabus:
+            <i class="bi bi-pencil-square text-primary me-1"></i> Enter topics, paste your syllabus, or paste a syllabus webpage URL:
           </label>
           <button class="btn btn-sm btn-link text-muted text-decoration-none p-0" onclick="clearText()" title="Clear text">
             <i class="bi bi-x-circle me-1"></i>Clear
           </button>
         </div>
-        <textarea id="syllabusText" class="form-control mb-2" rows="7" placeholder="Paste your course syllabus, lecture outline, or list of academic topics here...&#10;&#10;Example format:&#10;Unit 1: Quantum Physics&#10;Wave-particle duality, De Broglie wavelength, Schrödinger equation, Uncertainty principle&#10;&#10;Unit 2: Classical Mechanics&#10;Newton's laws of motion, Conservation of momentum, Kinetic energy"></textarea>
+        <textarea id="syllabusText" class="form-control mb-2" rows="7" placeholder="Paste your course syllabus, list of topics, OR a webpage link (e.g. https://...) here...&#10;&#10;Example format:&#10;Unit 1: Quantum Physics&#10;Wave-particle duality, De Broglie wavelength, Schrödinger equation, Uncertainty principle&#10;&#10;Unit 2: Classical Mechanics&#10;Newton's laws of motion, Conservation of momentum, Kinetic energy"></textarea>
         <div class="d-flex justify-content-between align-items-center text-muted small flex-wrap gap-2 pt-1">
-          <span><i class="bi bi-check2-circle text-success me-1"></i>Supports units, chapters, comma-separated concepts, or raw syllabus outlines.</span>
+          <span><i class="bi bi-check2-circle text-success me-1"></i>Supports units, chapters, comma-separated concepts, or direct syllabus URLs (https://...).</span>
           <div class="d-inline-flex align-items-center gap-1 flex-wrap">
             <div class="btn-group btn-group-sm" role="group">
               <button type="button" class="btn btn-sm btn-outline-primary fw-semibold px-2 py-1" onclick="loadNextSample()" title="Click to fill or cycle through example templates">
@@ -1349,7 +1349,13 @@ Reinforcement learning, Generative adversarial network, Transformer`;
           })
         });
 
-        const data = await response.json();
+        const rawBody = await response.text();
+        let data;
+        try {
+          data = JSON.parse(rawBody);
+        } catch (parseErr) {
+          throw new Error(`Server returned an unexpected response (${response.status}). Please try a smaller syllabus or single unit.`);
+        }
 
         if (!response.ok || (data.success === false)) {
           throw new Error(data.error || `Server error (${response.status})`);
@@ -1402,6 +1408,22 @@ Reinforcement learning, Generative adversarial network, Transformer`;
 
       const container = document.getElementById('unitsContainer');
       container.innerHTML = '';
+
+      if (data.source_url || data.stats?.truncated_from) {
+        const noticeEl = document.createElement('div');
+        noticeEl.className = 'alert alert-info border-0 shadow-sm small mb-3 d-flex flex-column gap-1';
+        let noticeHtml = '';
+        if (data.source_url) {
+          const safeTitle = (data.source_title || data.source_url).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          const safeUrl = encodeURI(data.source_url);
+          noticeHtml += `<div><i class="bi bi-globe2 text-primary me-1"></i><strong>Extracted from URL:</strong> <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="text-decoration-none">${safeTitle}</a></div>`;
+        }
+        if (data.stats?.truncated_from) {
+          noticeHtml += `<div><i class="bi bi-lightning-charge text-warning me-1"></i>Showing top <strong>${total}</strong> of <strong>${data.stats.truncated_from}</strong> detected topics for fast mapping. Paste a specific subject or chapter for complete topic-by-topic results.</div>`;
+        }
+        noticeEl.innerHTML = noticeHtml;
+        container.appendChild(noticeEl);
+      }
 
       data.units.forEach((unit, uIdx) => {
         const unitEl = document.createElement('div');

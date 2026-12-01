@@ -152,5 +152,38 @@ class TestWikiSyllabus(unittest.TestCase):
         self.assertEqual(res["active_lang"], "sa")
         self.assertEqual(res["target_lang_name"], "Sanskrit")
 
+    def test_parser_strips_parentheticals_and_table_noise(self):
+        raw = """
+        Unit 1: Electrostatics
+        Coulomb's law (force between point charges), Gauss's law (straight wire, infinite sheet), Marks, Click here
+        """
+        units = self.parser.parse(raw)
+        self.assertEqual(len(units), 1)
+        self.assertIn("Coulomb's law", units[0]["topics"])
+        self.assertIn("Gauss's law", units[0]["topics"])
+        self.assertNotIn("Marks", units[0]["topics"])
+        self.assertNotIn("Click here", units[0]["topics"])
+
+    def test_url_extractor_ssrf_and_table_parsing(self):
+        from core.url_extractor import UrlSyllabusExtractor
+        ext = UrlSyllabusExtractor()
+        self.assertTrue(ext.is_url_input("https://store.pw.live/blogs/school-exams/cbse-class-12-syllabus"))
+        self.assertFalse(ext.is_url_input("Unit 1: Physics\nOhm's law"))
+        self.assertFalse(ext._is_safe_public_url("http://127.0.0.1:8000/secret"))
+        self.assertFalse(ext._is_safe_public_url("http://localhost/admin"))
+
+        sample_html = """
+        <table>
+          <tr><th>Unit</th><th>Chapter</th><th>Key Topics</th><th>Marks</th></tr>
+          <tr><td>Unit I: Electrostatics</td><td>Chapter 1: Electric Charges</td><td>Coulomb's law, Gauss's law</td><td>16</td></tr>
+          <tr><td>Unit II: Optics</td><td>Chapter 9: Ray Optics</td><td>Refraction, Total internal reflection</td><td>14</td></tr>
+        </table>
+        """
+        lines = ext._extract_from_tables(sample_html)
+        parsed = self.parser.parse("\n".join(lines))
+        self.assertEqual(len(parsed), 2)
+        self.assertIn("Coulomb's law", parsed[0]["topics"])
+        self.assertIn("Total internal reflection", parsed[1]["topics"])
+
 if __name__ == "__main__":
     unittest.main()

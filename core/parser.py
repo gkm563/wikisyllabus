@@ -124,6 +124,12 @@ class SyllabusParser:
         for pat in self.CLEANUP_REGEXES:
             line = re.sub(pat, '', line, flags=re.IGNORECASE).strip()
 
+        # Strip parenthetical notes/examples BEFORE splitting on commas/semicolons
+        # e.g. "Gauss's law (straight wire, infinite sheet)" -> "Gauss's law"
+        line = re.sub(r'\s*\([^()]*\)', '', line).strip()
+        # Handle unclosed trailing parenthesis from messy OCR/HTML
+        line = re.sub(r'\s*\([^()]*$', '', line).strip()
+
         # Split inline numbering like "1. First law 2. Second law 3. Third law"
         line = re.sub(r'(?<=\w)\s+(\d+[\.\)])\s+', r', \1 ', line)
 
@@ -152,18 +158,21 @@ class SyllabusParser:
     def _is_valid_topic(self, topic: str) -> bool:
         if not topic:
             return False
-        # Ignore extremely short fragments
-        if len(topic) < 3:
+        # Ignore extremely short fragments or long conversational blog prose
+        if len(topic) < 3 or len(topic) > 110:
             return False
         # Ignore strings that are purely digits or symbols
         if re.match(r'^[0-9\W_]+$', topic):
             return False
-        # Ignore standalone keywords that are not concepts
+        # Ignore standalone keywords and table/web noise that are not concepts
         ignored_keywords = {
-            'unit', 'module', 'chapter', 'section', 'part', 'topics',
+            'unit', 'units', 'module', 'modules', 'chapter', 'chapters',
+            'section', 'part', 'topics', 'key topics', 'subtopics',
             'syllabus', 'contents', 'overview', 'introduction', 'conclusion',
-            'summary', 'hours', 'credits', 'marks', 'references', 'textbooks',
-            'none', 'null', 'undefined'
+            'summary', 'hours', 'credits', 'marks', 'periods', 'weightage',
+            'references', 'textbooks', 'none', 'null', 'undefined',
+            'click here', 'download', 'read more', 'view', 'pdf', 'link',
+            's.no', 'sr. no', 'sl. no'
         }
         if topic.lower() in ignored_keywords:
             return False
