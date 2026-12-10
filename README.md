@@ -309,5 +309,3 @@ WikiSyllabus adheres to the [Contributor Covenant Code of Conduct](CODE_OF_CONDU
 ## License
 
 WikiSyllabus is open source software licensed under the **MIT License**. See [LICENSE](LICENSE) for complete details.
-
-Copyright (c) 2026 **Gautam Kumar Maurya** <gkmwin563@gmail.com>.
