@@ -299,13 +299,6 @@ Generate a structured learning pathway from raw curriculum input.
 We welcome community contributions! Please review [CONTRIBUTING.md](CONTRIBUTING.md) for local development instructions, automated testing requirements, and Wikimedia Gerrit commit standards.
 
 ---
-
-## Code of Conduct
-
-WikiSyllabus adheres to the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md). Please report any unacceptable behavior to Gautam Kumar Maurya at `gkmwin563@gmail.com`.
-
----
-
 ## License
 
 WikiSyllabus is open source software licensed under the **MIT License**. See [LICENSE](LICENSE) for complete details.
