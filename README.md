@@ -293,7 +293,32 @@ Generate a structured learning pathway from raw curriculum input.
 - **Bounded Concurrency**: Maximum 8 worker threads per request prevent host CPU starvation.
 
 ---
+**Disclaimer**
 
+WikiSyllabus is an educational syllabus exploration and learning-resource discovery tool. It is not an examination preparation platform, college or university admission service, ranking system, or a guarantee of academic success.
+
+The primary purpose of WikiSyllabus is to help students understand their academic syllabi, explore individual topics, and discover relevant educational resources through the Wikimedia ecosystem.
+
+WikiSyllabus brings together learning resources from Wikimedia projects such as Wikipedia, Wikidata, Wikibooks, Wikiversity, Wiktionary, and Wikimedia Commons. These resources are created, maintained, and improved through the collective efforts of Wikimedia volunteers and contributors worldwide.
+
+Important things users should understand:
+
+WikiSyllabus does not guarantee top marks, examination success, academic excellence, college admission, or university placement.
+Following the suggested learning pathways does not guarantee complete coverage of any academic syllabus.
+The information and educational materials are sourced from community-driven Wikimedia projects and may vary in accuracy, completeness, quality, and availability.
+Suggested articles, references, and learning materials are supplementary resources, not substitutes for prescribed textbooks, official study materials, classroom teaching, or guidance from qualified educators.
+Students are encouraged to study thoughtfully, use their own understanding, verify information from reliable sources, and follow their institution's academic requirements.
+The tool provides learning-resource suggestions based on syllabus topics; it does not decide what students must study or how they should prepare for examinations.
+
+Our Philosophy
+
+WikiSyllabus is built to make knowledge discovery easier and more accessible. It helps learners find relevant resources and explore subjects beyond their classroom syllabus. What students choose to read, how they understand concepts, and how they apply their knowledge remain entirely their own responsibility.
+
+Community & Independence
+
+WikiSyllabus is an independent, community-oriented educational technology project developed using resources from the Wikimedia ecosystem. It is not an official product of, nor endorsed by, the Wikimedia Foundation. References to Wikimedia projects do not imply institutional endorsement.
+
+Learn with curiosity, explore with an open mind, and study with your own understanding.
 ## Contributing
 
 We welcome community contributions! Please review [CONTRIBUTING.md](CONTRIBUTING.md) for local development instructions, automated testing requirements, and Wikimedia Gerrit commit standards.
