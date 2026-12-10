@@ -116,7 +116,6 @@ flowchart TD
 
 - **Lead Creator & Author**: **Gautam Kumar Maurya** ([User:Gkm563](https://meta.wikimedia.org/wiki/User:Gkm563))
   - *Role*: Project ideation, core engine architecture, frontend design, Wikidata reconciliation, multilingual fallback algorithms, and maintainer.
-  - *Email*: `gkmwin563@gmail.com`
   - *Meta-Wiki*: [User:Gkm563](https://meta.wikimedia.org/wiki/User:Gkm563)
   - *GitHub*: [@gkm563](https://github.com/gkm563)
 - **Project Mentor & Advisor**: **Suyash Dwivedi** ([User:Suyash.dwivedi](https://meta.wikimedia.org/wiki/User:Suyash.dwivedi))
@@ -219,7 +218,7 @@ Access the application at `http://localhost:8000`.
 ### Wikimedia Toolforge Deployment
 
 WikiSyllabus complies with Wikimedia Toolforge environment policies:
-- Explicit custom `User-Agent` headers (`WikiSyllabus/1.0 (https://toolhub.wikimedia.org; contact: gkmwin563@gmail.com)`).
+- Explicit custom `User-Agent` headers (`WikiSyllabus/1.0 (https://toolhub.wikimedia.org;`).
 - Non-root user execution (`USER wikisyllabus`).
 - WSGI compatibility for Kubernetes webservice deployment (`webservice --backend=kubernetes python3.11 start`).
 
