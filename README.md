@@ -216,20 +216,6 @@ Access the application at `http://localhost:8000`.
 
 ---
 
-## Cloud & Serverless Deployment
-
-### Vercel Deployment
-
-WikiSyllabus includes native Vercel serverless integration in `api/index.py` and `vercel.json`:
-
-```bash
-# Install Vercel CLI
-npm install -g vercel
-
-# Deploy to production
-vercel --prod
-```
-
 ### Wikimedia Toolforge Deployment
 
 WikiSyllabus complies with Wikimedia Toolforge environment policies:
