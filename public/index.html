@@ -1361,12 +1361,15 @@
   <footer class="text-center mt-5 pb-4">
     <div class="container">
       <div class="d-flex justify-content-center align-items-center gap-3 mb-2 flex-wrap no-print">
-        <a href="https://toolcounter.toolforge.org/dashboard.php?tool=wikisyllabus" target="_blank" class="badge bg-light text-dark border text-decoration-none py-1 px-3 d-inline-flex align-items-center gap-2" title="Toolcounter Statistics on Wikimedia Toolforge">
-          <span class="text-primary fw-bold">🔢 Toolcounter:</span>
-          <span>👁 Total Views: <strong id="tc-views-footer">—</strong></span>
-          <span>| 👤 Unique Visits: <strong id="tc-sessions-footer">—</strong></span>
-          <img src="https://toolcounter.toolforge.org/badge.php?tool=wikisyllabus&page=index" alt="Views" height="18" class="ms-1">
-        </a>
+        <div class="badge bg-light text-dark border py-2 px-3 d-inline-flex align-items-center gap-2 flex-wrap" title="Toolcounter Statistics on Wikimedia Toolforge">
+          <a href="https://toolcounter.toolforge.org/dashboard.php?tool=wikisyllabus" target="_blank" rel="noopener noreferrer" class="text-primary fw-bold text-decoration-none">🔢 Toolcounter:</a>
+          <span>👁 Views: <span id="tc-views" class="fw-bold">—</span></span>
+          <span>| 👤 Unique: <span id="tc-sessions" class="fw-bold">—</span></span>
+          <span class="text-muted">·</span>
+          <a href="https://toolcounter.toolforge.org/dashboard.php?tool=wikisyllabus" target="_blank" rel="noopener noreferrer" class="text-decoration-none fw-semibold">Dashboard</a>
+          <span class="text-muted">·</span>
+          <a href="https://toolcounter.toolforge.org/export.php" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-muted fw-semibold">Analytic</a>
+        </div>
       </div>
       <p class="mb-1 fw-medium text-dark">
         <strong>WikiSyllabus</strong> — Created &amp; Developed by <a href="https://meta.wikimedia.org/wiki/User:Gkm563" target="_blank" rel="noopener noreferrer" class="text-decoration-none fw-bold">Gautam Kumar Maurya</a> | Project Mentor: <a href="https://meta.wikimedia.org/wiki/User:Suyash.dwivedi" target="_blank" rel="noopener noreferrer" class="text-decoration-none fw-bold">Suyash Dwivedi</a>

@@ -175,8 +175,9 @@ class TestWikiSyllabus(unittest.TestCase):
         # Verify wiki code inputs and 5 extra reader slots exist in frontend HTML
         with open("static/index.html", encoding="utf-8") as f:
             html = f.read()
-        for elem_id in ("targetCode", "fallbackCode", "crossCode", "extraLang1", "extraLang5", "wikiLangCodes", "printReportHeader", "inputSectionCard", "scrollTopBtn", "scrollBottomBtn"):
+        for elem_id in ("targetCode", "fallbackCode", "crossCode", "extraLang1", "extraLang5", "wikiLangCodes", "printReportHeader", "inputSectionCard", "scrollTopBtn", "scrollBottomBtn", "tc-views", "tc-sessions"):
             self.assertIn(f'id="{elem_id}"', html)
+        self.assertNotIn("badge.php?tool=wikisyllabus", html, "Avoid double-counting views alongside embed.js.php")
         self.assertIn("@media print", html)
         self.assertIn("_isRestoringSettings", html)
         self.assertIn("ws_extra_slots", html)
