@@ -340,6 +340,9 @@ class TestWikiSyllabus(unittest.TestCase):
         self.assertIn('id="previewHeaderLabel"', html)
         self.assertIn('id="paginationTopBar"', html)
         self.assertIn('id="paginationBottomBar"', html)
+        self.assertIn('id="scanDoneBanner"', html)
+        self.assertIn('id="scanDoneMessage"', html)
+        self.assertIn("function showScanDoneMessage(", html)
         self.assertIn("function goToSyllabusPage(", html)
         self.assertIn("function loadAllSyllabusPages(", html)
 
