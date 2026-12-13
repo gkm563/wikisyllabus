@@ -2043,25 +2043,38 @@ Reinforcement learning, Generative adversarial network, Transformer`;
     }
 
     async function _fetchSyllabusPage(params, pageNum) {
-      const response = await fetch('/api/process', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          syllabus: params.text,
-          syllabus_text: params.text,
-          raw_text: params.text,
-          text: params.text,
-          lang: params.targetLang,
-          target_lang: params.targetLang,
-          fallback_lang: params.fallbackLang,
-          cross_lang: params.crossLang,
-          cross_check_lang: params.crossLang,
-          use_pivot: params.usePivot,
-          compared_langs: params.comparedLangs,
-          page: pageNum,
-          page_size: 30
-        })
-      });
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 18000);
+      let response;
+      try {
+        response = await fetch('/api/process', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            syllabus: params.text,
+            syllabus_text: params.text,
+            raw_text: params.text,
+            text: params.text,
+            lang: params.targetLang,
+            target_lang: params.targetLang,
+            fallback_lang: params.fallbackLang,
+            cross_lang: params.crossLang,
+            cross_check_lang: params.crossLang,
+            use_pivot: params.usePivot,
+            compared_langs: params.comparedLangs,
+            page: pageNum,
+            page_size: 30
+          })
+        });
+      } catch (fetchErr) {
+        clearTimeout(timer);
+        if (fetchErr.name === 'AbortError') {
+          throw new Error(`Page ${pageNum} timed out. Please navigate page by page using Next.`);
+        }
+        throw fetchErr;
+      }
+      clearTimeout(timer);
 
       const rawBody = await response.text();
       let data;
@@ -2098,26 +2111,53 @@ Reinforcement learning, Generative adversarial network, Transformer`;
       }
 
       const loadBtns = document.querySelectorAll('.js-load-all-btn');
+      const totalLabel = currentData.pagination.total_topics || '';
       loadBtns.forEach(btn => {
         btn.disabled = true;
         btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Loading...`;
       });
 
       try {
+        const keyFor = (p) => `${p}|${lastQueryParams.targetLang}|${lastQueryParams.fallbackLang}|${lastQueryParams.crossLang}|${lastQueryParams.usePivot}|${lastQueryParams.comparedLangs}|${lastQueryParams.text}`;
+        const pageResults = new Array(totalPages);
+        const missingPages = [];
+
+        for (let p = 1; p <= totalPages; p++) {
+          const cached = clientCache.get(keyFor(p));
+          if (cached) {
+            pageResults[p - 1] = cached;
+          } else {
+            missingPages.push(p);
+          }
+        }
+
+        // Fetch missing pages in parallel batches of 4 for fast non-blocking loading
+        const BATCH_SIZE = 4;
+        let completedCount = totalPages - missingPages.length;
+        for (let idx = 0; idx < missingPages.length; idx += BATCH_SIZE) {
+          const batch = missingPages.slice(idx, idx + BATCH_SIZE);
+          loadBtns.forEach(btn => {
+            btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Loading ${completedCount}/${totalPages}...`;
+          });
+          const batchResponses = await Promise.all(
+            batch.map(async (p) => {
+              const res = await _fetchSyllabusPage(lastQueryParams, p);
+              clientCache.set(keyFor(p), res);
+              return { p, res };
+            })
+          );
+          for (const { p, res } of batchResponses) {
+            pageResults[p - 1] = res;
+          }
+          completedCount += batch.length;
+        }
+
         const mergedUnitsMap = new Map();
         let templateMeta = null;
         let totalTopics = 0, exactMatches = 0, fallbackMatches = 0, missingCount = 0;
 
-        for (let p = 1; p <= totalPages; p++) {
-          loadBtns.forEach(btn => {
-            btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Loading Page ${p}/${totalPages}...`;
-          });
-          const pKey = `${p}|${lastQueryParams.targetLang}|${lastQueryParams.fallbackLang}|${lastQueryParams.crossLang}|${lastQueryParams.usePivot}|${lastQueryParams.comparedLangs}|${lastQueryParams.text}`;
-          let pageData = clientCache.get(pKey);
-          if (!pageData) {
-            pageData = await _fetchSyllabusPage(lastQueryParams, p);
-            clientCache.set(pKey, pageData);
-          }
+        for (const pageData of pageResults) {
+          if (!pageData) continue;
           if (!templateMeta) templateMeta = pageData;
 
           totalTopics += pageData.stats?.total_topics || 0;
@@ -2172,7 +2212,7 @@ Reinforcement learning, Generative adversarial network, Transformer`;
         alert('Could not load all pages: ' + err.message);
         loadBtns.forEach(btn => {
           btn.disabled = false;
-          btn.innerHTML = `<i class="bi bi-collection me-1"></i> Load All`;
+          btn.innerHTML = `<i class="bi bi-collection me-1"></i>Load All (${totalLabel})`;
         });
       }
     }
