@@ -15,6 +15,7 @@ from core.sitelinks import SitelinkResolver
 from core.summary import WikimediaSummaryFetcher
 from core.translator import TranslatorService
 from core.url_extractor import UrlSyllabusExtractor
+from core.http_utils import sanitize_lang_code
 
 
 class WikiSyllabusEngine:
@@ -187,6 +188,17 @@ class WikiSyllabusEngine:
         Processes raw syllabus text or a webpage URL into a mapped Wikimedia pathway
         using a 3-stage batched pipeline for sub-5s serverless execution.
         """
+        target_lang = sanitize_lang_code(target_lang, default="en")
+        fallback_lang = sanitize_lang_code(fallback_lang, default="en")
+        cross_lang = sanitize_lang_code(cross_lang, default="es")
+        if compared_langs:
+            sanitized_compared = []
+            for code in compared_langs[:10]:
+                clean_code = sanitize_lang_code(code, default="")
+                if clean_code and clean_code not in sanitized_compared:
+                    sanitized_compared.append(clean_code)
+            compared_langs = sanitized_compared
+
         source_url: Optional[str] = None
         source_title: Optional[str] = None
 

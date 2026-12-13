@@ -226,22 +226,55 @@ class UrlSyllabusExtractor:
             }
 
         try:
-            resp = requests.get(
-                clean_url,
-                headers={"User-Agent": self.USER_AGENT, "Accept-Language": "en-US,en;q=0.9"},
-                timeout=self.TIMEOUT,
-                stream=True,
-            )
-            resp.raise_for_status()
+            current_url = clean_url
+            resp = None
+            max_redirects = 3
+            for _ in range(max_redirects + 1):
+                resp = requests.get(
+                    current_url,
+                    headers={"User-Agent": self.USER_AGENT, "Accept-Language": "en-US,en;q=0.9"},
+                    timeout=self.TIMEOUT,
+                    stream=True,
+                    allow_redirects=False,
+                )
+                if 300 <= resp.status_code < 400 and resp.headers.get("Location"):
+                    next_url = urllib.parse.urljoin(current_url, resp.headers["Location"].strip())
+                    resp.close()
+                    if not self._is_safe_public_url(next_url):
+                        return {
+                            "success": False,
+                            "text": "",
+                            "title": "",
+                            "url": clean_url,
+                            "error": "Redirected syllabus URL is not a permitted public HTTP/HTTPS address.",
+                        }
+                    current_url = next_url
+                    continue
+                break
 
-            content_type = (resp.headers.get("Content-Type") or "").lower()
-            if content_type and not any(t in content_type for t in ("text/", "html", "xml", "json")):
+            if resp is None or (300 <= resp.status_code < 400):
+                if resp is not None:
+                    resp.close()
                 return {
                     "success": False,
                     "text": "",
                     "title": "",
                     "url": clean_url,
-                    "error": f"Unsupported file type at URL ({content_type}). Please paste syllabus text or upload an image.",
+                    "error": "Too many redirects while fetching the syllabus webpage.",
+                }
+
+            resp.raise_for_status()
+            clean_url = current_url
+
+            content_type = (resp.headers.get("Content-Type") or "").lower()
+            if content_type and not any(t in content_type for t in ("text/", "html", "xml", "json")):
+                resp.close()
+                return {
+                    "success": False,
+                    "text": "",
+                    "title": "",
+                    "url": clean_url,
+                    "error": f"Unsupported file type at URL ({content_type}). Please paste syllabus text or upload an image/PDF.",
                 }
 
             chunks: List[bytes] = []
@@ -253,6 +286,7 @@ class UrlSyllabusExtractor:
                 total += len(chunk)
                 if total >= self.MAX_BYTES:
                     break
+            resp.close()
 
             raw_bytes = b"".join(chunks)
             encoding = resp.encoding or "utf-8"
@@ -266,13 +300,13 @@ class UrlSyllabusExtractor:
                 "url": clean_url,
                 "error": "Timed out fetching the syllabus webpage. Please copy and paste the syllabus text directly.",
             }
-        except Exception as exc:
+        except Exception:
             return {
                 "success": False,
                 "text": "",
                 "title": "",
                 "url": clean_url,
-                "error": f"Could not fetch URL ({exc}). Please copy and paste the syllabus text directly.",
+                "error": "Could not fetch the syllabus URL cleanly. Please copy and paste the syllabus text directly.",
             }
 
         # Plain text file shortcut

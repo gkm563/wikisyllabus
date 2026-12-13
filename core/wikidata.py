@@ -260,20 +260,31 @@ class WikidataResolver:
         pages = (data or {}).get("query", {}).get("pages", {})
         if pages:
             sorted_pages = sorted(pages.values(), key=lambda p: p.get("index", 999))
+            fallback_page = None
             for page in sorted_pages:
                 pp = page.get("pageprops", {})
                 if "disambiguation" in pp:
                     continue
                 qid = pp.get("wikibase_item")
-                if qid:
-                    result = {
-                        "id": qid,
-                        "label": page.get("title", clean_topic),
-                        "description": page.get("description", ""),
-                    }
+                if not qid:
+                    continue
+                desc = page.get("description", "")
+                candidate = {
+                    "id": qid,
+                    "label": page.get("title", clean_topic),
+                    "description": desc,
+                }
+                if not self._is_noise_description(desc):
+                    result = candidate
                     break
+                if fallback_page is None:
+                    fallback_page = candidate
+            if result is None:
+                result = fallback_page
 
         with self._lock:
+            if len(self._cache) > 2500:
+                self._cache.clear()
             self._cache[cache_key] = result
         return result
 
@@ -318,6 +329,8 @@ class WikidataResolver:
             result = self._pick_best_candidate((data or {}).get("search", []), clean_topic)
 
         with self._lock:
+            if len(self._cache) > 2500:
+                self._cache.clear()
             self._cache[cache_key] = result
         return result
 

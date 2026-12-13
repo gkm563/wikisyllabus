@@ -2,6 +2,7 @@
 Vercel Serverless Function entry point for WikiSyllabus API.
 Inherits BaseHTTPRequestHandler with the handler class expected by Vercel Python runtime.
 """
+import logging
 import sys
 import os
 import json
@@ -13,15 +14,27 @@ if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
 from core.engine import WikiSyllabusEngine
+from core.http_utils import SECURITY_HEADERS, parse_content_length, parse_process_payload
+
+logger = logging.getLogger(__name__)
 
 # Initialize shared engine instance
 engine = WikiSyllabusEngine()
 
 class handler(BaseHTTPRequestHandler):
     def _send_cors_headers(self):
+        for header, value in SECURITY_HEADERS:
+            self.send_header(header, value)
         self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+
+    def _send_json(self, payload: dict, status: int = 200):
+        self.send_response(status)
+        self.send_header('Content-Type', 'application/json; charset=utf-8')
+        self._send_cors_headers()
+        self.end_headers()
+        self.wfile.write(json.dumps(payload, ensure_ascii=False).encode('utf-8'))
 
     def do_OPTIONS(self):
         self.send_response(204)
@@ -50,68 +63,23 @@ class handler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps({"service": "WikiSyllabus API", "status": "running"}).encode('utf-8'))
 
     def do_POST(self):
-        content_length = int(self.headers.get('Content-Length', 0))
-        if content_length > 512 * 1024:
-            self.send_response(413)
-            self.send_header('Content-Type', 'application/json; charset=utf-8')
-            self._send_cors_headers()
-            self.end_headers()
-            self.wfile.write(json.dumps({
-                "success": False,
-                "error": "Payload too large. Maximum allowed size is 512 KB."
-            }).encode('utf-8'))
+        ok_len, length_or_status, len_err = parse_content_length(self.headers.get('Content-Length'))
+        if not ok_len:
+            self._send_json({"success": False, "error": len_err}, status=length_or_status)
             return
 
-        post_data = self.rfile.read(content_length)
+        post_data = self.rfile.read(length_or_status)
+        ok_payload, payload_status, parsed_payload = parse_process_payload(post_data)
+        if not ok_payload:
+            self._send_json(parsed_payload, status=payload_status)
+            return
+
         try:
-            data = json.loads(post_data.decode('utf-8'))
-            syllabus = (
-                data.get('syllabus_text') or
-                data.get('syllabus') or
-                data.get('text') or
-                data.get('raw_text') or
-                ''
-            ).strip()
-            lang = data.get('target_lang') or data.get('lang') or 'en'
-            fallback_lang = data.get('fallback_lang') or 'en'
-            cross_lang = data.get('cross_lang') or data.get('cross_check_lang') or 'es'
-            compared_langs = data.get('compared_langs') or data.get('comparison_langs') or []
-            if isinstance(compared_langs, str):
-                compared_langs = [c.strip() for c in compared_langs.split(',') if c.strip()]
-            use_pivot = data.get('use_pivot', True)
-            if isinstance(use_pivot, str):
-                use_pivot = use_pivot.lower() not in ('false', '0', 'no')
-
-            if not syllabus:
-                self.send_response(400)
-                self.send_header('Content-Type', 'application/json; charset=utf-8')
-                self._send_cors_headers()
-                self.end_headers()
-                self.wfile.write(json.dumps({
-                    "success": False,
-                    "error": "Syllabus content is required. Please type your syllabus or upload an image."
-                }).encode('utf-8'))
-                return
-
-            result = engine.process_syllabus(
-                raw_text=syllabus,
-                target_lang=lang,
-                fallback_lang=fallback_lang,
-                cross_lang=cross_lang,
-                compared_langs=compared_langs,
-                use_pivot=use_pivot
+            result = engine.process_syllabus(**parsed_payload)
+            self._send_json(result, status=200)
+        except Exception as exc:
+            logger.exception("Error processing syllabus request: %s", exc)
+            self._send_json(
+                {"success": False, "error": "Internal server error while processing syllabus."},
+                status=500,
             )
-            self.send_response(200)
-            self.send_header('Content-Type', 'application/json; charset=utf-8')
-            self._send_cors_headers()
-            self.end_headers()
-            self.wfile.write(json.dumps(result, ensure_ascii=False).encode('utf-8'))
-        except Exception as e:
-            self.send_response(500)
-            self.send_header('Content-Type', 'application/json; charset=utf-8')
-            self._send_cors_headers()
-            self.end_headers()
-            self.wfile.write(json.dumps({
-                "success": False,
-                "error": f"Internal server error: {str(e)}"
-            }).encode('utf-8'))

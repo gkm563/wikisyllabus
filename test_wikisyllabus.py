@@ -251,5 +251,93 @@ class TestWikiSyllabus(unittest.TestCase):
                 finally:
                     os.unlink(js_path)
 
+    def test_parser_filters_stopwords_and_city_noise(self):
+        raw = """
+        Unit 1: Data Science
+        of, the, in, a, we, or, Bhopal, Data Science Bhopal, Machine Learning, Indore
+        Unit 2: Protected Academic Concepts
+        Laws of Thermodynamics, Delhi Sultanate, Treaty of Allahabad, Bhopal disaster, Vitamin A
+        """
+        units = self.parser.parse(raw)
+        self.assertEqual(len(units), 2)
+        u1 = units[0]["topics"]
+        self.assertIn("Data Science", u1)
+        self.assertIn("Machine Learning", u1)
+        for blocked in ("of", "the", "in", "a", "we", "or", "Bhopal", "Indore", "Data Science Bhopal"):
+            self.assertNotIn(blocked, u1)
+
+        u2 = units[1]["topics"]
+        self.assertIn("Laws of Thermodynamics", u2)
+        self.assertIn("Delhi Sultanate", u2)
+        self.assertIn("Treaty of Allahabad", u2)
+        self.assertIn("Bhopal disaster", u2)
+        self.assertIn("Vitamin A", u2)
+
+    def test_http_security_and_path_traversal(self):
+        import json
+        import threading
+        import urllib.error
+        import urllib.request
+        from http.server import ThreadingHTTPServer
+        from app import WikiSyllabusHandler, STATIC_DIR
+        from core.http_utils import (
+            parse_content_length,
+            parse_process_payload,
+            resolve_safe_static_path,
+            sanitize_lang_code,
+        )
+
+        self.assertIsNone(resolve_safe_static_path(STATIC_DIR, "/../app.py"))
+        self.assertIsNone(resolve_safe_static_path(STATIC_DIR, "/%2e%2e/app.py"))
+        self.assertIsNotNone(resolve_safe_static_path(STATIC_DIR, "/index.html"))
+
+        self.assertEqual(parse_content_length("bad")[:2], (False, 400))
+        self.assertEqual(parse_content_length("-10")[:2], (False, 400))
+        self.assertEqual(parse_content_length(str(600 * 1024))[:2], (False, 413))
+        self.assertEqual(sanitize_lang_code("hi;rm -rf", "en"), "en")
+        self.assertEqual(sanitize_lang_code("AWA", "en"), "awa")
+        self.assertEqual(parse_process_payload(b"{not-json")[:2], (False, 400))
+
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), WikiSyllabusHandler)
+        port = srv.server_address[1]
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=3) as resp:
+                self.assertEqual(resp.status, 200)
+                self.assertEqual(resp.headers.get("X-Content-Type-Options"), "nosniff")
+                self.assertEqual(resp.headers.get("X-Frame-Options"), "SAMEORIGIN")
+                body = json.loads(resp.read().decode("utf-8"))
+                self.assertEqual(body.get("status"), "healthy")
+
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                urllib.request.urlopen(f"http://127.0.0.1:{port}/..%2Fapp.py", timeout=3)
+            self.assertEqual(ctx.exception.code, 404)
+            ctx.exception.close()
+
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/process",
+                data=b"{bad-json",
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with self.assertRaises(urllib.error.HTTPError) as post_ctx:
+                urllib.request.urlopen(req, timeout=3)
+            self.assertEqual(post_ctx.exception.code, 400)
+            post_ctx.exception.close()
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+    def test_pdf_upload_and_xss_escaping_in_frontend(self):
+        with open("static/index.html", encoding="utf-8") as f:
+            html = f.read()
+        self.assertIn("pdf.min.js", html)
+        self.assertIn("handlePdfFile", html)
+        self.assertIn('.pdf,application/pdf', html)
+        self.assertIn("function escapeHtml(", html)
+        self.assertIn("function safeHref(", html)
+        self.assertIn('id="previewHeaderLabel"', html)
+
 if __name__ == "__main__":
     unittest.main()

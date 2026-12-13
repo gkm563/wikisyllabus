@@ -19,12 +19,80 @@ class SyllabusParser:
     METADATA_PATTERNS = [
         r'^(?:course|subject|paper)\s*(?:code|name|title|no)\b.*$',
         r'^(?:total\s*)?(?:hours|hrs|credits|marks|periods|lectures)\s*[:=].*$',
-        r'^(?:semester|academic\s*year|term)\s*[:=]?\s*[0-9ivx]+.*$',
+        r'^(?:semester|academic\s*year|term|session)\s*[:=]?\s*[0-9ivx]+.*$',
         r'^(?:department|faculty|school|university|college|institute|board)\s+of\b.*$',
         r'^(?:prescribed\s*)?(?:text\s*books?|reference\s*books?|references|readings?|bibliography)\s*[:=]?.*$',
         r'^(?:course\s*)?(?:objective|outcomes?|prerequisites?|assessment|evaluation|grading)\s*[:=]?.*$',
-        r'^(?:instructor|lecturer|professor|teacher)\s*[:=].*$',
+        r'^(?:instructor|lecturer|professor|teacher|place|city|venue|location|campus|address)\s*[:=].*$',
+        r'^page\s+\d+(?:\s+of\s+\d+)?$',
+        r'^.*\b\d{6}\s*$',
     ]
+
+    # Grammatical stopwords to skip when standalone or when a phrase consists solely of stopwords
+    STOPWORDS = {
+        'of', 'the', 'in', 'a', 'an', 'we', 'or', 'and', 'for', 'to', 'by',
+        'on', 'at', 'with', 'from', 'as', 'is', 'are', 'was', 'were', 'be',
+        'been', 'being', 'this', 'that', 'these', 'those', 'it', 'its', 'they',
+        'their', 'our', 'you', 'your', 'etc', 'eg', 'ie', 'vs', 'via', 'per',
+        'into', 'onto', 'upon', 'about', 'above', 'below', 'under', 'over',
+        'between', 'among', 'through', 'during', 'before', 'after', 'such',
+        'all', 'any', 'both', 'each', 'more', 'most', 'other', 'some', 'no',
+        'not', 'only', 'same', 'so', 'than', 'too', 'very', 'can', 'will',
+        'just', 'should', 'now', 'also', 'here', 'there', 'where', 'when',
+        'who', 'whom', 'whose', 'which', 'what', 'how', 'why', 'page', 'total',
+        'max', 'min', 'date', 'signature', 'note',
+    }
+
+    # Strictly grammatical boundary words to trim from start/end of multi-word topics
+    # (never includes content words like 'total', 'page', 'max', 'min' that begin real concepts e.g. 'Total internal reflection')
+    BOUNDARY_STOPWORDS = {
+        'of', 'the', 'in', 'a', 'an', 'we', 'or', 'and', 'for', 'to', 'by',
+        'on', 'at', 'with', 'from', 'etc',
+    }
+
+    # Common academic boilerplate / exam-city / campus stamp location noise
+    LOCATION_NOISE_WORDS = {
+        'bhopal', 'indore', 'gwalior', 'jabalpur', 'ujjain', 'rewa', 'sagar', 'satna',
+        'prayagraj', 'allahabad', 'lucknow', 'varanasi', 'kanpur', 'agra', 'aligarh',
+        'meerut', 'gorakhpur', 'bareilly', 'noida', 'ghaziabad', 'jhansi',
+        'delhi', 'new delhi', 'gurugram', 'gurgaon', 'faridabad', 'chandigarh',
+        'jaipur', 'jodhpur', 'kota', 'udaipur', 'ajmer', 'bikaner',
+        'patna', 'gaya', 'muzaffarpur', 'bhagalpur', 'ranchi', 'jamshedpur', 'dhanbad',
+        'raipur', 'bilaspur', 'bhilai', 'bhubaneswar', 'cuttack', 'rourkela',
+        'mumbai', 'pune', 'nagpur', 'nashik', 'aurangabad', 'thane',
+        'ahmedabad', 'surat', 'vadodara', 'rajkot', 'gandhinagar',
+        'kolkata', 'howrah', 'durgapur', 'siliguri', 'kharagpur',
+        'bengaluru', 'bangalore', 'mysuru', 'mysore', 'mangaluru', 'manipal',
+        'hyderabad', 'warangal', 'visakhapatnam', 'vijayawada', 'tirupati', 'guntur',
+        'chennai', 'coimbatore', 'madurai', 'tiruchirappalli', 'vellore', 'salem',
+        'kochi', 'thiruvananthapuram', 'kozhikode', 'thrissur',
+        'guwahati', 'shillong', 'imphal', 'agartala', 'kohima', 'aizawl', 'itanagar', 'gangtok',
+        'dehradun', 'haridwar', 'roorkee', 'shimla', 'jammu', 'srinagar', 'panaji',
+        'india', 'madhya pradesh', 'uttar pradesh', 'maharashtra', 'karnataka',
+        'tamil nadu', 'west bengal', 'rajasthan', 'bihar', 'gujarat', 'kerala',
+        'odisha', 'telangana', 'andhra pradesh', 'punjab', 'haryana', 'jharkhand',
+        'chhattisgarh', 'uttarakhand', 'assam', 'himachal pradesh', 'goa',
+        'mp', 'up', 'uk', 'mh', 'ka', 'tn', 'wb', 'rj', 'gj', 'ap', 'ts',
+    }
+
+    # Prepositions that legitimately precede a city/place in real syllabus concepts (e.g. "Treaty of Allahabad")
+    CONNECTING_PREPOSITIONS = {'of', 'in', 'at', 'from', 'to', 'on', 'by'}
+
+    # Academic/historical phrases whose leading city token is essential to the concept
+    PROTECTED_LOCATION_PHRASES = (
+        'delhi sultanate',
+        'bhopal disaster',
+        'bhopal gas tragedy',
+        'lucknow pact',
+        'treaty of allahabad',
+        'allahabad pillar',
+        'jaipur foot',
+        'indore gharana',
+        'banaras gharana',
+        'agra gharana',
+        'gwalior gharana',
+        'bengaluru',  # keep only if explicitly academic? handled below via trailing check
+    )
 
     # Removal of hour and credit annotations inside lines
     CLEANUP_REGEXES = [
@@ -153,6 +221,55 @@ class SyllabusParser:
         t = re.sub(r'[\s:;.,\-–—]+$', '', t).strip()
         # Collapse multiple spaces
         t = re.sub(r'\s+', ' ', t).strip()
+
+        # Trim boundary stopwords and irrelevant trailing city/state campus stamps
+        words = t.split()
+        # Trim leading grammatical stopwords (keeping if single word so _is_valid_topic catches it cleanly)
+        while len(words) > 1 and words[0].lower().strip('.,:;') in self.BOUNDARY_STOPWORDS:
+            words.pop(0)
+
+        # Trim trailing stopwords (preserve uppercase single-letter identifiers like "Vitamin A")
+        while len(words) > 1:
+            last_raw = words[-1].strip('.,:;')
+            last_low = last_raw.lower()
+            if last_low in self.BOUNDARY_STOPWORDS:
+                if last_low == 'a' and last_raw == 'A':
+                    break
+                words.pop()
+            else:
+                break
+
+        # Strip trailing two-word location stamps like "Data Science Madhya Pradesh" or "New Delhi"
+        if len(words) >= 3:
+            last_two = f"{words[-2].lower()} {words[-1].lower()}"
+            prev_word = words[-3].lower()
+            if last_two in self.LOCATION_NOISE_WORDS and prev_word not in self.CONNECTING_PREPOSITIONS:
+                words = words[:-2]
+
+        # Strip trailing single-word city/state noise (e.g. "Data Science Bhopal" -> "Data Science")
+        # while keeping historical phrases like "Treaty of Allahabad"
+        joined_low = " ".join(w.lower() for w in words)
+        is_protected = any(phrase in joined_low for phrase in self.PROTECTED_LOCATION_PHRASES if phrase != 'bengaluru')
+        while len(words) >= 2 and not is_protected:
+            tail = words[-1].lower().strip('.,:;')
+            prev = words[-2].lower().strip('.,:;')
+            if tail in self.LOCATION_NOISE_WORDS and prev not in self.CONNECTING_PREPOSITIONS:
+                words.pop()
+                joined_low = " ".join(w.lower() for w in words)
+            else:
+                break
+
+        # Re-trim any newly exposed trailing stopword (except uppercase 'A')
+        while len(words) > 1:
+            last_raw = words[-1].strip('.,:;')
+            last_low = last_raw.lower()
+            if last_low in self.BOUNDARY_STOPWORDS and not (last_low == 'a' and last_raw == 'A'):
+                words.pop()
+            else:
+                break
+
+        t = " ".join(words).strip()
+        t = re.sub(r'[\s:;.,\-–—]+$', '', t).strip()
         return t
 
     def _is_valid_topic(self, topic: str) -> bool:
@@ -164,6 +281,21 @@ class SyllabusParser:
         # Ignore strings that are purely digits or symbols
         if re.match(r'^[0-9\W_]+$', topic):
             return False
+
+        low = topic.lower().strip()
+        # Reject standalone stopwords or phrases made solely of stopwords
+        if low in self.STOPWORDS:
+            return False
+        tokens = [w.lower().strip('.,:;!?()[]{}"\'') for w in topic.split() if w.strip()]
+        if tokens and all(tok in self.STOPWORDS for tok in tokens):
+            return False
+
+        # Reject standalone city/state/location noise (unless a protected academic phrase)
+        if low in self.LOCATION_NOISE_WORDS:
+            return False
+        if tokens and all(tok in self.LOCATION_NOISE_WORDS or tok in self.STOPWORDS for tok in tokens):
+            return False
+
         # Ignore standalone keywords and table/web noise that are not concepts
         ignored_keywords = {
             'unit', 'units', 'module', 'modules', 'chapter', 'chapters',
@@ -172,8 +304,8 @@ class SyllabusParser:
             'summary', 'hours', 'credits', 'marks', 'periods', 'weightage',
             'references', 'textbooks', 'none', 'null', 'undefined',
             'click here', 'download', 'read more', 'view', 'pdf', 'link',
-            's.no', 'sr. no', 'sl. no'
+            's.no', 'sr. no', 'sl. no', 'course outcomes', 'learning objectives'
         }
-        if topic.lower() in ignored_keywords:
+        if low in ignored_keywords:
             return False
         return True

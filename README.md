@@ -3,19 +3,19 @@
 # WikiSyllabus
 
 <p align="center">
-  <img src="public/logo.png" alt="WikiSyllabus Official Emblem" width="160" height="160" />
+  <img src="public/logo.png" alt="WikiSyllabus Official EduWiki Emblem" width="160" height="160" />
 </p>
 
-### Transform Academic Syllabi into Structured, Multilingual Learning Pathways Powered by the Wikimedia Ecosystem
+### Transform Academic Syllabi, PDFs, Photos & Course URLs into Structured, Multilingual Wikimedia Learning Pathways
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 [![Toolcounter Views](https://toolcounter.toolforge.org/badge.php?tool=wikisyllabus&page=index)](https://toolcounter.toolforge.org/dashboard.php?tool=wikisyllabus)
 [![Python Version](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-3776AB.svg?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
-[![CI Build Status](https://img.shields.io/badge/CI-Passing-brightgreen.svg?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/gkm563/wikisyllabus/actions)
-[![Deploy with Vercel](https://img.shields.io/badge/Vercel-Live%20Deployment-000000.svg?style=for-the-badge&logo=vercel&logoColor=white)](https://wikisyllabus.vercel.app)
-[![Wikimedia Toolforge](https://img.shields.io/badge/Wikimedia-Toolforge-990000.svg?style=for-the-badge&logo=wikipedia&logoColor=white)](https://toolhub.wikimedia.org)
-[![Lead Author](https://img.shields.io/badge/Lead%20Author-Gautam%20Kumar%20Maurya-0052cc.svg?style=for-the-badge&logo=wikipedia)](https://meta.wikimedia.org/wiki/User:Gkm563)
-[![Project Mentor](https://img.shields.io/badge/Project%20Mentor-Suyash%20Dwivedi-blueviolet.svg?style=for-the-badge&logo=wikipedia)](https://meta.wikimedia.org/wiki/User:Suyash.dwivedi)
+[![Wikimedia Toolforge](https://img.shields.io/badge/Wikimedia-Toolforge%20Ready-990000.svg?style=for-the-badge&logo=wikipedia&logoColor=white)](https://wikisyllabus.toolforge.org)
+[![EduWiki Hub Cohort 2](https://img.shields.io/badge/EduWiki%20Hub-Mentorship%20Cohort%202-00af89.svg?style=for-the-badge&logo=wikimediafoundation&logoColor=white)](https://meta.wikimedia.org/wiki/Wikipedia_%26_Education_User_Group/EduWiki_Hub/Mentorship_program/Cohort_2)
+[![Lead Developer](https://img.shields.io/badge/Developer-Gautam%20Kumar%20Maurya-0052cc.svg?style=for-the-badge&logo=wikipedia)](https://meta.wikimedia.org/wiki/User:Gkm563)
+[![Project Mentor](https://img.shields.io/badge/Mentor-Suyash%20Dwivedi-blueviolet.svg?style=for-the-badge&logo=wikipedia)](https://meta.wikimedia.org/wiki/User:Suyash.dwivedi)
+[![Vercel Mirror](https://img.shields.io/badge/Live%20Demo-Vercel-000000.svg?style=for-the-badge&logo=vercel&logoColor=white)](https://wikisyllabus.vercel.app)
 
 </div>
 
@@ -24,63 +24,63 @@
 ## Table of Contents
 
 - [Overview](#overview)
+- [EduWiki Hub Mentorship Program (Cohort 2)](#eduwiki-hub-mentorship-program-cohort-2)
 - [Key Features](#key-features)
 - [Architecture & Workflow](#architecture--workflow)
-- [Project Attribution & Governance](#project-attribution--governance)
 - [Supported Wikimedia Sister Projects](#supported-wikimedia-sister-projects)
 - [Getting Started](#getting-started)
   - [Prerequisites](#prerequisites)
   - [Local Installation](#local-installation)
   - [Running Automated Tests](#running-automated-tests)
-- [Container Deployment (Docker & Compose)](#container-deployment-docker--compose)
-- [Cloud & Serverless Deployment](#cloud--serverless-deployment)
-  - [Vercel Deployment](#vercel-deployment)
-  - [Wikimedia Toolforge Deployment](#wikimedia-toolforge-deployment)
+- [Wikimedia Toolforge & Container Deployment](#wikimedia-toolforge--container-deployment)
 - [REST API Reference](#rest-api-reference)
-- [Security & Performance](#security--performance)
+- [Security & Production Hardening](#security--production-hardening)
+- [Project Attribution & Governance](#project-attribution--governance)
 - [Contributing](#contributing)
-- [Code of Conduct](#code-of-conduct)
+- [Disclaimer](#disclaimer)
 - [License](#license)
 
 ---
 
 ## Overview
 
-**WikiSyllabus** is an open-source, high-performance educational discovery engine designed to bridge conventional academic curricula and the global Wikimedia knowledge movement.
+**WikiSyllabus** is an open-source educational syllabus mapper and multilingual knowledge discovery platform built for **Wikimedia Toolforge** (`Gautam Kumar Maurya Tools`). Instead of searching Google topic by topic and landing on fragmented blogs or ads, students, educators, and Wikimedia contributors can paste a course outline, submit a university syllabus URL, upload a **PDF document**, or drop a **textbook photo**—and immediately read verified, peer-reviewed Wikimedia articles in their preferred languages.
 
-By accepting course syllabi in either plain text or image format (via client-side WebAssembly OCR), WikiSyllabus reconciles course units, modules, and sub-topics against canonical **Wikidata entities** (`Q-IDs`). It dynamically assembles curated, multilingual learning pathways composed of:
-1. **Wikipedia** encyclopedic summaries, thumbnails, and canonical article links.
-2. **Wikibooks** open textbooks and chapter references.
-3. **Wikiversity** interactive learning modules and lesson tracks.
-4. **Wiktionary** linguistic definitions and etymologies.
-5. **Wikimedia Commons** peer-reviewed educational diagrams and media.
+WikiSyllabus parses academic units and concepts while stripping syllabus noise (administrative headers, stopwords, and exam-city stamps), reconciles every topic to canonical **Wikidata entities (`Q-IDs`)**, resolves articles across primary, alternative, cross-check, and up to 5 extra reader languages (including unnotified and classical Wikipedia languages via manual Wiki Codes), highlights **Featured** (`Q17437796`) and **Good** (`Q17437798`) articles, and links directly to **Wikibooks**, **Wikiversity**, **Wiktionary**, and **Wikimedia Commons**.
 
-WikiSyllabus is part of **Gautam Kumar Maurya Tools**, conceived, architected, and authored by Prayagraj Wikimedia developer **Gautam Kumar Maurya** ([User:Gkm563](https://meta.wikimedia.org/wiki/User:Gkm563)) and mentored by **Suyash Dwivedi** ([User:Suyash.dwivedi](https://meta.wikimedia.org/wiki/User:Suyash.dwivedi)).
+---
+
+## EduWiki Hub Mentorship Program (Cohort 2)
+
+WikiSyllabus was conceived, engineered, and built as part of the **[Wikipedia & Education User Group — EduWiki Hub Mentorship Program (Cohort 2)](https://meta.wikimedia.org/wiki/Wikipedia_%26_Education_User_Group/EduWiki_Hub/Mentorship_program/Cohort_2)**.
+
+Under this mentorship initiative:
+- **Mentee & Lead Developer**: **Gautam Kumar Maurya** ([`User:Gkm563`](https://meta.wikimedia.org/wiki/User:Gkm563)), Prayagraj Wikimedia developer — architected and implemented the core Python reconciliation engine, academic noise-filtering parser, multilingual quality/cross-check pipeline, client-side PDF & OCR extraction, and Toolforge/Vercel production infrastructure.
+- **Project Mentor**: **Suyash Dwivedi** ([`User:Suyash.dwivedi`](https://meta.wikimedia.org/wiki/User:Suyash.dwivedi)) — provided Wikimedia movement guidance, Toolforge architecture mentorship, community feedback, and open-education alignment throughout Cohort 2.
 
 ---
 
 ## Key Features
 
-- **Dual-Mode Syllabus Input**:
-  - **Text Mode**: Paste course outlines, curricula, or topics directly.
-  - **Image / Photo OCR**: Drag-and-drop or paste textbook photos and syllabus scans. Client-side OCR powered by `Tesseract.js` guarantees zero server-side file exposure and absolute user privacy.
-- **Wikidata Reconciliation Engine**:
-  - Direct SPARQL query resolution and MediaWiki Action API reconciliation (`wbsearchentities`).
-  - Thread-safe memory caching layer to accelerate repeat queries and respect Wikimedia API etiquette.
-- **Multilingual Knowledge Discovery with Smart Fallback**:
-  - Primary target language selection across 300+ languages (e.g., Hindi `hi`, Bengali `bn`, Marathi `mr`, Tamil `ta`, Telugu `te`, Spanish `es`, French `fr`, German `de`).
-  - Automatic alternative/fallback language resolution (e.g., English `en`).
-  - Multi-tier smart fallback: If a concept is not available in your primary language, it seamlessly resolves the article in your alternative language or any available Wikipedia language edition, ensuring students always have quality learning material to read without interruption.
-- **High-Speed Clean Interface**:
-  - Purpose-built minimalist design inspired by Wikimedia Toolhub standards.
-  - Lightning-fast response times with zero client-side framework bloat.
-  - 100% responsive on mobile smartphones, tablets, and desktop displays.
-- **Parallel Processing Engine**:
-  - Bounded concurrency with Python `ThreadPoolExecutor` (up to 8 parallel workers, max 60 concepts per syllabus) to prevent thread starvation and handle bursts smoothly.
-- **Export Capabilities**:
-  - One-click export to structured JSON for LMS integration (Moodle, Canvas).
-  - Export to Markdown format for GitHub and Obsidian notes.
-  - Clean browser print styling for offline study guides.
+- **4-Way Academic Syllabus Input**:
+  - **Text / Topic Lists**: Paste university syllabi, chapters, units, or comma-separated topics.
+  - **Direct Syllabus URL Extraction**: Paste any public `https://` syllabus webpage link; WikiSyllabus safely extracts structured tables, units, and lists while discarding navigation chrome.
+  - **PDF Syllabus Upload (Client-Side)**: Upload `.pdf` syllabus files up to 25 MB. Extracted directly in the browser using `PDF.js` with automatic `Tesseract.js` OCR fallback for scanned image-only PDFs—zero server file storage required.
+  - **Image / Photo OCR (Client-Side)**: Drag-and-drop, browse, or press `Ctrl+V` to paste screenshots and textbook photos using WebAssembly OCR (`eng`, `hin`, `eng+hin`).
+- **Smart Academic Filtering & Noise Removal**:
+  - Automatically skips administrative boilerplate (marks, credits, bibliography, page footers), grammatical stopwords (`of`, `the`, `in`, `a`, `we`, `or`, etc.), and standalone or trailing campus/city location stamps (e.g., `"Bhopal"` or `"Data Science Bhopal"` -> `"Data Science"`), while preserving genuine academic/historical phrases (`Laws of Thermodynamics`, `Delhi Sultanate`, `Treaty of Allahabad`).
+- **Multilingual Priority & Unnotified Wiki Code Support**:
+  - Choose **Primary Language**, **Alternative Language**, **Cross-Check Language**, plus **5 Alternate Reader Language** slots.
+  - Direct **Wiki Code Priority** input accepts any Wikimedia language code—including regional, classical, and unnotified editions such as Sanskrit (`sa`), Awadhi (`awa`), Bhojpuri (`bho`), Maithili (`mai`), Konkani (`gom`), Brazilian Portuguese (`pt`), Spanish (`es`), and 65+ cataloged languages.
+  - **English Pivot Translation** helps map non-English or regional syllabi to canonical Wikidata entities accurately.
+- **Peer-Reviewed Quality Highlighting & 5-Wikipedia Cross-Check**:
+  - Detects official Wikidata badges (`Q17437796` **Featured Article**, `Q17437798` **Good Article**, `Q17559452` Recommended Article) and alerts students when another Wikipedia edition has a higher-rated peer-reviewed article.
+  - Side-by-side comparison links across up to **5 Wikipedias**.
+- **Wikimedia-Native Export & UX**:
+  - **MediaWiki Wikitext (`.wiki`)**: Clean Wikimedia markup (`==`, `===`, `'''`, `[url title]`, `[[d:Special:EntityPage/Q...|Q...]]`) ready to paste onto Wikipedia, Meta-Wiki, or EduWiki pages.
+  - **Structured JSON (`.json`)**: Machine-readable export for LMS or research workflows.
+  - **Publication-Grade PDF Print**: Clean A4 study-guide print stylesheet.
+  - **Light & Night Mode**, persistent browser cookies (`ws_*`), floating Top/Bottom navigation buttons, and Wikimedia Toolforge **Toolcounter** analytics (`toolcounter.toolforge.org`).
 
 ---
 
@@ -88,54 +88,35 @@ WikiSyllabus is part of **Gautam Kumar Maurya Tools**, conceived, architected, a
 
 ```mermaid
 flowchart TD
-    A["User Input: Syllabus Text or Photo OCR"] --> B["Syllabus Parser & Topic Extractor"]
-    B --> C["Concurrent Topic Queue (Bounded Worker Pool)"]
-    C --> D["Wikidata Entity Reconciliation (Q-ID Lookup)"]
-    D --> E["Cross-Language Sitelink Discovery"]
-    
-    subgraph Wikimedia Sister Projects Resolver
-        E --> F1["Wikipedia REST API (Summaries & Thumbnails)"]
-        E --> F2["Wikibooks API (Open Textbooks)"]
-        E --> F3["Wikiversity API (Learning Modules)"]
-        E --> F4["Wiktionary API (Linguistic Definitions)"]
-        E --> F5["Wikimedia Commons API (Diagrams & Media)"]
+    A["Syllabus Input: Text / URL / PDF (PDF.js) / Photo (Tesseract.js)"] --> B["Academic Parser (Unit Detection, Stopword & City Noise Filter)"]
+    B --> C["Language Validation & Concurrent Pipeline (Engine)"]
+    C --> D["Stage 0 & 1: Batch Wikipedia Lookup, Search & English Pivot"]
+    D --> E["Stage 2: Batch Wikidata Entity Sitelinks & Quality Badges"]
+
+    subgraph Wikimedia Sister Projects
+        E --> F1["Wikipedia Summaries & Thumbnails (Primary -> Alt -> Universal Fallback)"]
+        E --> F2["5-Wikipedia Cross-Check & Featured/Good Quality Highlight"]
+        E --> F3["Wikibooks, Wikiversity, Wiktionary & Wikimedia Commons Links"]
     end
-    
-    F1 --> G["Learning Pathway Synthesizer"]
+
+    F1 --> G["XSS-Escaped Pathway Renderer"]
     F2 --> G
     F3 --> G
-    F4 --> G
-    F5 --> G
-    
-    G --> H["Interactive Clean UI & Multi-format Export (JSON / Markdown / Print)"]
+    G --> H["Interactive UI + MediaWiki (.wiki) / JSON / A4 PDF Export"]
 ```
-
----
-
-## Project Attribution & Governance
-
-- **Lead Creator & Author**: **Gautam Kumar Maurya** ([User:Gkm563](https://meta.wikimedia.org/wiki/User:Gkm563))
-  - *Role*: Project ideation, core engine architecture, frontend design, Wikidata reconciliation, multilingual fallback algorithms, and maintainer.
-  - *Meta-Wiki*: [User:Gkm563](https://meta.wikimedia.org/wiki/User:Gkm563)
-  - *GitHub*: [@gkm563](https://github.com/gkm563)
-- **Project Mentor & Advisor**: **Suyash Dwivedi** ([User:Suyash.dwivedi](https://meta.wikimedia.org/wiki/User:Suyash.dwivedi))
-  - *Role*: Wikimedia community guidance, strategic mentorship, and Toolforge ecosystem alignment.
-  - *Meta-Wiki*: [User:Suyash.dwivedi](https://meta.wikimedia.org/wiki/User:Suyash.dwivedi)
-  - *GitHub*: [@SuyashDwivedi](https://github.com/SuyashDwivedi)
-- **Visual Identity / Logo**: [EduWiki Hub Logo (without text)](https://commons.wikimedia.org/wiki/File:EduWiki_Hub_Logo_without_text.png) by [Muze'n](https://commons.wikimedia.org/wiki/User:Muze%27n), available under [CC0](https://creativecommons.org/publicdomain/zero/1.0/) on Wikimedia Commons.
 
 ---
 
 ## Supported Wikimedia Sister Projects
 
-| Project | Icon | Purpose in WikiSyllabus |
-| ------- | :--: | ----------------------- |
-| **Wikipedia** | 📖 | In-depth encyclopedic introductions, key definitions, and concept overviews. |
-| **Wikidata** | 🌐 | Canonical multilingual entity identifiers (`Q-IDs`), structured relationships, and sitelinks. |
-| **Wikibooks** | 📚 | Full textbooks, chapter readings, and modular curriculum manuals. |
-| **Wikiversity** | 🎓 | Interactive lecture materials, course outlines, and learning activities. |
-| **Wiktionary** | 🔤 | Precise etymological definitions, pronunciation, and lexical context. |
-| **Wikimedia Commons** | 🖼️ | High-resolution scientific diagrams, historical photographs, and vector schematics. |
+| Project | Purpose in WikiSyllabus |
+| ------- | ----------------------- |
+| **Wikipedia** | Primary, alternative, and universal-fallback encyclopedic articles across 300+ languages. |
+| **Wikidata** | Canonical concept Q-IDs, multilingual sitelink discovery, and Featured/Good Article quality badges. |
+| **Wikibooks** | Open textbooks and structured study manuals when available. |
+| **Wikiversity** | Interactive learning modules and university course materials. |
+| **Wiktionary** | Lexical definitions, pronunciation, and terminology reference. |
+| **Wikimedia Commons** | Educational diagrams, visual schematics, and topic categories. |
 
 ---
 
@@ -143,9 +124,9 @@ flowchart TD
 
 ### Prerequisites
 
-- **Python 3.10+** (verified on 3.10, 3.11, 3.12, 3.13, and 3.14)
+- **Python 3.10+** (verified on Python 3.10, 3.11, 3.12, and 3.13)
 - **Git**
-- Modern web browser (Chrome, Firefox, Safari, Edge)
+- A modern web browser (Chrome, Firefox, Edge, Safari)
 
 ### Local Installation
 
@@ -158,172 +139,124 @@ flowchart TD
 2. **Create and activate a virtual environment**:
    ```bash
    python -m venv venv
-   # On Linux/macOS:
+   # Linux / macOS:
    source venv/bin/activate
-   # On Windows (PowerShell):
+   # Windows PowerShell:
    .\venv\Scripts\Activate.ps1
    ```
 
-3. **Install dependencies**:
+3. **Install Python dependencies**:
    ```bash
    pip install -r requirements.txt
    ```
 
-4. **Launch the application**:
+4. **Start the local server**:
    ```bash
    python app.py
    ```
-   Open your browser at `http://localhost:8000`.
+   Visit `http://localhost:8000` in your browser.
 
 ### Running Automated Tests
 
-Run the complete 6-suite unit and integration test framework:
+Run the full unit and integration test suite:
 
 ```bash
 python test_wikisyllabus.py
 ```
 
-Expected output:
-```text
-......
-----------------------------------------------------------------------
-Ran 6 tests in 4.5s
-
-OK
-```
-
 ---
 
-## Container Deployment (Docker & Compose)
+## Wikimedia Toolforge & Container Deployment
 
-### Using Docker
+WikiSyllabus is configured for both **Wikimedia Toolforge** and containerized **Docker** deployments:
+
+- **`Procfile`**: Launches `web: python3 app.py` listening on `0.0.0.0:$PORT` (default `8000`).
+- **`Dockerfile`**: Runs as non-root user `wikisyllabus` on Python 3.12-slim with built-in health probe (`GET /api/health`).
+- **`toolinfo.json`**: Toolforge metadata targeting `https://wikisyllabus.toolforge.org`.
+- **Wikimedia API Etiquette**: Sends explicit `User-Agent` headers on outbound Wikimedia requests, uses bounded worker pools and batched 50-item API requests, and bounds in-memory caches (`<= 2500` entries) for stable long-running Toolforge pods.
+
+### Running with Docker / Docker Compose
 
 ```bash
-# Build Docker image
 docker build -t wikisyllabus .
-
-# Run container
 docker run -d -p 8000:8000 --name wikisyllabus-app wikisyllabus
 ```
 
-### Using Docker Compose
+Or via Compose:
 
 ```bash
 docker compose up -d
 ```
-Access the application at `http://localhost:8000`.
 
----
+### Vercel Deployment
 
-### Wikimedia Toolforge Deployment
-
-WikiSyllabus complies with Wikimedia Toolforge environment policies:
-- Explicit custom `User-Agent` headers (`WikiSyllabus/1.0 (https://toolhub.wikimedia.org;`).
-- Non-root user execution (`USER wikisyllabus`).
-- WSGI compatibility for Kubernetes webservice deployment (`webservice --backend=kubernetes python3.11 start`).
+A serverless mirror (`api/index.py`, `api/process.py`, `api/health.py`, `public/index.html`) is configured via `vercel.json` and hosted at [https://wikisyllabus.vercel.app](https://wikisyllabus.vercel.app).
 
 ---
 
 ## REST API Reference
 
-### 1. Process Syllabus
-Generate a structured learning pathway from raw curriculum input.
+### 1. Map Syllabus (`POST /api/process`)
 
-- **URL**: `/api/process`
-- **Method**: `POST`
-- **Headers**: `Content-Type: application/json`
-- **Payload Limits**: Max 512 KB
+- **Content-Type**: `application/json`
+- **Maximum Request Size**: `512 KB`
 
 #### Request Body
 ```json
 {
-  "syllabus": "Unit 1: Quantum Mechanics\n- Wave-particle duality\n- Schrodinger equation\nUnit 2: Thermodynamics\n- Carnot cycle",
-  "lang": "en",
-  "fallback_lang": "hi"
+  "syllabus": "Unit 1: Quantum Physics\nWave-particle duality, Schrödinger equation\nUnit 2: Thermodynamics\nCarnot cycle, Entropy",
+  "target_lang": "hi",
+  "fallback_lang": "en",
+  "cross_lang": "es",
+  "compared_langs": ["en", "hi", "es", "fr", "sa"],
+  "use_pivot": true
 }
 ```
 
-#### Response (200 OK)
-```json
-{
-  "status": "success",
-  "language": "en",
-  "fallback_language": "hi",
-  "total_concepts": 3,
-  "units": [
-    {
-      "unit_title": "Unit 1: Quantum Mechanics",
-      "concepts": [
-        {
-          "term": "Wave-particle duality",
-          "wikidata_id": "Q11059",
-          "wikipedia": {
-            "title": "Wave–particle duality",
-            "url": "https://en.wikipedia.org/wiki/Wave%E2%80%93particle_duality",
-            "extract": "Wave–particle duality is the concept in quantum mechanics...",
-            "thumbnail": "https://upload.wikimedia.org/...jpg",
-            "lang": "en",
-            "is_fallback": false
-          },
-          "sister_projects": {
-            "wikibooks": { "title": "Modern Physics/Wave-Particle Duality", "url": "..." },
-            "wikiversity": { "title": "Quantum Mechanics/Wave function", "url": "..." },
-            "wiktionary": { "title": "wave-particle duality", "url": "..." },
-            "commons": { "title": "Category:Wave-particle duality", "url": "..." }
-          }
-        }
-      ]
-    }
-  ]
-}
-```
+#### Response (`200 OK`)
+Returns `success`, `target_lang`, `fallback_lang`, `cross_lang`, `stats` (`total_topics`, `exact_matches`, `fallback_matches`, `coverage_pct`), and structured `units` containing each topic's `qid`, `wikidata_url`, `status`, `quality`, `article`, `compared_wikis`, and sister-project links (`wikibooks`, `wikiversity`, `wiktionary`, `commons`).
 
-### 2. Health Probe
-- **URL**: `/api/health` or `/healthz`
-- **Method**: `GET`
-- **Response**: `{"status": "healthy", "service": "WikiSyllabus", "version": "1.0.0"}`
+### 2. Health Check (`GET /api/health` or `/healthz`)
+
+- **Response (`200 OK`)**: `{"status": "healthy", "service": "WikiSyllabus", "app": "WikiSyllabus"}`
 
 ---
 
-## Security & Performance
+## Security & Production Hardening
 
-- **Payload Protection**: Strict 512 KB request limits mitigate denial-of-service memory exhaustion.
-- **Privacy-First OCR**: Client-side image processing via WebAssembly prevents unneeded cloud uploads.
-- **Thread Safety**: Thread locks protect in-memory cache structures across concurrent requests.
-- **Bounded Concurrency**: Maximum 8 worker threads per request prevent host CPU starvation.
+- **Path Traversal Prevention**: Static asset resolution in `core/http_utils.py` (`resolve_safe_static_path`) rejects null bytes, `.`/`..` segments, encoded traversal sequences, and paths outside the static directory via `os.path.realpath` containment checks.
+- **SSRF Guard with Redirect Validation**: `UrlSyllabusExtractor` blocks private, loopback, link-local, reserved, and multicast IP ranges at initial request AND re-validates every HTTP redirect target (`allow_redirects=False`, max 3 hops).
+- **XSS Mitigation**: Frontend DOM rendering escapes all untrusted dynamic text (`escapeHtml`) and validates hyperlink protocols (`safeHref` allowing `http:` / `https:` only).
+- **Input & Payload Guards**: Rejects malformed or negative `Content-Length` headers, caps JSON requests at `512 KB`, validates Wikipedia language codes (`^[a-z0-9\-]{1,16}$`), sends security response headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`), and avoids exposing raw internal exception strings in API errors.
+- **Privacy-Preserving File Processing**: Uploaded PDFs and images are parsed/OCR'd 100% locally in the visitor's browser via `PDF.js` and `Tesseract.js` without uploading student files to any backend storage.
+
+See [SECURITY.md](SECURITY.md) for responsible vulnerability reporting details.
 
 ---
-**Disclaimer**
 
-WikiSyllabus is an educational syllabus exploration and learning-resource discovery tool. It is not an examination preparation platform, college or university admission service, ranking system, or a guarantee of academic success.
+## Project Attribution & Governance
 
-The primary purpose of WikiSyllabus is to help students understand their academic syllabi, explore individual topics, and discover relevant educational resources through the Wikimedia ecosystem.
+- **Lead Developer & Author**: **Gautam Kumar Maurya** ([`User:Gkm563`](https://meta.wikimedia.org/wiki/User:Gkm563) · GitHub [@gkm563](https://github.com/gkm563))
+- **Project Mentor**: **Suyash Dwivedi** ([`User:Suyash.dwivedi`](https://meta.wikimedia.org/wiki/User:Suyash.dwivedi) · GitHub [@SuyashDwivedi](https://github.com/SuyashDwivedi))
+- **Mentorship Program**: [EduWiki Hub Mentorship Program — Cohort 2](https://meta.wikimedia.org/wiki/Wikipedia_%26_Education_User_Group/EduWiki_Hub/Mentorship_program/Cohort_2)
+- **Visual Identity / Logo**: [EduWiki Hub Logo (without text)](https://commons.wikimedia.org/wiki/File:EduWiki_Hub_Logo_without_text.png) by [Muze'n](https://commons.wikimedia.org/wiki/User:Muze%27n), available under [CC0](https://creativecommons.org/publicdomain/zero/1.0/) on Wikimedia Commons.
 
-WikiSyllabus brings together learning resources from Wikimedia projects such as Wikipedia, Wikidata, Wikibooks, Wikiversity, Wiktionary, and Wikimedia Commons. These resources are created, maintained, and improved through the collective efforts of Wikimedia volunteers and contributors worldwide.
+---
 
-Important things users should understand:
-
-WikiSyllabus does not guarantee top marks, examination success, academic excellence, college admission, or university placement.
-Following the suggested learning pathways does not guarantee complete coverage of any academic syllabus.
-The information and educational materials are sourced from community-driven Wikimedia projects and may vary in accuracy, completeness, quality, and availability.
-Suggested articles, references, and learning materials are supplementary resources, not substitutes for prescribed textbooks, official study materials, classroom teaching, or guidance from qualified educators.
-Students are encouraged to study thoughtfully, use their own understanding, verify information from reliable sources, and follow their institution's academic requirements.
-The tool provides learning-resource suggestions based on syllabus topics; it does not decide what students must study or how they should prepare for examinations.
-
-Our Philosophy
-
-WikiSyllabus is built to make knowledge discovery easier and more accessible. It helps learners find relevant resources and explore subjects beyond their classroom syllabus. What students choose to read, how they understand concepts, and how they apply their knowledge remain entirely their own responsibility.
-
-Community & Independence
-
-WikiSyllabus is an independent, community-oriented educational technology project developed using resources from the Wikimedia ecosystem. It is not an official product of, nor endorsed by, the Wikimedia Foundation. References to Wikimedia projects do not imply institutional endorsement.
-
-Learn with curiosity, explore with an open mind, and study with your own understanding.
 ## Contributing
 
-We welcome community contributions! Please review [CONTRIBUTING.md](CONTRIBUTING.md) for local development instructions, automated testing requirements, and Wikimedia Gerrit commit standards.
+Contributions, localization improvements, and bug reports are welcome! Please review [CONTRIBUTING.md](CONTRIBUTING.md) for development guidelines, test expectations, and Wikimedia Gerrit commit formatting rules.
 
 ---
+
+## Disclaimer
+
+WikiSyllabus is an educational syllabus exploration and learning-resource discovery tool. It is not an examination preparation platform, college or university admission service, ranking system, or guarantee of academic performance. All referenced articles and media come from community-maintained Wikimedia projects; students should study with critical understanding alongside official curricula and guidance from qualified educators.
+
+WikiSyllabus is an independent open-source project built for the Wikimedia educational community and is not an official product of, nor endorsed by, the Wikimedia Foundation.
+
+---
+
 ## License
 
-WikiSyllabus is open source software licensed under the **MIT License**. See [LICENSE](LICENSE) for complete details.
+WikiSyllabus is open-source software licensed under the **MIT License**. See [LICENSE](LICENSE) for full details.

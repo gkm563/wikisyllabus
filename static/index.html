@@ -55,6 +55,9 @@
   <!-- Tesseract.js (Client-side WASM OCR) -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
+  <!-- PDF.js (Client-side PDF Syllabus Extractor) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
   <style>
     :root {
       --wm-blue: #006699;
@@ -1129,7 +1132,7 @@
             <i class="bi bi-fonts"></i> Text / Paste
           </button>
           <button class="segmented-btn" id="tab-btn-image" onclick="switchMode('image')">
-            <i class="bi bi-camera"></i> Image / Photo (OCR)
+            <i class="bi bi-file-earmark-arrow-up"></i> PDF / Image (OCR)
           </button>
         </div>
       </div>
@@ -1171,15 +1174,15 @@
         </div>
       </div>
 
-      <!-- Tab 2: Image Mode (OCR) -->
+      <!-- Tab 2: PDF & Image Mode (OCR) -->
       <div id="mode-image-container" class="d-none">
         <div class="row g-3">
           <div class="col-lg-6">
             <div class="modern-dropzone" id="dropzone" onclick="document.getElementById('imageFileInput').click()">
-              <input type="file" id="imageFileInput" accept="image/*,.txt,.md" class="d-none" onchange="handleImageFile(this.files[0])">
+              <input type="file" id="imageFileInput" accept="image/*,.pdf,application/pdf,.txt,.md" class="d-none" onchange="handleImageFile(this.files[0])">
               <i class="bi bi-cloud-arrow-up display-5 text-primary mb-2 d-block"></i>
-              <h6 class="fw-bold mb-1 text-dark">Click to browse or drop syllabus image</h6>
-              <p class="small text-muted mb-3">Upload textbook photo, syllabus document scan, or screenshot (JPG, PNG, WEBP).<br>Or press <strong>Ctrl+V</strong> anywhere to paste an image from clipboard!</p>
+              <h6 class="fw-bold mb-1 text-dark">Click to browse or drop syllabus PDF or image</h6>
+              <p class="small text-muted mb-3">Upload a university syllabus <strong>PDF</strong>, textbook photo, or screenshot (PDF, JPG, PNG, WEBP, TXT).<br>Processed privately in your browser — press <strong>Ctrl+V</strong> to paste images!</p>
               
               <div class="d-flex justify-content-center gap-2">
                 <button type="button" class="btn btn-sm btn-outline-primary fw-semibold" onclick="event.stopPropagation(); loadSampleImage();">
@@ -1192,13 +1195,13 @@
           <div class="col-lg-6">
             <div id="imagePreviewContainer" class="p-3 border rounded-3 bg-light text-center h-100 d-flex flex-column justify-content-center align-items-center">
               <div id="noImagePrompt" class="text-muted small py-4">
-                <i class="bi bi-image display-6 d-block mb-2 text-secondary opacity-50"></i>
-                No image selected yet. Drop an image or try the sample button.
+                <i class="bi bi-file-earmark-richtext display-6 d-block mb-2 text-secondary opacity-50"></i>
+                No PDF or image selected yet. Drop a syllabus file or try the sample button.
               </div>
 
               <div id="hasImageWrapper" class="d-none w-100">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                  <span class="small fw-bold text-dark"><i class="bi bi-image me-1 text-primary"></i>Image Preview</span>
+                  <span id="previewHeaderLabel" class="small fw-bold text-dark"><i class="bi bi-file-earmark-check me-1 text-primary"></i>File Preview</span>
                   <button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="resetImage()"><i class="bi bi-x me-1"></i>Remove</button>
                 </div>
                 <img id="imagePreview" class="preview-thumbnail mb-2" alt="Syllabus Preview">
@@ -1230,7 +1233,7 @@
 
                   <div class="d-flex gap-2 mt-2">
                     <button id="ocrStartBtn" class="btn btn-primary btn-sm flex-grow-1 fw-semibold" onclick="startOcr()">
-                      <i class="bi bi-arrow-repeat me-1"></i> Re-Scan Image
+                      <i class="bi bi-arrow-repeat me-1"></i> Re-Scan File
                     </button>
                     <button type="button" class="btn btn-outline-secondary btn-sm" onclick="switchMode('text')">
                       <i class="bi bi-pencil-square me-1"></i> Open in Editor
@@ -1395,8 +1398,30 @@
   <script>
     let currentData = null;
     let selectedImageFile = null;
+    let selectedPdfFile = null;
     let ocrWorker = null;
     const clientCache = new Map(); // Fast client-side cache for instant results
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeHref(url) {
+      if (!url || typeof url !== 'string') return '#';
+      try {
+        const parsed = new URL(url, window.location.origin);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+          return parsed.href;
+        }
+      } catch (e) {}
+      return '#';
+    }
 
     const SAMPLES = {
       physics: `Unit 1: Quantum Physics
@@ -1563,8 +1588,10 @@ Indian National Congress, Swadeshi movement, Non-cooperation movement, Quit Indi
     function handleImageFile(file) {
       if (!file) return;
 
+      const lowerName = (file.name || '').toLowerCase();
+
       // Direct text / markdown file support
-      if (file.type === 'text/plain' || file.name.endsWith('.txt') || file.name.endsWith('.md')) {
+      if (file.type === 'text/plain' || lowerName.endsWith('.txt') || lowerName.endsWith('.md')) {
         const reader = new FileReader();
         reader.onload = (e) => {
           document.getElementById('syllabusText').value = e.target.result;
@@ -1574,7 +1601,23 @@ Indian National Congress, Swadeshi movement, Non-cooperation movement, Quit Indi
         return;
       }
 
+      // PDF syllabus extraction support (text + scanned OCR fallback)
+      if (file.type === 'application/pdf' || lowerName.endsWith('.pdf')) {
+        handlePdfFile(file);
+        return;
+      }
+
+      if (!file.type.startsWith('image/')) {
+        alert('Unsupported file format. Please upload a PDF, image (JPG/PNG/WEBP), or TXT file.');
+        return;
+      }
+
+      selectedPdfFile = null;
       selectedImageFile = file;
+      const previewLabel = document.getElementById('previewHeaderLabel');
+      if (previewLabel) {
+        previewLabel.innerHTML = '<i class="bi bi-image me-1 text-primary"></i>Image Preview';
+      }
 
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -1590,8 +1633,170 @@ Indian National Congress, Swadeshi movement, Non-cooperation movement, Quit Indi
       reader.readAsDataURL(file);
     }
 
+    function _buildPdfFallbackThumb(fileName, pageCount) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 460;
+      canvas.height = 170;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#eff6ff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#006699';
+      ctx.font = 'bold 20px Arial, sans-serif';
+      ctx.fillText('PDF Syllabus Document', 24, 58);
+      ctx.fillStyle = '#334155';
+      ctx.font = '14px Arial, sans-serif';
+      const label = (fileName || 'syllabus.pdf').slice(0, 42);
+      ctx.fillText(label, 24, 94);
+      ctx.fillStyle = '#0f766e';
+      ctx.font = 'bold 14px Arial, sans-serif';
+      ctx.fillText(`${pageCount} page(s) loaded`, 24, 126);
+      return canvas.toDataURL('image/png');
+    }
+
+    async function handlePdfFile(file) {
+      if (!file) return;
+      if (file.size > 25 * 1024 * 1024) {
+        alert('PDF file exceeds 25 MB limit. Please upload a smaller syllabus PDF.');
+        return;
+      }
+
+      if (!window.pdfjsLib) {
+        alert('PDF extraction library is still loading. Please try again in a moment.');
+        return;
+      }
+
+      if (window.pdfjsLib.GlobalWorkerOptions) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+
+      selectedImageFile = null;
+      selectedPdfFile = file;
+
+      const progressWrapper = document.getElementById('ocrProgressWrapper');
+      const progressBar = document.getElementById('ocrProgressBar');
+      const statusText = document.getElementById('ocrStatusText');
+      const startBtn = document.getElementById('ocrStartBtn');
+      const resultBox = document.getElementById('ocrResultBox');
+      const previewArea = document.getElementById('imageExtractedPreview');
+      const previewLabel = document.getElementById('previewHeaderLabel');
+      const previewImg = document.getElementById('imagePreview');
+
+      document.getElementById('noImagePrompt').classList.add('d-none');
+      document.getElementById('hasImageWrapper').classList.remove('d-none');
+      if (resultBox) resultBox.classList.add('d-none');
+      progressWrapper.classList.remove('d-none');
+      if (startBtn) startBtn.disabled = true;
+      if (previewLabel) {
+        previewLabel.innerHTML = `<i class="bi bi-file-earmark-pdf text-danger me-1"></i>PDF Preview: ${escapeHtml(file.name)}`;
+      }
+      progressBar.style.width = '10%';
+      progressBar.innerText = '10%';
+      statusText.innerText = 'Reading PDF syllabus pages...';
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const maxTextPages = Math.min(pdf.numPages, 25);
+
+        if (previewLabel) {
+          previewLabel.innerHTML = `<i class="bi bi-file-earmark-pdf text-danger me-1"></i>PDF (${pdf.numPages} page${pdf.numPages > 1 ? 's' : ''}): ${escapeHtml(file.name)}`;
+        }
+
+        // Render Page 1 preview thumbnail
+        try {
+          const firstPage = await pdf.getPage(1);
+          const vp = firstPage.getViewport({ scale: 0.7 });
+          const thumbCanvas = document.createElement('canvas');
+          thumbCanvas.width = vp.width;
+          thumbCanvas.height = vp.height;
+          await firstPage.render({ canvasContext: thumbCanvas.getContext('2d'), viewport: vp }).promise;
+          if (previewImg) previewImg.src = thumbCanvas.toDataURL('image/png');
+        } catch (thumbErr) {
+          if (previewImg) previewImg.src = _buildPdfFallbackThumb(file.name, pdf.numPages);
+        }
+
+        // Extract digital text grouped cleanly by line Y-coordinates
+        const pageChunks = [];
+        for (let p = 1; p <= maxTextPages; p++) {
+          const pct = Math.min(75, Math.round((p / maxTextPages) * 65) + 10);
+          progressBar.style.width = pct + '%';
+          progressBar.innerText = pct + '%';
+          statusText.innerText = `Extracting text from page ${p} of ${maxTextPages}...`;
+
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          const lineMap = new Map();
+
+          for (const item of content.items || []) {
+            const str = (item.str || '').trim();
+            if (!str) continue;
+            const yKey = Array.isArray(item.transform) ? Math.round(item.transform[5] / 4) : 0;
+            if (!lineMap.has(yKey)) lineMap.set(yKey, []);
+            lineMap.get(yKey).push({ x: Array.isArray(item.transform) ? item.transform[4] : 0, text: item.str });
+          }
+
+          const sortedY = Array.from(lineMap.keys()).sort((a, b) => b - a);
+          const lines = sortedY.map(y =>
+            lineMap.get(y)
+              .sort((a, b) => a.x - b.x)
+              .map(tok => tok.text)
+              .join(' ')
+              .replace(/\s+/g, ' ')
+              .trim()
+          ).filter(Boolean);
+
+          if (lines.length) pageChunks.push(lines.join('\n'));
+        }
+
+        let extracted = pageChunks.join('\n').trim();
+
+        // Scanned PDF fallback: render up to 5 pages and run Tesseract OCR
+        if (extracted.replace(/\s+/g, '').length < 25) {
+          const ocrLang = document.getElementById('ocrLang')?.value || 'eng';
+          const maxScanPages = Math.min(pdf.numPages, 5);
+          const ocrParts = [];
+          for (let p = 1; p <= maxScanPages; p++) {
+            statusText.innerText = `Scanned PDF detected — running OCR on page ${p} of ${maxScanPages}...`;
+            const page = await pdf.getPage(p);
+            const viewport = page.getViewport({ scale: 1.8 });
+            const canvas = document.createElement('canvas');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+            const ret = await Tesseract.recognize(canvas, ocrLang);
+            const pageTxt = (ret?.data?.text || '').trim();
+            if (pageTxt) ocrParts.push(pageTxt);
+            const pct = Math.min(95, 75 + Math.round((p / maxScanPages) * 20));
+            progressBar.style.width = pct + '%';
+            progressBar.innerText = pct + '%';
+          }
+          extracted = ocrParts.join('\n').trim();
+        }
+
+        progressBar.style.width = '100%';
+        progressBar.innerText = '100%';
+
+        if (!extracted) {
+          statusText.innerText = 'No readable text found in PDF. Try a clearer scan or paste text directly.';
+          return;
+        }
+
+        statusText.innerText = `PDF syllabus extracted (${maxTextPages} page${maxTextPages > 1 ? 's' : ''})! Ready to map.`;
+        if (previewArea) previewArea.value = extracted;
+        document.getElementById('syllabusText').value = extracted;
+        if (resultBox) resultBox.classList.remove('d-none');
+      } catch (err) {
+        console.error('PDF Error:', err);
+        statusText.innerText = 'PDF extraction failed: ' + (err.message || 'Unable to parse PDF');
+      } finally {
+        if (startBtn) startBtn.disabled = false;
+      }
+    }
+
     function resetImage() {
       selectedImageFile = null;
+      selectedPdfFile = null;
       document.getElementById('imageFileInput').value = '';
       document.getElementById('noImagePrompt').classList.remove('d-none');
       document.getElementById('hasImageWrapper').classList.add('d-none');
@@ -1650,7 +1855,10 @@ Reinforcement learning, Generative adversarial network, Transformer`;
 
       canvas.toBlob(blob => {
         const file = new File([blob], 'sample_ai_syllabus.png', { type: 'image/png' });
+        selectedPdfFile = null;
         selectedImageFile = file;
+        const previewLabel = document.getElementById('previewHeaderLabel');
+        if (previewLabel) previewLabel.innerHTML = '<i class="bi bi-image me-1 text-primary"></i>Image Preview';
 
         const preview = document.getElementById('imagePreview');
         if (preview) preview.src = canvas.toDataURL('image/png');
@@ -1673,10 +1881,14 @@ Reinforcement learning, Generative adversarial network, Transformer`;
       }, 'image/png');
     }
 
-    // High-speed OCR with Tesseract.js WASM
+    // High-speed OCR with Tesseract.js WASM (also handles PDF re-scan)
     async function startOcr() {
+      if (selectedPdfFile && !selectedImageFile) {
+        await handlePdfFile(selectedPdfFile);
+        return;
+      }
       if (!selectedImageFile) {
-        alert('Please choose or drop an image first!');
+        alert('Please choose or drop a syllabus PDF or image first!');
         return;
       }
 
@@ -1739,11 +1951,11 @@ Reinforcement learning, Generative adversarial network, Transformer`;
         document.getElementById('syllabusText').value = text;
       }
 
-      // If on Image tab with image selected but not yet extracted, auto-run OCR
-      if (!text && selectedImageFile) {
+      // If on PDF/Image tab with file selected but not yet extracted, auto-extract
+      if (!text && (selectedImageFile || selectedPdfFile)) {
         const procBtn = document.getElementById('processBtn');
         procBtn.disabled = true;
-        procBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Scanning Image...';
+        procBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span> ${selectedPdfFile ? 'Extracting PDF...' : 'Scanning Image...'}`;
         await startOcr();
         text = document.getElementById('syllabusText').value.trim();
         procBtn.disabled = false;
@@ -1751,7 +1963,7 @@ Reinforcement learning, Generative adversarial network, Transformer`;
       }
 
       if (!text) {
-        alert('Please type or paste syllabus text, or upload a syllabus image first!');
+        alert('Please type or paste syllabus text, or upload a syllabus PDF or image first!');
         switchMode('text');
         document.getElementById('syllabusText').focus();
         return;
@@ -1860,7 +2072,7 @@ Reinforcement learning, Generative adversarial network, Transformer`;
         const covPct = data.stats?.coverage_pct ?? 100;
         const dateStr = new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' });
         const sourceNote = data.source_title
-          ? `<div class="small text-muted mt-1"><strong>Source:</strong> ${(data.source_title || '').replace(/</g, '&lt;')}</div>`
+          ? `<div class="small text-muted mt-1"><strong>Source:</strong> ${escapeHtml(data.source_title)}</div>`
           : '';
         printHeader.innerHTML = `
           <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -1868,12 +2080,12 @@ Reinforcement learning, Generative adversarial network, Transformer`;
               <img src="/logo.png" alt="WikiSyllabus" style="width: 34px; height: 34px; object-fit: contain; border-radius: 6px; border: 1px solid #cbd5e1; padding: 2px; background: #fff;">
               <div>
                 <div class="fw-bold" style="font-size: 13pt; color: #0f172a; line-height: 1.1;">WikiSyllabus — Academic Study Guide</div>
-                <div class="small text-muted" style="font-size: 8.2pt;">Curated Multilingual Wikimedia Learning Pathway &bull; Generated ${dateStr}</div>
+                <div class="small text-muted" style="font-size: 8.2pt;">Curated Multilingual Wikimedia Learning Pathway &bull; Generated ${escapeHtml(dateStr)}</div>
               </div>
             </div>
             <div class="text-end" style="font-size: 8.3pt;">
-              <div><strong>Coverage:</strong> ${covPct}% (${exact + fallback}/${total} topics)</div>
-              <div class="text-muted"><strong>Languages:</strong> ${targetName} (${data.target_lang}) &rarr; ${fallbackName} (${data.fallback_lang}) &bull; Cross: ${crossName}</div>
+              <div><strong>Coverage:</strong> ${escapeHtml(covPct)}% (${exact + fallback}/${total} topics)</div>
+              <div class="text-muted"><strong>Languages:</strong> ${escapeHtml(targetName)} (${escapeHtml(data.target_lang)}) &rarr; ${escapeHtml(fallbackName)} (${escapeHtml(data.fallback_lang)}) &bull; Cross: ${escapeHtml(crossName)}</div>
             </div>
           </div>
           ${sourceNote}
@@ -1888,12 +2100,12 @@ Reinforcement learning, Generative adversarial network, Transformer`;
         noticeEl.className = 'alert alert-info border-0 shadow-sm small mb-3 d-flex flex-column gap-1';
         let noticeHtml = '';
         if (data.source_url) {
-          const safeTitle = (data.source_title || data.source_url).replace(/</g, '&lt;').replace(/>/g, '&gt;');
-          const safeUrl = encodeURI(data.source_url);
+          const safeTitle = escapeHtml(data.source_title || data.source_url);
+          const safeUrl = safeHref(data.source_url);
           noticeHtml += `<div><i class="bi bi-globe2 text-primary me-1"></i><strong>Extracted from URL:</strong> <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="text-decoration-none">${safeTitle}</a></div>`;
         }
         if (data.stats?.truncated_from) {
-          noticeHtml += `<div><i class="bi bi-lightning-charge text-warning me-1"></i>Showing top <strong>${total}</strong> of <strong>${data.stats.truncated_from}</strong> detected topics for fast mapping. Paste a specific subject or chapter for complete topic-by-topic results.</div>`;
+          noticeHtml += `<div><i class="bi bi-lightning-charge text-warning me-1"></i>Showing top <strong>${total}</strong> of <strong>${escapeHtml(data.stats.truncated_from)}</strong> detected topics for fast mapping. Paste a specific subject or chapter for complete topic-by-topic results.</div>`;
         }
         noticeEl.innerHTML = noticeHtml;
         container.appendChild(noticeEl);
@@ -1909,15 +2121,15 @@ Reinforcement learning, Generative adversarial network, Transformer`;
           
           let badgeHtml = '';
           if (t.status === 'EXACT_MATCH') {
-            badgeHtml = `<span class="pill-badge badge-exact-pill"><i class="bi bi-check-circle-fill"></i> ${t.status_text}</span>`;
+            badgeHtml = `<span class="pill-badge badge-exact-pill"><i class="bi bi-check-circle-fill"></i> ${escapeHtml(t.status_text)}</span>`;
           } else if (t.status === 'FALLBACK_MATCH') {
-            badgeHtml = `<span class="pill-badge badge-fallback-pill"><i class="bi bi-book-half"></i> ${t.status_text}</span>`;
+            badgeHtml = `<span class="pill-badge badge-fallback-pill"><i class="bi bi-book-half"></i> ${escapeHtml(t.status_text)}</span>`;
           } else {
             badgeHtml = `<span class="pill-badge bg-light text-secondary border"><i class="bi bi-info-circle me-1"></i>Reference Definition</span>`;
           }
 
           if (t.quality && t.quality.is_high_quality) {
-            badgeHtml += ` <span class="pill-badge ${t.quality.tier === 'FEATURED' ? 'badge-featured-pill' : 'badge-good-pill'} ms-1"><i class="bi bi-patch-check-fill"></i> ${t.quality.badge_name}</span>`;
+            badgeHtml += ` <span class="pill-badge ${t.quality.tier === 'FEATURED' ? 'badge-featured-pill' : 'badge-good-pill'} ms-1"><i class="bi bi-patch-check-fill"></i> ${escapeHtml(t.quality.badge_name)}</span>`;
           }
 
           let highlightHtml = '';
@@ -1926,13 +2138,13 @@ Reinforcement learning, Generative adversarial network, Transformer`;
             highlightHtml = `
               <div class="quality-highlight-banner mb-2 p-2 rounded border d-flex align-items-center justify-content-between flex-wrap gap-2">
                 <div class="d-flex align-items-center gap-2">
-                  <span class="badge ${h.tier === 'FEATURED' ? 'bg-warning text-dark' : 'bg-success text-white'} px-2 py-1">${h.icon} ${h.badge_name}</span>
+                  <span class="badge ${h.tier === 'FEATURED' ? 'bg-warning text-dark' : 'bg-success text-white'} px-2 py-1">${escapeHtml(h.icon)} ${escapeHtml(h.badge_name)}</span>
                   <span class="small fw-semibold text-dark">
-                    High-quality peer-reviewed article available in <strong>${h.lang_name} Wikipedia</strong>
+                    High-quality peer-reviewed article available in <strong>${escapeHtml(h.lang_name)} Wikipedia</strong>
                   </span>
                 </div>
-                <a href="${h.url}" target="_blank" class="btn btn-sm btn-outline-dark py-1 px-2 fw-semibold text-nowrap">
-                  Read ${h.lang_name} Edition <i class="bi bi-box-arrow-up-right small ms-1"></i>
+                <a href="${safeHref(h.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-dark py-1 px-2 fw-semibold text-nowrap">
+                  Read ${escapeHtml(h.lang_name)} Edition <i class="bi bi-box-arrow-up-right small ms-1"></i>
                 </a>
               </div>
             `;
@@ -1942,14 +2154,14 @@ Reinforcement learning, Generative adversarial network, Transformer`;
           if (t.article) {
             articleHtml = `
               <div class="d-flex gap-3 mt-2 align-items-start concept-article-layout">
-                ${t.article.thumbnail_url ? `<img src="${t.article.thumbnail_url}" class="article-thumb" alt="Thumbnail">` : ''}
+                ${t.article.thumbnail_url ? `<img src="${safeHref(t.article.thumbnail_url)}" class="article-thumb" alt="Thumbnail">` : ''}
                 <div class="flex-grow-1">
                   <div class="fw-bold mb-1">
-                    <a href="${t.article.page_url}" target="_blank" class="text-decoration-none text-primary">
-                      ${t.article.title} <i class="bi bi-box-arrow-up-right small"></i>
+                    <a href="${safeHref(t.article.page_url)}" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-primary">
+                      ${escapeHtml(t.article.title)} <i class="bi bi-box-arrow-up-right small"></i>
                     </a>
                   </div>
-                  <p class="small text-muted mb-0" style="line-height: 1.45;">${t.article.extract || t.wikidata_desc || 'Article available on Wikipedia.'}</p>
+                  <p class="small text-muted mb-0" style="line-height: 1.45;">${escapeHtml(t.article.extract || t.wikidata_desc || 'Article available on Wikipedia.')}</p>
                 </div>
               </div>
             `;
@@ -1957,7 +2169,7 @@ Reinforcement learning, Generative adversarial network, Transformer`;
             articleHtml = `
               <div class="mt-2 p-2 rounded bg-light border text-muted small">
                 <span class="fw-semibold text-dark me-1"><i class="bi bi-info-circle text-primary me-1"></i>Definition:</span>
-                <span>${t.wikidata_desc || 'Educational topic reference.'}</span>
+                <span>${escapeHtml(t.wikidata_desc || 'Educational topic reference.')}</span>
               </div>
             `;
           }
@@ -1966,16 +2178,16 @@ Reinforcement learning, Generative adversarial network, Transformer`;
           if (t.wikibooks || t.wikiversity || t.wiktionary || t.commons) {
             crossProjectHtml = '<div class="d-flex flex-wrap gap-2 mt-2 pt-2 border-top">';
             if (t.wikibooks) {
-              crossProjectHtml += `<a href="${t.wikibooks.url}" target="_blank" class="cross-project-chip"><i class="bi bi-book text-primary"></i>Wikibooks: ${t.wikibooks.title}</a>`;
+              crossProjectHtml += `<a href="${safeHref(t.wikibooks.url)}" target="_blank" rel="noopener noreferrer" class="cross-project-chip"><i class="bi bi-book text-primary"></i>Wikibooks: ${escapeHtml(t.wikibooks.title)}</a>`;
             }
             if (t.wikiversity) {
-              crossProjectHtml += `<a href="${t.wikiversity.url}" target="_blank" class="cross-project-chip"><i class="bi bi-mortarboard text-success"></i>Wikiversity: ${t.wikiversity.title}</a>`;
+              crossProjectHtml += `<a href="${safeHref(t.wikiversity.url)}" target="_blank" rel="noopener noreferrer" class="cross-project-chip"><i class="bi bi-mortarboard text-success"></i>Wikiversity: ${escapeHtml(t.wikiversity.title)}</a>`;
             }
             if (t.wiktionary) {
-              crossProjectHtml += `<a href="${t.wiktionary.url}" target="_blank" class="cross-project-chip"><i class="bi bi-spellcheck text-info"></i>Wiktionary: ${t.wiktionary.title}</a>`;
+              crossProjectHtml += `<a href="${safeHref(t.wiktionary.url)}" target="_blank" rel="noopener noreferrer" class="cross-project-chip"><i class="bi bi-spellcheck text-info"></i>Wiktionary: ${escapeHtml(t.wiktionary.title)}</a>`;
             }
             if (t.commons) {
-              crossProjectHtml += `<a href="${t.commons.url}" target="_blank" class="cross-project-chip"><i class="bi bi-images text-danger"></i>Commons Diagrams</a>`;
+              crossProjectHtml += `<a href="${safeHref(t.commons.url)}" target="_blank" rel="noopener noreferrer" class="cross-project-chip"><i class="bi bi-images text-danger"></i>Commons Diagrams</a>`;
             }
             crossProjectHtml += '</div>';
           }
@@ -1988,13 +2200,13 @@ Reinforcement learning, Generative adversarial network, Transformer`;
                   <small class="fw-bold text-muted">
                     <i class="bi bi-globe2 me-1 text-primary"></i>Cross-Check Across 5 Wikipedias:
                   </small>
-                  <small class="text-muted" style="font-size: 0.72rem;">Compare coverage & depth</small>
+                  <small class="text-muted" style="font-size: 0.72rem;">Compare coverage &amp; depth</small>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                   ${t.compared_wikis.map(w => `
-                    <a href="${w.url}" target="_blank" class="comparison-chip ${w.is_current ? 'current-active-wiki' : ''}" title="${w.title} (${w.quality.badge_name})">
-                      <span class="fw-semibold">${w.lang_name}</span>
-                      ${w.quality.is_high_quality ? `<span class="badge ${w.quality.tier === 'FEATURED' ? 'bg-warning text-dark' : 'bg-success text-white'} ms-1 py-0 px-1" style="font-size: 0.68rem;">${w.quality.icon} ${w.quality.badge_name}</span>` : ''}
+                    <a href="${safeHref(w.url)}" target="_blank" rel="noopener noreferrer" class="comparison-chip ${w.is_current ? 'current-active-wiki' : ''}" title="${escapeHtml(w.title)} (${escapeHtml(w.quality?.badge_name || '')})">
+                      <span class="fw-semibold">${escapeHtml(w.lang_name)}</span>
+                      ${w.quality && w.quality.is_high_quality ? `<span class="badge ${w.quality.tier === 'FEATURED' ? 'bg-warning text-dark' : 'bg-success text-white'} ms-1 py-0 px-1" style="font-size: 0.68rem;">${escapeHtml(w.quality.icon)} ${escapeHtml(w.quality.badge_name)}</span>` : ''}
                       <i class="bi bi-box-arrow-up-right ms-1 text-muted" style="font-size: 0.65rem;"></i>
                     </a>
                   `).join('')}
@@ -2004,11 +2216,11 @@ Reinforcement learning, Generative adversarial network, Transformer`;
           }
 
           topicsHtml += `
-            <div class="concept-card ${cardClass}" data-topic-name="${t.query_topic.toLowerCase()}">
+            <div class="concept-card ${cardClass}" data-topic-name="${escapeHtml((t.query_topic || '').toLowerCase())}">
               <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-1">
                 <div>
-                  <h6 class="fw-bold mb-1 text-dark">${t.query_topic}</h6>
-                  ${t.qid ? `<a href="${t.wikidata_url}" target="_blank" class="badge bg-light text-secondary border text-decoration-none py-1"><i class="bi bi-diagram-2 me-1"></i>Wikidata: ${t.qid}</a>` : ''}
+                  <h6 class="fw-bold mb-1 text-dark">${escapeHtml(t.query_topic)}</h6>
+                  ${t.qid ? `<a href="${safeHref(t.wikidata_url)}" target="_blank" rel="noopener noreferrer" class="badge bg-light text-secondary border text-decoration-none py-1"><i class="bi bi-diagram-2 me-1"></i>Wikidata: ${escapeHtml(t.qid)}</a>` : ''}
                 </div>
                 <div>${badgeHtml}</div>
               </div>
@@ -2025,7 +2237,7 @@ Reinforcement learning, Generative adversarial network, Transformer`;
             <span class="d-inline-flex align-items-center gap-2">
               <i class="bi bi-chevron-down unit-chevron"></i>
               <i class="bi bi-book text-primary"></i>
-              <span>${unit.unit_title}</span>
+              <span>${escapeHtml(unit.unit_title)}</span>
             </span>
             <span class="badge bg-light text-dark border fw-semibold">${unit.topics.length} concepts</span>
           </div>

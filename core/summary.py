@@ -68,6 +68,8 @@ class WikimediaSummaryFetcher:
                 "thumbnail_url": data.get("thumbnail", {}).get("source", None),
             }
             with self._lock:
+                if len(self._cache) > 2500:
+                    self._cache.clear()
                 self._cache[cache_key] = result
             return result
         except Exception:
