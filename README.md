@@ -16,8 +16,12 @@
 [![Lead Developer](https://img.shields.io/badge/Developer-Gautam%20Kumar%20Maurya-0052cc.svg?style=for-the-badge&logo=wikipedia)](https://meta.wikimedia.org/wiki/User:Gkm563)
 [![Project Mentor](https://img.shields.io/badge/Mentor-Suyash%20Dwivedi-blueviolet.svg?style=for-the-badge&logo=wikipedia)](https://meta.wikimedia.org/wiki/User:Suyash.dwivedi)
 [![Vercel Mirror](https://img.shields.io/badge/Live%20Demo-Vercel-000000.svg?style=for-the-badge&logo=vercel&logoColor=white)](https://wikisyllabus.vercel.app)
+[![Status: Public Testing](https://img.shields.io/badge/Status-Testing%20Phase%20%7C%20Feedback%20Welcome-f59e0b.svg?style=for-the-badge)](https://github.com/gkm563/wikisyllabus/issues)
 
 </div>
+
+> [!NOTE]
+> **Active Testing Phase — Feedback Welcome:** WikiSyllabus is currently undergoing active testing and community evaluation. Your feedback, syllabus edge cases, language code requests, and bug reports are warmly welcome! Please share feedback via [GitHub Issues](https://github.com/gkm563/wikisyllabus/issues) or reach out on Meta-Wiki ([`User:Gkm563`](https://meta.wikimedia.org/wiki/User:Gkm563) · [`User:Suyash.dwivedi`](https://meta.wikimedia.org/wiki/User:Suyash.dwivedi)).
 
 ---
 
@@ -252,7 +256,7 @@ See [SECURITY.md](SECURITY.md) for responsible vulnerability reporting details.
 
 ## Contributing
 
-Contributions, localization improvements, and bug reports are welcome! Please review [CONTRIBUTING.md](CONTRIBUTING.md) for development guidelines, test expectations, and Wikimedia Gerrit commit formatting rules.
+WikiSyllabus is currently in its **active testing phase**, and all community feedback is welcome! Whether you encounter a tricky syllabus format, PDF/OCR layout, missing language code, or UI improvement idea, please open an issue on [GitHub Issues](https://github.com/gkm563/wikisyllabus/issues). For code contributions, please review [CONTRIBUTING.md](CONTRIBUTING.md) for development guidelines, test expectations, and Wikimedia Gerrit commit formatting rules.
 
 ---
 
