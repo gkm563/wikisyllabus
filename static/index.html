@@ -767,6 +767,33 @@
     [data-theme="dracula"] .brand-title {
       color: #ffffff !important;
     }
+    .pg-bar-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .pg-btn {
+      min-width: 34px;
+      border-radius: 8px !important;
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+    [data-theme="dracula"] .pg-bar-card {
+      background: #0e1828 !important;
+      border-color: #1e314d !important;
+      color: #f1f5f9 !important;
+    }
+    [data-theme="dracula"] .pg-btn.btn-outline-secondary {
+      background: #132136 !important;
+      border-color: #2b4263 !important;
+      color: #cbd5e1 !important;
+    }
+    [data-theme="dracula"] .pg-btn.btn-outline-secondary:hover:not(:disabled) {
+      background: #1d3252 !important;
+      color: #ffffff !important;
+    }
     [data-theme="dracula"] .btn-outline-primary {
       background-color: #11243e !important;
       border-color: #25548f !important;
@@ -1354,8 +1381,14 @@
         </div>
       </div>
 
+      <!-- Top Pagination Bar (shown when syllabus has >30 topics) -->
+      <div id="paginationTopBar" class="no-print"></div>
+
       <!-- Units Container -->
       <div id="unitsContainer"></div>
+
+      <!-- Bottom Pagination Bar -->
+      <div id="paginationBottomBar" class="no-print mt-3"></div>
     </div>
 
   </main>
@@ -1400,7 +1433,8 @@
     let selectedImageFile = null;
     let selectedPdfFile = null;
     let ocrWorker = null;
-    const clientCache = new Map(); // Fast client-side cache for instant results
+    let lastQueryParams = null;
+    const clientCache = new Map(); // Fast client-side cache per page + language combination
 
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
@@ -1942,8 +1976,9 @@ Reinforcement learning, Generative adversarial network, Transformer`;
       }
     }
 
-    // Main Process Pipeline
-    async function processSyllabus() {
+    // Main Process Pipeline (supports multi-page syllabi via page index)
+    async function processSyllabus(page = 1) {
+      const targetPage = Math.max(1, Number(page) || 1);
       let text = document.getElementById('syllabusText').value.trim();
       const previewText = document.getElementById('imageExtractedPreview')?.value.trim();
       if (!text && previewText) {
@@ -1976,7 +2011,8 @@ Reinforcement learning, Generative adversarial network, Transformer`;
       const usePivot = document.getElementById('usePivotSwitch') ? document.getElementById('usePivotSwitch').checked : true;
       const comparedLangs = document.getElementById('customComparedLangs')?.value.trim() || '';
 
-      const cacheKey = `${targetLang}|${fallbackLang}|${crossLang}|${usePivot}|${comparedLangs}|${text}`;
+      lastQueryParams = { text, targetLang, fallbackLang, crossLang, usePivot, comparedLangs };
+      const cacheKey = `${targetPage}|${targetLang}|${fallbackLang}|${crossLang}|${usePivot}|${comparedLangs}|${text}`;
       if (clientCache.has(cacheKey)) {
         currentData = clientCache.get(cacheKey);
         renderResults(currentData);
@@ -1985,42 +2021,15 @@ Reinforcement learning, Generative adversarial network, Transformer`;
 
       const procBtn = document.getElementById('processBtn');
       procBtn.disabled = true;
-      procBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Mapping Concepts...';
+      procBtn.innerHTML = targetPage > 1
+        ? `<span class="spinner-border spinner-border-sm me-2"></span> Loading Page ${targetPage}...`
+        : '<span class="spinner-border spinner-border-sm me-2"></span> Mapping Concepts...';
 
       document.getElementById('loadingIndicator').classList.remove('d-none');
       document.getElementById('resultsContainer').classList.add('d-none');
 
       try {
-        const response = await fetch('/api/process', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            syllabus: text,
-            syllabus_text: text,
-            raw_text: text,
-            text: text,
-            lang: targetLang,
-            target_lang: targetLang,
-            fallback_lang: fallbackLang,
-            cross_lang: crossLang,
-            cross_check_lang: crossLang,
-            use_pivot: usePivot,
-            compared_langs: comparedLangs
-          })
-        });
-
-        const rawBody = await response.text();
-        let data;
-        try {
-          data = JSON.parse(rawBody);
-        } catch (parseErr) {
-          throw new Error(`Server returned an unexpected response (${response.status}). Please try a smaller syllabus or single unit.`);
-        }
-
-        if (!response.ok || (data.success === false)) {
-          throw new Error(data.error || `Server error (${response.status})`);
-        }
-
+        const data = await _fetchSyllabusPage(lastQueryParams, targetPage);
         currentData = data;
         clientCache.set(cacheKey, data);
         renderResults(data);
@@ -2031,6 +2040,187 @@ Reinforcement learning, Generative adversarial network, Transformer`;
         procBtn.disabled = false;
         procBtn.innerHTML = '<i class="bi bi-lightning-charge-fill me-1"></i> Map Syllabus';
       }
+    }
+
+    async function _fetchSyllabusPage(params, pageNum) {
+      const response = await fetch('/api/process', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          syllabus: params.text,
+          syllabus_text: params.text,
+          raw_text: params.text,
+          text: params.text,
+          lang: params.targetLang,
+          target_lang: params.targetLang,
+          fallback_lang: params.fallbackLang,
+          cross_lang: params.crossLang,
+          cross_check_lang: params.crossLang,
+          use_pivot: params.usePivot,
+          compared_langs: params.comparedLangs,
+          page: pageNum,
+          page_size: 30
+        })
+      });
+
+      const rawBody = await response.text();
+      let data;
+      try {
+        data = JSON.parse(rawBody);
+      } catch (parseErr) {
+        throw new Error(`Server returned an unexpected response (${response.status}).`);
+      }
+
+      if (!response.ok || (data.success === false)) {
+        throw new Error(data.error || `Server error (${response.status})`);
+      }
+      return data;
+    }
+
+    async function goToSyllabusPage(pageNum) {
+      await processSyllabus(pageNum);
+      const resEl = document.getElementById('resultsContainer');
+      if (resEl && !resEl.classList.contains('d-none')) {
+        resEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    async function loadAllSyllabusPages() {
+      if (!lastQueryParams || !currentData?.pagination) return;
+      const totalPages = currentData.pagination.total_pages || 1;
+      if (totalPages <= 1) return;
+
+      const allCacheKey = `ALL|${lastQueryParams.targetLang}|${lastQueryParams.fallbackLang}|${lastQueryParams.crossLang}|${lastQueryParams.usePivot}|${lastQueryParams.comparedLangs}|${lastQueryParams.text}`;
+      if (clientCache.has(allCacheKey)) {
+        currentData = clientCache.get(allCacheKey);
+        renderResults(currentData);
+        return;
+      }
+
+      const loadBtns = document.querySelectorAll('.js-load-all-btn');
+      loadBtns.forEach(btn => {
+        btn.disabled = true;
+        btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Loading...`;
+      });
+
+      try {
+        const mergedUnitsMap = new Map();
+        let templateMeta = null;
+        let totalTopics = 0, exactMatches = 0, fallbackMatches = 0, missingCount = 0;
+
+        for (let p = 1; p <= totalPages; p++) {
+          loadBtns.forEach(btn => {
+            btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Loading Page ${p}/${totalPages}...`;
+          });
+          const pKey = `${p}|${lastQueryParams.targetLang}|${lastQueryParams.fallbackLang}|${lastQueryParams.crossLang}|${lastQueryParams.usePivot}|${lastQueryParams.comparedLangs}|${lastQueryParams.text}`;
+          let pageData = clientCache.get(pKey);
+          if (!pageData) {
+            pageData = await _fetchSyllabusPage(lastQueryParams, p);
+            clientCache.set(pKey, pageData);
+          }
+          if (!templateMeta) templateMeta = pageData;
+
+          totalTopics += pageData.stats?.total_topics || 0;
+          exactMatches += pageData.stats?.exact_matches || 0;
+          fallbackMatches += pageData.stats?.fallback_matches || 0;
+          missingCount += pageData.stats?.missing_count || 0;
+
+          for (const unit of (pageData.units || [])) {
+            if (!mergedUnitsMap.has(unit.unit_title)) {
+              mergedUnitsMap.set(unit.unit_title, { unit_title: unit.unit_title, topics: [] });
+            }
+            const bucket = mergedUnitsMap.get(unit.unit_title);
+            for (const topic of (unit.topics || [])) {
+              bucket.topics.push(topic);
+            }
+          }
+        }
+
+        const articlesAvailable = exactMatches + fallbackMatches;
+        const mergedData = {
+          ...templateMeta,
+          stats: {
+            ...(templateMeta?.stats || {}),
+            total_topics: totalTopics,
+            total_detected: totalTopics,
+            exact_matches: exactMatches,
+            fallback_matches: fallbackMatches,
+            articles_available: articlesAvailable,
+            missing_count: missingCount,
+            coverage_pct: totalTopics ? Math.round((articlesAvailable / totalTopics) * 1000) / 10 : 0,
+            truncated_from: null,
+            page: 1,
+            total_pages: 1
+          },
+          pagination: {
+            page: 1,
+            page_size: totalTopics,
+            total_topics: totalTopics,
+            total_pages: 1,
+            start_index: totalTopics ? 1 : 0,
+            end_index: totalTopics,
+            has_prev: false,
+            has_next: false
+          },
+          units: Array.from(mergedUnitsMap.values())
+        };
+
+        currentData = mergedData;
+        clientCache.set(allCacheKey, mergedData);
+        renderResults(mergedData);
+      } catch (err) {
+        alert('Could not load all pages: ' + err.message);
+        loadBtns.forEach(btn => {
+          btn.disabled = false;
+          btn.innerHTML = `<i class="bi bi-collection me-1"></i> Load All`;
+        });
+      }
+    }
+
+    function buildPaginationHtml(pg) {
+      if (!pg || pg.total_pages <= 1) return '';
+      const curr = pg.page;
+      const totalPages = pg.total_pages;
+
+      // Build compact numbered page sequence with ellipses when >7 pages
+      const pageNums = [];
+      for (let p = 1; p <= totalPages; p++) {
+        if (totalPages <= 7 || p === 1 || p === totalPages || Math.abs(p - curr) <= 1) {
+          pageNums.push(p);
+        } else if (pageNums[pageNums.length - 1] !== '...') {
+          pageNums.push('...');
+        }
+      }
+
+      const numButtonsHtml = pageNums.map(item => {
+        if (item === '...') {
+          return `<span class="px-1 text-muted small">&hellip;</span>`;
+        }
+        const activeCls = item === curr ? 'btn-primary text-white' : 'btn-outline-secondary';
+        return `<button type="button" class="btn btn-sm pg-btn ${activeCls}" onclick="goToSyllabusPage(${item})" ${item === curr ? 'aria-current="page"' : ''}>${item}</button>`;
+      }).join('');
+
+      return `
+        <div class="pg-bar-card d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div class="small fw-semibold">
+            <i class="bi bi-layers text-primary me-1"></i>
+            Showing topics <strong>${pg.start_index}&ndash;${pg.end_index}</strong> of <strong>${pg.total_topics}</strong>
+            <span class="text-muted fw-normal">(Page ${curr} of ${totalPages})</span>
+          </div>
+          <div class="d-flex align-items-center flex-wrap gap-1">
+            <button type="button" class="btn btn-sm pg-btn btn-outline-secondary" onclick="goToSyllabusPage(${curr - 1})" ${pg.has_prev ? '' : 'disabled'}>
+              &lsaquo; Prev
+            </button>
+            ${numButtonsHtml}
+            <button type="button" class="btn btn-sm pg-btn btn-outline-secondary" onclick="goToSyllabusPage(${curr + 1})" ${pg.has_next ? '' : 'disabled'}>
+              Next &rsaquo;
+            </button>
+            <button type="button" class="btn btn-sm pg-btn btn-outline-primary ms-1 js-load-all-btn" onclick="loadAllSyllabusPages()" title="Fetch and display all ${pg.total_topics} topics together">
+              <i class="bi bi-collection me-1"></i>Load All (${pg.total_topics})
+            </button>
+          </div>
+        </div>
+      `;
     }
 
     // Render Clean Learning Pathway
@@ -2047,8 +2237,13 @@ Reinforcement learning, Generative adversarial network, Transformer`;
       const targetName = data.target_lang_name || data.target_lang.toUpperCase();
       const fallbackName = data.fallback_lang_name || data.fallback_lang.toUpperCase();
 
+      const pg = data.pagination;
       const summaryText = document.getElementById('resultsSummaryText');
-      if (summaryText) summaryText.innerText = `${total} Syllabus Topics`;
+      if (summaryText) {
+        summaryText.innerText = (pg && pg.total_pages > 1)
+          ? `Topics ${pg.start_index}\u2013${pg.end_index} of ${pg.total_topics}`
+          : `${total} Syllabus Topics`;
+      }
 
       const exactBadge = document.getElementById('statExactBadge');
       if (exactBadge) exactBadge.innerText = `${exact} in ${targetName}`;
@@ -2095,19 +2290,18 @@ Reinforcement learning, Generative adversarial network, Transformer`;
       const container = document.getElementById('unitsContainer');
       container.innerHTML = '';
 
-      if (data.source_url || data.stats?.truncated_from) {
+      const topPagEl = document.getElementById('paginationTopBar');
+      const bottomPagEl = document.getElementById('paginationBottomBar');
+      const paginationHtml = buildPaginationHtml(data.pagination);
+      if (topPagEl) topPagEl.innerHTML = paginationHtml;
+      if (bottomPagEl) bottomPagEl.innerHTML = paginationHtml;
+
+      if (data.source_url) {
         const noticeEl = document.createElement('div');
         noticeEl.className = 'alert alert-info border-0 shadow-sm small mb-3 d-flex flex-column gap-1';
-        let noticeHtml = '';
-        if (data.source_url) {
-          const safeTitle = escapeHtml(data.source_title || data.source_url);
-          const safeUrl = safeHref(data.source_url);
-          noticeHtml += `<div><i class="bi bi-globe2 text-primary me-1"></i><strong>Extracted from URL:</strong> <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="text-decoration-none">${safeTitle}</a></div>`;
-        }
-        if (data.stats?.truncated_from) {
-          noticeHtml += `<div><i class="bi bi-lightning-charge text-warning me-1"></i>Showing top <strong>${total}</strong> of <strong>${escapeHtml(data.stats.truncated_from)}</strong> detected topics for fast mapping. Paste a specific subject or chapter for complete topic-by-topic results.</div>`;
-        }
-        noticeEl.innerHTML = noticeHtml;
+        const safeTitle = escapeHtml(data.source_title || data.source_url);
+        const safeUrl = safeHref(data.source_url);
+        noticeEl.innerHTML = `<div><i class="bi bi-globe2 text-primary me-1"></i><strong>Extracted from URL:</strong> <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="text-decoration-none">${safeTitle}</a></div>`;
         container.appendChild(noticeEl);
       }
 

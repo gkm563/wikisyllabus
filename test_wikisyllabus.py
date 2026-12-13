@@ -338,6 +338,45 @@ class TestWikiSyllabus(unittest.TestCase):
         self.assertIn("function escapeHtml(", html)
         self.assertIn("function safeHref(", html)
         self.assertIn('id="previewHeaderLabel"', html)
+        self.assertIn('id="paginationTopBar"', html)
+        self.assertIn('id="paginationBottomBar"', html)
+        self.assertIn("function goToSyllabusPage(", html)
+        self.assertIn("function loadAllSyllabusPages(", html)
+
+    def test_engine_and_http_pagination(self):
+        import json
+        from core.http_utils import parse_process_payload
+
+        ok, status, parsed = parse_process_payload(
+            json.dumps({"syllabus": "Photosynthesis, Entropy", "page": 3, "page_size": 10}).encode("utf-8")
+        )
+        self.assertTrue(ok)
+        self.assertEqual(status, 200)
+        self.assertEqual(parsed["page"], 3)
+        self.assertEqual(parsed["page_size"], 10)
+
+        # Build a syllabus with 7 known real topics and paginate at page_size=5
+        raw = "Unit 1: Mixed Science\nPhotosynthesis, Mitosis, Osmosis, Gravity, Entropy, Electron, Proton"
+        p1 = self.engine.process_syllabus(raw, target_lang="en", page=1, page_size=5)
+        p2 = self.engine.process_syllabus(raw, target_lang="en", page=2, page_size=5)
+
+        self.assertTrue(p1["success"])
+        self.assertEqual(p1["pagination"]["page"], 1)
+        self.assertEqual(p1["pagination"]["total_pages"], 2)
+        self.assertEqual(p1["pagination"]["total_topics"], 7)
+        self.assertEqual(p1["pagination"]["start_index"], 1)
+        self.assertEqual(p1["pagination"]["end_index"], 5)
+        self.assertTrue(p1["pagination"]["has_next"])
+        self.assertFalse(p1["pagination"]["has_prev"])
+        self.assertEqual(len(p1["units"][0]["topics"]), 5)
+
+        self.assertTrue(p2["success"])
+        self.assertEqual(p2["pagination"]["page"], 2)
+        self.assertEqual(p2["pagination"]["start_index"], 6)
+        self.assertEqual(p2["pagination"]["end_index"], 7)
+        self.assertFalse(p2["pagination"]["has_next"])
+        self.assertTrue(p2["pagination"]["has_prev"])
+        self.assertEqual([t["query_topic"] for t in p2["units"][0]["topics"]], ["Electron", "Proton"])
 
 if __name__ == "__main__":
     unittest.main()

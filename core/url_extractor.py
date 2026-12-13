@@ -8,6 +8,7 @@ import html
 import ipaddress
 import re
 import socket
+import threading
 import urllib.parse
 from typing import Any, Dict, List, Optional
 
@@ -23,6 +24,8 @@ class UrlSyllabusExtractor:
     )
     MAX_BYTES = 1_500_000  # 1.5 MB cap
     TIMEOUT = 6
+    _url_cache: Dict[str, Dict[str, Any]] = {}
+    _url_cache_lock = threading.Lock()
 
     TABLE_NOISE_CELLS = {
         "unit", "units", "chapter", "chapters", "topic", "topics",
@@ -216,6 +219,10 @@ class UrlSyllabusExtractor:
         Returns {"success": bool, "text": str, "title": str, "url": str, "error": Optional[str]}.
         """
         clean_url = url.strip()
+        with self._url_cache_lock:
+            if clean_url in self._url_cache:
+                return dict(self._url_cache[clean_url])
+
         if not self._is_safe_public_url(clean_url):
             return {
                 "success": False,
@@ -348,10 +355,15 @@ class UrlSyllabusExtractor:
                 "error": "Could not extract syllabus topics from that webpage. Please copy and paste the syllabus text directly.",
             }
 
-        return {
+        res_payload = {
             "success": True,
             "text": extracted_text,
             "title": page_title,
             "url": clean_url,
             "error": None,
         }
+        with self._url_cache_lock:
+            if len(self._url_cache) > 50:
+                self._url_cache.clear()
+            self._url_cache[url.strip()] = res_payload
+        return res_payload

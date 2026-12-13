@@ -110,6 +110,18 @@ def parse_process_payload(raw_bytes: bytes) -> Tuple[bool, int, Dict[str, Any]]:
     else:
         use_pivot = bool(use_pivot)
 
+    try:
+        page = int(data.get("page", 1))
+    except (TypeError, ValueError):
+        page = 1
+    page = max(1, page)
+
+    try:
+        page_size = int(data.get("page_size", 30))
+    except (TypeError, ValueError):
+        page_size = 30
+    page_size = max(5, min(50, page_size))
+
     return True, 200, {
         "raw_text": syllabus,
         "target_lang": target_lang,
@@ -117,6 +129,8 @@ def parse_process_payload(raw_bytes: bytes) -> Tuple[bool, int, Dict[str, Any]]:
         "cross_lang": cross_lang,
         "compared_langs": compared_langs,
         "use_pivot": use_pivot,
+        "page": page,
+        "page_size": page_size,
     }
 
 

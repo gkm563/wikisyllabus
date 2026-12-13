@@ -182,11 +182,13 @@ class WikiSyllabusEngine:
         fallback_lang: str = "en",
         cross_lang: str = "es",
         compared_langs: Optional[List[str]] = None,
-        use_pivot: bool = True
+        use_pivot: bool = True,
+        page: int = 1,
+        page_size: int = 30
     ) -> Dict[str, Any]:
         """
         Processes raw syllabus text or a webpage URL into a mapped Wikimedia pathway
-        using a 3-stage batched pipeline for sub-5s serverless execution.
+        using a 3-stage batched paginated pipeline for sub-5s serverless execution.
         """
         target_lang = sanitize_lang_code(target_lang, default="en")
         fallback_lang = sanitize_lang_code(fallback_lang, default="en")
@@ -222,11 +224,17 @@ class WikiSyllabusEngine:
                 "units": [],
             }
 
-        # Deduplicate and bound unique topics so serverless budget stays crisp
+        # Deduplicate and paginate unique topics so every topic is accessible without serverless timeouts
         all_unique = list(dict.fromkeys(t for unit in units for t in unit["topics"]))
         total_detected = len(all_unique)
-        truncated_from = total_detected if total_detected > self.MAX_TOPICS else None
-        unique_topic_names = all_unique[: self.MAX_TOPICS]
+        safe_page_size = max(5, min(50, int(page_size or self.MAX_TOPICS)))
+        total_pages = max(1, (total_detected + safe_page_size - 1) // safe_page_size)
+        current_page = max(1, min(int(page or 1), total_pages))
+        start_idx = (current_page - 1) * safe_page_size
+        end_idx = min(start_idx + safe_page_size, total_detected)
+
+        truncated_from = total_detected if total_detected > safe_page_size else None
+        unique_topic_names = all_unique[start_idx:end_idx]
         allowed_set = set(unique_topic_names)
 
         # Stage 0: Fast batch title + redirect lookup (resolves ~70%+ of topics in 1-2 calls)
@@ -376,12 +384,26 @@ class WikiSyllabusEngine:
             "use_pivot": use_pivot,
             "stats": {
                 "total_topics": total_topics,
+                "total_detected": total_detected,
                 "exact_matches": exact_matches,
                 "fallback_matches": fallback_matches,
                 "articles_available": articles_available,
                 "missing_count": missing_count,
                 "coverage_pct": round((articles_available / total_topics * 100), 1) if total_topics else 0,
                 "truncated_from": truncated_from,
+                "page": current_page,
+                "page_size": safe_page_size,
+                "total_pages": total_pages,
+            },
+            "pagination": {
+                "page": current_page,
+                "page_size": safe_page_size,
+                "total_topics": total_detected,
+                "total_pages": total_pages,
+                "start_index": start_idx + 1 if total_detected else 0,
+                "end_index": end_idx,
+                "has_prev": current_page > 1,
+                "has_next": current_page < total_pages,
             },
             "units": processed_units,
         }
