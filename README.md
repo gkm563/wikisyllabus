@@ -62,11 +62,14 @@ Under this mentorship initiative:
 
 ## Key Features
 
-- **4-Way Academic Syllabus Input**:
+- **4-Way Academic Syllabus Input & Clear Scan Feedback**:
   - **Text / Topic Lists**: Paste university syllabi, chapters, units, or comma-separated topics.
-  - **Direct Syllabus URL Extraction**: Paste any public `https://` syllabus webpage link; WikiSyllabus safely extracts structured tables, units, and lists while discarding navigation chrome.
+  - **Direct Syllabus URL Extraction**: Paste any public `https://` syllabus webpage link; WikiSyllabus safely extracts structured tables, units, and lists while discarding navigation chrome (and caches extracted pages across page turns).
   - **PDF Syllabus Upload (Client-Side)**: Upload `.pdf` syllabus files up to 25 MB. Extracted directly in the browser using `PDF.js` with automatic `Tesseract.js` OCR fallback for scanned image-only PDFs—zero server file storage required.
   - **Image / Photo OCR (Client-Side)**: Drag-and-drop, browse, or press `Ctrl+V` to paste screenshots and textbook photos using WebAssembly OCR (`eng`, `hin`, `eng+hin`).
+  - **Instant Post-Scan Completion Feedback**: Displays a clear completion banner with extracted page/line counts across PDF, scanned PDF OCR, image OCR, sample image, and plain-text (`.txt`/`.md`) uploads.
+- **Full Multi-Page Syllabus Pagination (100+ Topics)**:
+  - Automatically paginates large syllabi in fast 30-topic pages with top and bottom `Prev`, numbered page buttons, `Next` controls, and one-click parallel **Load All** (batch-fetching remaining pages and merging units seamlessly into a single view for reading or export).
 - **Smart Academic Filtering & Noise Removal**:
   - Automatically skips administrative boilerplate (marks, credits, bibliography, page footers), grammatical stopwords (`of`, `the`, `in`, `a`, `we`, `or`, etc.), and standalone or trailing campus/city location stamps (e.g., `"Bhopal"` or `"Data Science Bhopal"` -> `"Data Science"`), while preserving genuine academic/historical phrases (`Laws of Thermodynamics`, `Delhi Sultanate`, `Treaty of Allahabad`).
 - **Multilingual Priority & Unnotified Wiki Code Support**:
@@ -158,7 +161,7 @@ flowchart TD
 
 ### Running Automated Tests
 
-Run the full unit and integration test suite:
+Run the 18-test unit, security, pagination, and integration test suite:
 
 ```bash
 python test_wikisyllabus.py
@@ -209,12 +212,16 @@ A serverless mirror (`api/index.py`, `api/process.py`, `api/health.py`, `public/
   "fallback_lang": "en",
   "cross_lang": "es",
   "compared_langs": ["en", "hi", "es", "fr", "sa"],
-  "use_pivot": true
+  "use_pivot": true,
+  "page": 1,
+  "page_size": 30
 }
 ```
+- `page` *(optional, default `1`)*: Page number for syllabi exceeding 30 topics.
+- `page_size` *(optional, default `30`, clamped `5..50`)*: Topics resolved per page.
 
 #### Response (`200 OK`)
-Returns `success`, `target_lang`, `fallback_lang`, `cross_lang`, `stats` (`total_topics`, `exact_matches`, `fallback_matches`, `coverage_pct`), and structured `units` containing each topic's `qid`, `wikidata_url`, `status`, `quality`, `article`, `compared_wikis`, and sister-project links (`wikibooks`, `wikiversity`, `wiktionary`, `commons`).
+Returns `success`, `target_lang`, `fallback_lang`, `cross_lang`, `stats` (`total_topics`, `total_detected`, `exact_matches`, `fallback_matches`, `coverage_pct`, `page`, `total_pages`), `pagination` (`page`, `page_size`, `total_topics`, `total_pages`, `start_index`, `end_index`, `has_prev`, `has_next`), and structured `units` containing each topic's `qid`, `wikidata_url`, `status`, `quality`, `article`, `compared_wikis`, and sister-project links (`wikibooks`, `wikiversity`, `wiktionary`, `commons`).
 
 ### 2. Health Check (`GET /api/health` or `/healthz`)
 
