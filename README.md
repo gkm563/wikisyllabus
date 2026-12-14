@@ -21,7 +21,7 @@
 </div>
 
 > [!NOTE]
-> **Active Testing Phase — Feedback Welcome:** WikiSyllabus is currently undergoing active testing and community evaluation. Your feedback, syllabus edge cases, language code requests, and bug reports are warmly welcome! Please share feedback via [GitHub Issues](https://github.com/gkm563/wikisyllabus/issues) or reach out on Meta-Wiki ([`User:Gkm563`](https://meta.wikimedia.org/wiki/User:Gkm563) · [`User:Suyash.dwivedi`](https://meta.wikimedia.org/wiki/User:Suyash.dwivedi)).
+> **Active Testing Phase — Still in Development (Not Final):** WikiSyllabus is currently a work in progress and undergoing active testing. If you have any suggestions, feature ideas, syllabus edge cases, or bug reports, please share them via [GitHub Issues](https://github.com/gkm563/wikisyllabus/issues) or on Meta-Wiki ([`User_talk:Gkm563`](https://meta.wikimedia.org/wiki/User_talk:Gkm563) · [`User:Suyash.dwivedi`](https://meta.wikimedia.org/wiki/User:Suyash.dwivedi)).
 
 ---
 

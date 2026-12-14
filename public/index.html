@@ -794,6 +794,27 @@
       background: #1d3252 !important;
       color: #ffffff !important;
     }
+    .beta-notice-strip {
+      background: rgba(254, 243, 199, 0.72);
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 0.85rem;
+    }
+    .beta-notice-strip a {
+      color: #9a3412;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+    [data-theme="dracula"] .beta-notice-strip {
+      background: rgba(245, 158, 11, 0.12) !important;
+      border-color: rgba(245, 158, 11, 0.45) !important;
+      color: #fde68a !important;
+    }
+    [data-theme="dracula"] .beta-notice-strip a {
+      color: #fbbf24 !important;
+    }
     [data-theme="dracula"] .btn-outline-primary {
       background-color: #11243e !important;
       border-color: #25548f !important;
@@ -1123,6 +1144,7 @@
           <div class="d-flex align-items-center gap-2 flex-wrap">
             <span class="brand-title">WikiSyllabus</span>
             <span class="brand-badge">Toolforge</span>
+            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle" style="font-size: 0.72rem;" title="Active development & testing preview — not final">Beta &bull; In Development</span>
           </div>
           <small class="text-muted d-block" style="font-size: 0.9rem; margin-top: 2px;">Map academic syllabi to Wikimedia educational resources</small>
         </div>
@@ -1143,6 +1165,18 @@
 
   <!-- Main App Container -->
   <main class="container my-4">
+
+    <!-- Active Testing / Feedback Strip -->
+    <div id="betaNoticeBanner" class="beta-notice-strip mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2 no-print" role="note">
+      <div>
+        <i class="bi bi-tools me-1"></i>
+        <strong>Work in Progress (Testing Preview — Not Final):</strong> Still actively building and refining WikiSyllabus. If you have any suggestions or spot an issue, please let us know!
+      </div>
+      <div class="d-flex align-items-center gap-3 text-nowrap">
+        <a href="https://github.com/gkm563/wikisyllabus/issues" target="_blank" rel="noopener noreferrer"><i class="bi bi-chat-square-text me-1"></i>Share Suggestion</a>
+        <a href="https://meta.wikimedia.org/wiki/User_talk:Gkm563" target="_blank" rel="noopener noreferrer"><i class="bi bi-wikipedia me-1"></i>Meta-Wiki Talk</a>
+      </div>
+    </div>
 
     <!-- Input Section Card -->
     <div id="inputSectionCard" class="clean-card p-4 mb-4 no-print">
