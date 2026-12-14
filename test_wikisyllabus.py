@@ -443,6 +443,7 @@ class TestWikiSyllabus(unittest.TestCase):
         self.assertIn('id="scanDoneBanner"', html)
         self.assertIn('id="scanDoneMessage"', html)
         self.assertIn('id="betaNoticeBanner"', html)
+        self.assertIn('id="academicDisclaimer"', html)
         self.assertIn("function showScanDoneMessage(", html)
         self.assertIn("function goToSyllabusPage(", html)
         self.assertIn("function loadAllSyllabusPages(", html)
