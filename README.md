@@ -165,10 +165,16 @@ flowchart TD
 
 ### Running Automated Tests
 
-Run the 18-test unit, security, pagination, and integration test suite:
+Run the 18-test unit, parser, security, pagination, and HTTP server test suite (runs offline/deterministically without external API flakiness):
 
 ```bash
 python test_wikisyllabus.py
+```
+
+To optionally include live Wikimedia & translation API integration calls:
+
+```bash
+RUN_LIVE_TESTS=1 python test_wikisyllabus.py
 ```
 
 ---

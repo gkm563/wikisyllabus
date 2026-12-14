@@ -90,14 +90,94 @@ class TestWikiSyllabus(unittest.TestCase):
         self.assertTrue(res["is_fallback"])
 
     def test_wikidata_search_real(self):
-        # Integration test with live Wikidata
-        res = self.wikidata.search_entity("Photosynthesis")
+        import os
+        from unittest.mock import patch
+
+        if os.environ.get("RUN_LIVE_TESTS") == "1":
+            res = self.wikidata.search_entity("Photosynthesis")
+            self.assertIsNotNone(res)
+            self.assertEqual(res["id"], "Q11982")
+            return
+
+        fake_wp_response = {
+            "query": {
+                "pages": {
+                    "25484": {
+                        "pageid": 25484,
+                        "title": "Photosynthesis",
+                        "index": 0,
+                        "description": "biological process in plants",
+                        "pageprops": {"wikibase_item": "Q11982"},
+                    }
+                }
+            }
+        }
+        with patch.object(self.wikidata, "_fetch_json", return_value=fake_wp_response):
+            res = self.wikidata.search_entity("Photosynthesis")
         self.assertIsNotNone(res)
         self.assertEqual(res["id"], "Q11982")
 
+    def _run_with_mocked_wikimedia(self, fn):
+        import os
+        from unittest.mock import patch
+
+        if os.environ.get("RUN_LIVE_TESTS") == "1":
+            return fn()
+
+        sample_qids = {
+            "Photosynthesis": ("Q11982", "Biological process"),
+            "Quantum mechanics": ("Q944", "Branch of physics"),
+            "Mitosis": ("Q147638", "Part of cell cycle"),
+            "Osmosis": ("Q54237", "Physical process"),
+            "Gravity": ("Q11412", "Natural phenomenon"),
+            "Entropy": ("Q45003", "Thermodynamic quantity"),
+            "Electron": ("Q2225", "Subatomic particle"),
+            "Proton": ("Q2294", "Subatomic particle"),
+        }
+
+        def fake_batch_lookup(topics, language="en"):
+            out = {}
+            for t in topics:
+                if t in sample_qids:
+                    qid, desc = sample_qids[t]
+                    out[t] = {"id": qid, "label": t, "description": desc}
+            return out
+
+        def fake_sitelinks_batch(qids):
+            out = {}
+            for qid in qids:
+                out[qid] = {
+                    "enwiki": {"title": f"Topic_{qid}", "badges": ["Q17437796"]},
+                    "hiwiki": {"title": f"विषय_{qid}", "badges": []},
+                    "eswiki": {"title": f"Tema_{qid}", "badges": ["Q17437798"]},
+                    "frwiki": {"title": f"Sujet_{qid}", "badges": []},
+                    "dewiki": {"title": f"Thema_{qid}", "badges": []},
+                }
+            return out
+
+        def fake_summaries_batch(items):
+            return {
+                f"{it['lang']}:{it['title']}": {
+                    "title": it["title"],
+                    "display_title": it["title"],
+                    "extract": f"Summary for {it['title']}.",
+                    "description": "Encyclopedic summary",
+                    "page_url": f"https://{it['lang']}.wikipedia.org/wiki/{it['title']}",
+                    "thumbnail_url": None,
+                }
+                for it in items
+            }
+
+        with patch.object(self.engine.wikidata, "batch_lookup_wikipedia_titles", side_effect=fake_batch_lookup), \
+             patch.object(self.engine.wikidata, "get_entities_sitelinks_batch", side_effect=fake_sitelinks_batch), \
+             patch.object(self.engine.summary_fetcher, "fetch_summaries_batch", side_effect=fake_summaries_batch):
+            return fn()
+
     def test_engine_process_pipeline(self):
         text = "Unit 1: Biology\nPhotosynthesis"
-        result = self.engine.process_syllabus(text, target_lang="hi", fallback_lang="en")
+        result = self._run_with_mocked_wikimedia(
+            lambda: self.engine.process_syllabus(text, target_lang="hi", fallback_lang="en")
+        )
         self.assertTrue(result["success"])
         self.assertEqual(len(result["units"]), 1)
         self.assertEqual(result["stats"]["total_topics"], 1)
@@ -121,11 +201,13 @@ class TestWikiSyllabus(unittest.TestCase):
 
     def test_engine_process_with_cross_check(self):
         text = "Unit 1: Physics\nQuantum mechanics"
-        result = self.engine.process_syllabus(
-            text,
-            target_lang="hi",
-            fallback_lang="en",
-            cross_lang="es"
+        result = self._run_with_mocked_wikimedia(
+            lambda: self.engine.process_syllabus(
+                text,
+                target_lang="hi",
+                fallback_lang="en",
+                cross_lang="es"
+            )
         )
         self.assertTrue(result["success"])
         self.assertEqual(result["cross_lang"], "es")
@@ -137,9 +219,27 @@ class TestWikiSyllabus(unittest.TestCase):
         self.assertGreaterEqual(len(topic["compared_wikis"]), 1)
 
     def test_translator_and_custom_wiki_codes(self):
+        import io
+        import json
+        import os
+        from unittest.mock import patch
         from core.translator import TranslatorService
+
         trans = TranslatorService()
-        tr = trans.translate_to_english("mecânica quântica", source_lang="pt")
+        if os.environ.get("RUN_LIVE_TESTS") == "1":
+            tr = trans.translate_to_english("mecânica quântica", source_lang="pt")
+        else:
+            fake_payload = json.dumps([[["quantum mechanics", "mecânica quântica"]], None, "pt"]).encode("utf-8")
+
+            class _FakeResp(io.BytesIO):
+                def __enter__(self):
+                    return self
+                def __exit__(self, *args):
+                    self.close()
+
+            with patch("urllib.request.urlopen", return_value=_FakeResp(fake_payload)):
+                tr = trans.translate_to_english("mecânica quântica", source_lang="pt")
+
         self.assertIn("quantum", tr["translated"].lower())
 
         # Test resolution with custom language codes
@@ -358,10 +458,14 @@ class TestWikiSyllabus(unittest.TestCase):
         self.assertEqual(parsed["page"], 3)
         self.assertEqual(parsed["page_size"], 10)
 
-        # Build a syllabus with 7 known real topics and paginate at page_size=5
+        # Build a syllabus with 7 known topics and paginate at page_size=5
         raw = "Unit 1: Mixed Science\nPhotosynthesis, Mitosis, Osmosis, Gravity, Entropy, Electron, Proton"
-        p1 = self.engine.process_syllabus(raw, target_lang="en", page=1, page_size=5)
-        p2 = self.engine.process_syllabus(raw, target_lang="en", page=2, page_size=5)
+        p1 = self._run_with_mocked_wikimedia(
+            lambda: self.engine.process_syllabus(raw, target_lang="en", page=1, page_size=5)
+        )
+        p2 = self._run_with_mocked_wikimedia(
+            lambda: self.engine.process_syllabus(raw, target_lang="en", page=2, page_size=5)
+        )
 
         self.assertTrue(p1["success"])
         self.assertEqual(p1["pagination"]["page"], 1)
