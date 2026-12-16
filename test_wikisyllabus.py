@@ -390,6 +390,50 @@ class TestWikiSyllabus(unittest.TestCase):
         for noisy in ("uses", "Nomenclature", "methods of preparation", "physical and chemical properties", "Uses and environmental effects", "excluding structure", "uses of phenols"):
             self.assertNotIn(noisy, topics)
 
+    def test_compound_of_phrases_preserved_and_resolved(self):
+        from unittest.mock import patch
+
+        raw = "Unit 1: Core Concepts\nTheory of dynamics, Laws of thermodynamics, Theory of probability, of, and, in, for, a"
+        units = self.parser.parse(raw)
+        self.assertEqual(len(units), 1)
+        self.assertEqual(
+            units[0]["topics"],
+            ["Theory of dynamics", "Laws of thermodynamics", "Theory of probability"],
+        )
+
+        # Verify weak fuzzy hit for "Theory of dynamics" upgrades cleanly via Wikidata core domain (Q128030)
+        weak_wp = {
+            "query": {
+                "pages": {
+                    "1": {
+                        "title": "Supersymmetric theory of stochastic dynamics",
+                        "index": 0,
+                        "description": "Theory of stochastic partial differential equations",
+                        "pageprops": {"wikibase_item": "Q30325015"},
+                    }
+                }
+            }
+        }
+        core_wb = {
+            "search": [
+                {
+                    "id": "Q128030",
+                    "label": "dynamics",
+                    "description": "branch of mechanics studying forces and their effect on motion",
+                }
+            ]
+        }
+
+        def fake_fetch(url, params=None):
+            if "wikidata.org" in url:
+                return core_wb
+            return weak_wp
+
+        with patch.object(self.wikidata, "_fetch_json", side_effect=fake_fetch):
+            ent = self.wikidata.search_entity("Theory of dynamics", language="en")
+        self.assertIsNotNone(ent)
+        self.assertEqual(ent["id"], "Q128030")
+
     def test_http_security_and_path_traversal(self):
         import json
         import threading

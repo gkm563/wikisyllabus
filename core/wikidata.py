@@ -122,17 +122,30 @@ class WikidataResolver:
             return s
         return s[0].upper() + s[1:]
 
-    def _pick_best_candidate(self, results: List[Dict[str, Any]], topic: str) -> Optional[Dict[str, Any]]:
+    FRAMING_OF_RE = re.compile(
+        r"^(?:theor(?:y|ies)|laws?|principles?|fundamentals?|concepts?|elements?|foundations?)\s+of\s+([a-z][a-z\s\-]{2,45})$",
+        re.IGNORECASE,
+    )
+
+    MEDIA_BOOK_NOISE = (
+        "textbook", "monograph", "journal", "studio album", "debut album",
+        "video game", "film by", "novel by", "book)", "pseudoscientific",
+    )
+
+    def _pick_best_candidate(self, results: List[Dict[str, Any]], topic: str, skip_media: bool = False) -> Optional[Dict[str, Any]]:
         if not results:
             return None
         for item in results:
             desc = item.get("description", "")
-            if not self._is_noise_description(desc):
-                return {
-                    "id": item.get("id"),
-                    "label": item.get("label", topic),
-                    "description": desc,
-                }
+            if self._is_noise_description(desc):
+                continue
+            if skip_media and any(m in desc.lower() for m in self.MEDIA_BOOK_NOISE):
+                continue
+            return {
+                "id": item.get("id"),
+                "label": item.get("label", topic),
+                "description": desc,
+            }
         return None
 
     def batch_lookup_wikipedia_titles(self, topics: List[str], language: str = "en") -> Dict[str, Dict[str, Any]]:
@@ -174,6 +187,9 @@ class WikidataResolver:
                 slash_head = re.sub(r"/[^\s]+", "", simp).strip()
                 if len(slash_head) >= 3:
                     cands.append(self._to_wiki_title_candidate(slash_head))
+            m_theory = re.match(r"^theory\s+of\s+([a-z][a-z\s\-]{2,40})$", simp, re.IGNORECASE)
+            if m_theory:
+                cands.append(self._to_wiki_title_candidate(f"{m_theory.group(1).strip()} theory"))
             # Try singular form for plural phrases like "equipotential surfaces"
             for base in list(cands):
                 if base.endswith("s") and len(base) > 5 and not base.endswith(("ss", "us", "is", "cs")):
@@ -312,6 +328,34 @@ class WikidataResolver:
         # Pre-simplify verbose syllabus wording before hitting Wikipedia Search
         search_query = self._simplify_phrase(clean_topic) or clean_topic
         result = self.search_wikipedia_for_qid(search_query, language=effective_lang)
+
+        # If a compound academic phrase like "Theory of dynamics" / "Principles of economics"
+        # has no exact Wikipedia title and fuzzy search returned an overly niche/book/pseudoscience
+        # match, resolve its canonical core domain via Wikidata (e.g. dynamics -> Q128030).
+        m_frame = self.FRAMING_OF_RE.match(search_query)
+        if m_frame:
+            core_noun = m_frame.group(1).strip()
+            lbl_low = (result or {}).get("label", "").lower()
+            desc_low = (result or {}).get("description", "").lower()
+            is_weak_hit = (
+                result is None
+                or len(lbl_low.split()) >= len(search_query.split()) + 2
+                or any(m in lbl_low or m in desc_low for m in self.MEDIA_BOOK_NOISE)
+                or (core_noun.lower() in lbl_low and lbl_low not in (search_query.lower(), f"{core_noun.lower()} theory") and len(lbl_low.split()) <= 2 and search_query.lower().startswith("theory of") and "theory" not in lbl_low)
+            )
+            if is_weak_hit:
+                params = {
+                    "action": "wbsearchentities",
+                    "search": core_noun,
+                    "language": effective_lang if effective_lang in ("en", "hi", "es", "fr", "de") else "en",
+                    "type": "item",
+                    "limit": 5,
+                    "format": "json",
+                }
+                wb_data = self._fetch_json(self.WIKIDATA_API, params=params)
+                core_ent = self._pick_best_candidate((wb_data or {}).get("search", []), core_noun, skip_media=True)
+                if core_ent:
+                    result = core_ent
 
         # Fallback: Compound concepts joined by "&" or "and"
         if not result and (" & " in search_query or " and " in search_query.lower()):
