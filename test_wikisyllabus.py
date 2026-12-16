@@ -373,6 +373,23 @@ class TestWikiSyllabus(unittest.TestCase):
         self.assertIn("Bhopal disaster", u2)
         self.assertIn("Vitamin A", u2)
 
+    def test_parser_clean_keyword_extraction(self):
+        messy = """
+        Unit 7: Organic Chemistry
+        Alcohols: Nomenclature, uses, methods of preparation, physical and chemical properties.
+        Phenols: Nomenclature, acidic nature, uses of phenols.Ethers: Nomenclature, uses.
+        Proteins -Elementary idea of -amino acids, Hormones -Elementary idea excluding structure,
+        Uses and environmental effects of -dichloromethane, Concept of collision theory,
+        Coordination compounds -Introduction, Magnetic field concept
+        """
+        units = self.parser.parse(messy)
+        self.assertEqual(len(units), 1)
+        topics = units[0]["topics"]
+        for expected in ("Alcohols", "Phenols", "Ethers", "Proteins", "amino acids", "Hormones", "dichloromethane", "collision theory", "Coordination compounds", "Magnetic field"):
+            self.assertIn(expected, topics)
+        for noisy in ("uses", "Nomenclature", "methods of preparation", "physical and chemical properties", "Uses and environmental effects", "excluding structure", "uses of phenols"):
+            self.assertNotIn(noisy, topics)
+
     def test_http_security_and_path_traversal(self):
         import json
         import threading

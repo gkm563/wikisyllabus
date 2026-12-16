@@ -101,8 +101,67 @@ class SyllabusParser:
         r'\{[0-9]+\s*(?:hours|hrs|marks|credits)\}',
     ]
 
+    # Empty syllabus wrapper prefixes that obscure the actual core Wikimedia concept
+    WRAPPER_PREFIX_RE = re.compile(
+        r'^(?:'
+        r'general\s+introduction(?:\s+(?:to|of))?|'
+        r'elementary\s+idea(?:\s+(?:of|about))?|'
+        r'concept(?:s)?\s+of|'
+        r'overview\s+of|'
+        r'basics\s+of|'
+        r'fundamentals\s+of|'
+        r'introduction(?:\s+(?:to|of))?|'
+        r'importance\s+of|'
+        r'uses\s+(?:and\s+(?:environmental\s+effects|importance)\s+of|with\s+special\s+reference\s+to|of)|'
+        r'(?:physical\s+and\s+chemical\s+)?properties\s+of|'
+        r'methods\s+of\s+preparation\s+of|'
+        r'preparation\s+and\s+properties\s+of|'
+        r'determination\s+of|'
+        r'nature\s+of|'
+        r'effect(?:s)?\s+of\s+(?=(?:temperature|pressure|concentration|catalyst))|'
+        r'variation\s+of|'
+        r'types\s+of|'
+        r'classification\s+of|'
+        r'nomenclature\s+of|'
+        r'applications\s+of'
+        r')\s+',
+        re.IGNORECASE,
+    )
+
+    # Trailing generic aspects appended after space-dash, colon, or end of concept
+    TRAILING_ASPECT_RE = re.compile(
+        r'\s*(?:[:\-\u2013\u2014]\s*(?:introduction|classification(?:\s+and\s+functions)?|nomenclature|uses|properties|overview|basics|concepts?|elementary\s+idea(?:\s+excluding\s+structure)?|general\s+introduction|applications?|occurrence|preparation)|'
+        r'\s+(?:concept|basics|overview|introduction))\s*$',
+        re.IGNORECASE,
+    )
+
+    # Generic standalone syllabus labels that are not self-contained Wikipedia topics
+    GENERIC_SECTION_LABELS = {
+        'general', 'uses', 'use', 'method', 'methods', 'application', 'applications',
+        'property', 'properties', 'physical and chemical properties',
+        'chemical properties', 'physical properties', 'methods of preparation',
+        'preparation', 'classification', 'classification and functions', 'nomenclature',
+        'general introduction', 'elementary idea', 'elementary idea excluding structure',
+        'occurrence', 'colour', 'color', 'shapes', 'shape',
+        'structure', 'composition', 'operations', 'definition', 'definitions',
+        'domain', 'range', 'order', 'degree', 'constraints', 'examples',
+        'graphical method', 'magnitude and direction', 'chemical reactivity',
+        'chemical reactions', 'environmental effects', 'uses and environmental effects',
+        'excluding structure', 'special reference',
+        'acidic nature', 'general and particular solutions',
+        'optimal solutions', 'feasible/infeasible regions', 'concept', 'concepts',
+        'basics', 'fundamentals', 'principles', 'characteristics', 'features',
+        'advantages', 'disadvantages', 'limitations', 'merits', 'demerits',
+        'significance', 'importance', 'scope', 'need', 'objectives', 'outcomes',
+        'derivation', 'derivations', 'numericals', 'problems', 'exercises',
+        'practical', 'practicals', 'experiment', 'experiments', 'tutorial',
+        'tutorials', 'assignment', 'assignments', 'case study', 'case studies',
+        'identification of primary', 'secondary and tertiary alcohols',
+        'secondary and tertiary amines', 'exponential', 'lines',
+    }
+
     # Delimiters used to split a line containing multiple topics
-    DELIMITERS_REGEX = r'[\,\;\t|]|\s+[\u2022\u2023\u25cf\u25aa\u25b6\u00b7\*\-–—]\s+|\s*\u2022\s*|\s*\u2023\s*|\s*\u25cf\s*|\s*\u25aa\s*|\s*\u00b7\s*'
+    DELIMITERS_REGEX = r'[\,\;\t|]|\s+[\u2022\u2023\u25cf\u25aa\u25b6\u00b7\*\-–—]\s+|\s+[\-–—]+(?=[A-Za-z])|\s*\u2022\s*|\s*\u2023\s*|\s*\u25cf\s*|\s*\u25aa\s*|\s*\u00b7\s*'
 
     def parse(self, raw_text: str) -> List[Dict[str, Any]]:
         """
@@ -198,8 +257,18 @@ class SyllabusParser:
         # Handle unclosed trailing parenthesis from messy OCR/HTML
         line = re.sub(r'\s*\([^()]*$', '', line).strip()
 
+        # Split glued sentence boundaries from messy HTML/PDF tables:
+        # e.g. "ethanol.Phenols" -> "ethanol. Phenols", "KMnO4.Lanthanides" -> "KMnO4. Lanthanides"
+        line = re.sub(r'([a-z0-9])\.([A-Z][a-z])', r'\1, \2', line)
+        # Split clean sentence periods inside syllabus topic paragraphs (e.g. "compounds. Bonding")
+        line = re.sub(r'(?<=[a-z]{3})\.\s+(?=[A-Z])', ', ', line)
+
         # Split inline numbering like "1. First law 2. Second law 3. Third law"
         line = re.sub(r'(?<=\w)\s+(\d+[\.\)])\s+', r', \1 ', line)
+
+        # Normalize inline "Subject: aspect1, aspect2" blocks so Subject itself is preserved cleanly
+        # e.g. "Alcohols: Nomenclature, uses" -> ["Alcohols", "Nomenclature", "uses"]
+        line = re.sub(r'([A-Za-z][A-Za-z0-9\s,&/\-]{2,45}):\s+', r'\1, ', line)
 
         # Split by delimiters: commas, semicolons, bullets, tabs, pipes, or spaced dashes
         parts = re.split(self.DELIMITERS_REGEX, line)
@@ -221,6 +290,20 @@ class SyllabusParser:
         t = re.sub(r'[\s:;.,\-–—]+$', '', t).strip()
         # Collapse multiple spaces
         t = re.sub(r'\s+', ' ', t).strip()
+
+        # Strip noisy trailing generic sub-labels (e.g. "Coordination compounds -Introduction")
+        t = self.TRAILING_ASPECT_RE.sub('', t).strip()
+
+        # Strip syllabus wrapper prefixes (e.g. "Concept of collision theory" -> "collision theory")
+        for _ in range(2):
+            unwrapped = self.WRAPPER_PREFIX_RE.sub('', t).strip()
+            if unwrapped and unwrapped != t and len(unwrapped) >= 3:
+                t = re.sub(r'^[\-–—:\s]+', '', unwrapped).strip()
+            else:
+                break
+
+        # Strip leftover leading/trailing punctuation or dangling dashes
+        t = re.sub(r'^[\-–—:.,;\s]+|[\s:;.,\-–—]+$', '', t).strip()
 
         # Trim boundary stopwords and irrelevant trailing city/state campus stamps
         words = t.split()
@@ -296,7 +379,7 @@ class SyllabusParser:
         if tokens and all(tok in self.LOCATION_NOISE_WORDS or tok in self.STOPWORDS for tok in tokens):
             return False
 
-        # Ignore standalone keywords and table/web noise that are not concepts
+        # Ignore standalone keywords, generic syllabus sub-labels, and table/web noise
         ignored_keywords = {
             'unit', 'units', 'module', 'modules', 'chapter', 'chapters',
             'section', 'part', 'topics', 'key topics', 'subtopics',
@@ -306,6 +389,6 @@ class SyllabusParser:
             'click here', 'download', 'read more', 'view', 'pdf', 'link',
             's.no', 'sr. no', 'sl. no', 'course outcomes', 'learning objectives'
         }
-        if low in ignored_keywords:
+        if low in ignored_keywords or low in self.GENERIC_SECTION_LABELS:
             return False
         return True

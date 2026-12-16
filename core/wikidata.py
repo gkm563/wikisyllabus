@@ -108,7 +108,7 @@ class WikidataResolver:
             flags=re.IGNORECASE,
         )
         cleaned = re.sub(
-            r"\s+(?:basics|concept|concepts|overview|introduction|qualitative|rules)\s*$",
+            r"\s+(?:basics|concept|concepts|overview|introduction|qualitative|rules|excluding\s+structure)\s*$",
             "",
             cleaned,
             flags=re.IGNORECASE,
@@ -170,6 +170,10 @@ class WikidataResolver:
                 head = re.split(r"\s+(?:&|and)\s+", simp, maxsplit=1, flags=re.IGNORECASE)[0].strip()
                 if len(head) >= 3:
                     cands.append(self._to_wiki_title_candidate(head))
+            if "/" in simp and "p/n" not in simp.lower():
+                slash_head = re.sub(r"/[^\s]+", "", simp).strip()
+                if len(slash_head) >= 3:
+                    cands.append(self._to_wiki_title_candidate(slash_head))
             # Try singular form for plural phrases like "equipotential surfaces"
             for base in list(cands):
                 if base.endswith("s") and len(base) > 5 and not base.endswith(("ss", "us", "is", "cs")):
