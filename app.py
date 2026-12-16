@@ -111,6 +111,102 @@ class WikiSyllabusHandler(BaseHTTPRequestHandler):
         # Override to keep logs clean
         sys.stderr.write(f"[{self.log_date_time_string()}] {format % args}\n")
 
+
+_HTTP_STATUS_TEXT = {
+    200: "200 OK",
+    204: "204 No Content",
+    400: "400 Bad Request",
+    404: "404 Not Found",
+    405: "405 Method Not Allowed",
+    413: "413 Content Too Large",
+    500: "500 Internal Server Error",
+}
+
+
+def _wsgi_json(start_response, data: dict, status: int = 200):
+    body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+    headers = [
+        ("Content-Type", "application/json; charset=utf-8"),
+        ("Content-Length", str(len(body))),
+        ("Access-Control-Allow-Origin", "*"),
+    ]
+    headers.extend(SECURITY_HEADERS)
+    start_response(_HTTP_STATUS_TEXT.get(status, f"{status} Status"), headers)
+    return [body]
+
+
+def _wsgi_file(start_response, filepath: str, content_type: str):
+    try:
+        with open(filepath, "rb") as f:
+            content = f.read()
+        headers = [
+            ("Content-Type", content_type),
+            ("Content-Length", str(len(content))),
+        ]
+        headers.extend(SECURITY_HEADERS)
+        start_response("200 OK", headers)
+        return [content]
+    except Exception as exc:
+        logger.exception("Error serving WSGI static file: %s", exc)
+        return _wsgi_json(start_response, {"success": False, "error": "Unable to read requested resource."}, status=500)
+
+
+def app(environ, start_response):
+    """PEP 3333 WSGI entry point for Wikimedia Toolforge (uWSGI / Gunicorn)."""
+    method = (environ.get("REQUEST_METHOD") or "GET").upper()
+    path = environ.get("PATH_INFO") or "/"
+
+    if method == "OPTIONS":
+        headers = [
+            ("Access-Control-Allow-Origin", "*"),
+            ("Access-Control-Allow-Methods", "GET, POST, OPTIONS"),
+            ("Access-Control-Allow-Headers", "Content-Type"),
+            ("Content-Length", "0"),
+        ]
+        headers.extend(SECURITY_HEADERS)
+        start_response("204 No Content", headers)
+        return [b""]
+
+    if method == "GET":
+        if path == "/" or path == "/index.html":
+            return _wsgi_file(start_response, os.path.join(STATIC_DIR, "index.html"), "text/html; charset=utf-8")
+        if path.rstrip("/") in ("/healthz", "/api/health", "/api/healthz"):
+            return _wsgi_json(start_response, {"status": "healthy", "service": "WikiSyllabus", "app": "WikiSyllabus"})
+        safe_file = resolve_safe_static_path(STATIC_DIR, path)
+        if safe_file:
+            return _wsgi_file(start_response, safe_file, guess_content_type(safe_file))
+        return _wsgi_json(start_response, {"success": False, "error": "Not Found"}, status=404)
+
+    if method == "POST":
+        if path == "/api/process":
+            ok_len, length_or_status, len_err = parse_content_length(environ.get("CONTENT_LENGTH"))
+            if not ok_len:
+                return _wsgi_json(start_response, {"success": False, "error": len_err}, status=length_or_status)
+
+            wsgi_input = environ.get("wsgi.input")
+            post_data = wsgi_input.read(length_or_status) if wsgi_input and length_or_status > 0 else b""
+            ok_payload, payload_status, parsed_payload = parse_process_payload(post_data)
+            if not ok_payload:
+                return _wsgi_json(start_response, parsed_payload, status=payload_status)
+
+            try:
+                result = engine.process_syllabus(**parsed_payload)
+                return _wsgi_json(start_response, result, status=200)
+            except Exception as exc:
+                logger.exception("Error processing WSGI syllabus request: %s", exc)
+                return _wsgi_json(
+                    start_response,
+                    {"success": False, "error": "Internal server error while processing syllabus."},
+                    status=500,
+                )
+        return _wsgi_json(start_response, {"success": False, "error": "Not Found"}, status=404)
+
+    return _wsgi_json(start_response, {"success": False, "error": "Method Not Allowed"}, status=405)
+
+
+application = app
+
+
 def run(port: int = 8000):
     server_address = ('', port)
     httpd = ThreadingHTTPServer(server_address, WikiSyllabusHandler)

@@ -487,5 +487,43 @@ class TestWikiSyllabus(unittest.TestCase):
         self.assertTrue(p2["pagination"]["has_prev"])
         self.assertEqual([t["query_topic"] for t in p2["units"][0]["topics"]], ["Electron", "Proton"])
 
+    def test_wsgi_application_callable(self):
+        import io
+        import json
+        from wsgiref.util import setup_testing_defaults
+        from app import app as wsgi_app
+
+        captured = {}
+
+        def fake_start_response(status, headers):
+            captured["status"] = status
+            captured["headers"] = dict(headers)
+
+        # Health endpoint via WSGI (Toolforge uWSGI / Gunicorn entrypoint)
+        env = {"REQUEST_METHOD": "GET", "PATH_INFO": "/api/health"}
+        setup_testing_defaults(env)
+        body = b"".join(wsgi_app(env, fake_start_response))
+        self.assertEqual(captured["status"], "200 OK")
+        self.assertEqual(captured["headers"].get("X-Content-Type-Options"), "nosniff")
+        self.assertEqual(json.loads(body.decode("utf-8")).get("status"), "healthy")
+
+        # Path traversal attempt via WSGI
+        env_trav = {"REQUEST_METHOD": "GET", "PATH_INFO": "/../app.py"}
+        setup_testing_defaults(env_trav)
+        wsgi_app(env_trav, fake_start_response)
+        self.assertEqual(captured["status"], "404 Not Found")
+
+        # Malformed JSON via POST /api/process
+        bad_bytes = b"{bad-json"
+        env_post = {
+            "REQUEST_METHOD": "POST",
+            "PATH_INFO": "/api/process",
+            "CONTENT_LENGTH": str(len(bad_bytes)),
+            "wsgi.input": io.BytesIO(bad_bytes),
+        }
+        setup_testing_defaults(env_post)
+        wsgi_app(env_post, fake_start_response)
+        self.assertEqual(captured["status"], "400 Bad Request")
+
 if __name__ == "__main__":
     unittest.main()
