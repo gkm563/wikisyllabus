@@ -48,7 +48,7 @@ class WikiSyllabusHandler(BaseHTTPRequestHandler):
 
         if path == "/" or path == "/index.html":
             self._serve_file(os.path.join(STATIC_DIR, "index.html"), "text/html; charset=utf-8")
-        elif path.rstrip("/") in ("/healthz", "/api/health", "/api/healthz"):
+        elif path.rstrip("/") in ("/healthz", "/api/health", "/api/health.py", "/api/healthz"):
             self._send_json({"status": "healthy", "service": "WikiSyllabus", "app": "WikiSyllabus"})
         else:
             safe_file = resolve_safe_static_path(STATIC_DIR, path)
@@ -59,7 +59,7 @@ class WikiSyllabusHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
-        if parsed.path == "/api/process":
+        if parsed.path.rstrip("/") in ("/api/process", "/api/process.py"):
             ok_len, length_or_status, len_err = parse_content_length(self.headers.get("Content-Length"))
             if not ok_len:
                 self._send_json({"success": False, "error": len_err}, status=length_or_status)
@@ -170,7 +170,7 @@ def app(environ, start_response):
     if method == "GET":
         if path == "/" or path == "/index.html":
             return _wsgi_file(start_response, os.path.join(STATIC_DIR, "index.html"), "text/html; charset=utf-8")
-        if path.rstrip("/") in ("/healthz", "/api/health", "/api/healthz"):
+        if path.rstrip("/") in ("/healthz", "/api/health", "/api/health.py", "/api/healthz"):
             return _wsgi_json(start_response, {"status": "healthy", "service": "WikiSyllabus", "app": "WikiSyllabus"})
         safe_file = resolve_safe_static_path(STATIC_DIR, path)
         if safe_file:
@@ -178,7 +178,7 @@ def app(environ, start_response):
         return _wsgi_json(start_response, {"success": False, "error": "Not Found"}, status=404)
 
     if method == "POST":
-        if path == "/api/process":
+        if path.rstrip("/") in ("/api/process", "/api/process.py"):
             ok_len, length_or_status, len_err = parse_content_length(environ.get("CONTENT_LENGTH"))
             if not ok_len:
                 return _wsgi_json(start_response, {"success": False, "error": len_err}, status=length_or_status)

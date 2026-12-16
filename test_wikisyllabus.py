@@ -516,13 +516,14 @@ class TestWikiSyllabus(unittest.TestCase):
             captured["status"] = status
             captured["headers"] = dict(headers)
 
-        # Health endpoint via WSGI (Toolforge uWSGI / Gunicorn entrypoint)
-        env = {"REQUEST_METHOD": "GET", "PATH_INFO": "/api/health"}
-        setup_testing_defaults(env)
-        body = b"".join(wsgi_app(env, fake_start_response))
-        self.assertEqual(captured["status"], "200 OK")
-        self.assertEqual(captured["headers"].get("X-Content-Type-Options"), "nosniff")
-        self.assertEqual(json.loads(body.decode("utf-8")).get("status"), "healthy")
+        # Health endpoint via WSGI (Toolforge uWSGI / Gunicorn & Vercel rewrite path)
+        for health_path in ("/api/health", "/api/health.py"):
+            env = {"REQUEST_METHOD": "GET", "PATH_INFO": health_path}
+            setup_testing_defaults(env)
+            body = b"".join(wsgi_app(env, fake_start_response))
+            self.assertEqual(captured["status"], "200 OK")
+            self.assertEqual(captured["headers"].get("X-Content-Type-Options"), "nosniff")
+            self.assertEqual(json.loads(body.decode("utf-8")).get("status"), "healthy")
 
         # Path traversal attempt via WSGI
         env_trav = {"REQUEST_METHOD": "GET", "PATH_INFO": "/../app.py"}
@@ -530,17 +531,18 @@ class TestWikiSyllabus(unittest.TestCase):
         wsgi_app(env_trav, fake_start_response)
         self.assertEqual(captured["status"], "404 Not Found")
 
-        # Malformed JSON via POST /api/process
+        # Malformed JSON via POST /api/process and /api/process.py (Vercel rewrite path)
         bad_bytes = b"{bad-json"
-        env_post = {
-            "REQUEST_METHOD": "POST",
-            "PATH_INFO": "/api/process",
-            "CONTENT_LENGTH": str(len(bad_bytes)),
-            "wsgi.input": io.BytesIO(bad_bytes),
-        }
-        setup_testing_defaults(env_post)
-        wsgi_app(env_post, fake_start_response)
-        self.assertEqual(captured["status"], "400 Bad Request")
+        for proc_path in ("/api/process", "/api/process.py"):
+            env_post = {
+                "REQUEST_METHOD": "POST",
+                "PATH_INFO": proc_path,
+                "CONTENT_LENGTH": str(len(bad_bytes)),
+                "wsgi.input": io.BytesIO(bad_bytes),
+            }
+            setup_testing_defaults(env_post)
+            wsgi_app(env_post, fake_start_response)
+            self.assertEqual(captured["status"], "400 Bad Request")
 
 if __name__ == "__main__":
     unittest.main()
