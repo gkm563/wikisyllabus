@@ -17,7 +17,7 @@ from requests.adapters import HTTPAdapter
 
 class WikidataResolver:
     WIKIDATA_API = "https://www.wikidata.org/w/api.php"
-    USER_AGENT = "WikiSyllabus/1.0 (https://wikisyllabus.vercel.app; gkmwin563@gmail.com)"
+    USER_AGENT = "WikiSyllabus/1.0 (https://wikisyllabus.toolforge.org; https://meta.wikimedia.org/wiki/WikiSyllabus)"
 
     NON_LATIN_LANGS = {
         "hi", "mr", "bn", "ta", "te", "kn", "ml", "gu", "pa", "or", "as",

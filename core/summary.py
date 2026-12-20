@@ -13,7 +13,7 @@ from requests.adapters import HTTPAdapter
 
 
 class WikimediaSummaryFetcher:
-    USER_AGENT = "WikiSyllabus/1.0 (https://wikisyllabus.vercel.app; gkmwin563@gmail.com)"
+    USER_AGENT = "WikiSyllabus/1.0 (https://wikisyllabus.toolforge.org; https://meta.wikimedia.org/wiki/WikiSyllabus)"
 
     def __init__(self):
         self._cache: Dict[str, Any] = {}
