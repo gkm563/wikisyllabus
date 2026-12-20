@@ -663,13 +663,92 @@
       }
     }
 
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--wm-border);
+    /* Footer (Meta-Wiki / Wikimedia Compact Theme) */
+    footer.wm-footer {
+      position: relative;
+      border-top: none;
+      background: linear-gradient(180deg, #eef4fc 0%, #f8fafc 100%);
+      padding: 18px 0 20px;
+      color: #475569;
+      font-size: 0.84rem;
+    }
+    footer.wm-footer::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #990000 0%, #990000 33.3%, #339966 33.3%, #339966 66.6%, #3366cc 66.6%, #3366cc 100%);
+    }
+    .wm-footer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
       background: #ffffff;
-      padding: 24px 0;
-      color: var(--wm-muted);
+      border: 1px solid #cbd5e1;
+      border-left: 3px solid #3366cc;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 0.8rem;
+      box-shadow: 0 2px 6px rgba(51, 102, 204, 0.08);
+    }
+    .wm-footer-pill a {
+      color: #3366cc;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .wm-footer-pill a:hover {
+      text-decoration: underline;
+    }
+    .wm-footer-link {
+      color: #3366cc;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .wm-footer-link:hover {
+      color: #254a99;
+      text-decoration: underline;
+    }
+    .wm-footer-credit {
+      color: #1e293b;
       font-size: 0.88rem;
+    }
+    .wm-footer-badge-mit {
+      display: inline-block;
+      background: #e6f7f2;
+      color: #0f766e;
+      border: 1px solid #99e2d0;
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+    [data-theme="dracula"] footer.wm-footer {
+      background: linear-gradient(180deg, #0b1628 0%, #070e1c 100%) !important;
+      color: #94a3b8 !important;
+      box-shadow: none !important;
+    }
+    [data-theme="dracula"] .wm-footer-pill {
+      background: #0e1c33 !important;
+      border-color: #233c61 !important;
+      border-left-color: #60a5fa !important;
+      color: #cbd5e1 !important;
+    }
+    [data-theme="dracula"] .wm-footer-pill a,
+    [data-theme="dracula"] .wm-footer-link {
+      color: #60a5fa !important;
+    }
+    [data-theme="dracula"] .wm-footer-credit {
+      color: #e2e8f0 !important;
+    }
+    [data-theme="dracula"] .wm-footer-badge-mit {
+      background: #0d2b2a !important;
+      color: #34d399 !important;
+      border-color: #115e59 !important;
     }
   
     /* Night Mode Theme (Midnight Slate & Wikimedia Blue) */
@@ -1399,34 +1478,40 @@
 
   </main>
 
-  <!-- Footer with Toolcounter, MIT License & Official API Attribution -->
-  <footer class="text-center mt-5 pb-4">
+  <!-- Compact Meta-Wiki Styled Footer -->
+  <footer class="wm-footer text-center mt-4">
     <div class="container">
-      <div class="d-flex justify-content-center align-items-center gap-3 mb-2 flex-wrap no-print">
-        <div class="badge bg-light text-dark border py-2 px-3 d-inline-flex align-items-center gap-2 flex-wrap" title="Toolcounter Statistics on Wikimedia Toolforge">
-          <a href="https://toolcounter.toolforge.org/dashboard.php?tool=wikisyllabus" target="_blank" rel="noopener noreferrer" class="text-primary fw-bold text-decoration-none">🔢 Toolcounter:</a>
-          <span>👁 Views: <span id="tc-views" class="fw-bold">—</span></span>
-          <span>| 👤 Unique: <span id="tc-sessions" class="fw-bold">—</span></span>
-          <span class="text-muted">·</span>
-          <a href="https://toolcounter.toolforge.org/dashboard.php?tool=wikisyllabus" target="_blank" rel="noopener noreferrer" class="text-decoration-none fw-semibold">Dashboard</a>
-          <span class="text-muted">·</span>
-          <a href="https://toolcounter.toolforge.org/export.php" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-muted fw-semibold">Analytic</a>
+      <div class="d-flex justify-content-center align-items-center gap-2 mb-2 flex-wrap no-print">
+        <div class="wm-footer-pill" title="Toolcounter Statistics on Wikimedia Toolforge">
+          <a href="https://toolcounter.toolforge.org/dashboard.php?tool=wikisyllabus" target="_blank" rel="noopener noreferrer">Toolcounter</a>
+          <span>Views: <strong id="tc-views">&mdash;</strong></span>
+          <span>&bull; Unique: <strong id="tc-sessions">&mdash;</strong></span>
+          <span class="opacity-50">|</span>
+          <a href="https://toolcounter.toolforge.org/dashboard.php?tool=wikisyllabus" target="_blank" rel="noopener noreferrer">Stats</a>
+          <span>&middot;</span>
+          <a href="https://gitlab.wikimedia.org/toolforge-repos/wikisyllabus" target="_blank" rel="noopener noreferrer">GitLab</a>
+          <span>&middot;</span>
+          <a href="https://github.com/gkm563/wikisyllabus/issues" target="_blank" rel="noopener noreferrer">Feedback</a>
+          <span>&middot;</span>
+          <a href="https://meta.wikimedia.org/wiki/User_talk:Gkm563" target="_blank" rel="noopener noreferrer">Meta-Wiki</a>
         </div>
       </div>
-      <p class="mb-1 fw-medium text-dark">
-        <strong>WikiSyllabus</strong> — Created &amp; Developed by <a href="https://meta.wikimedia.org/wiki/User:Gkm563" target="_blank" rel="noopener noreferrer" class="text-decoration-none fw-bold">Gautam Kumar Maurya</a> | Project Mentor: <a href="https://meta.wikimedia.org/wiki/User:Suyash.dwivedi" target="_blank" rel="noopener noreferrer" class="text-decoration-none fw-bold">Suyash Dwivedi</a>
+
+      <p class="wm-footer-credit mb-1">
+        <strong>WikiSyllabus</strong> &middot; By
+        <a href="https://meta.wikimedia.org/wiki/User:Gkm563" target="_blank" rel="noopener noreferrer" class="wm-footer-link">Gautam Kumar Maurya</a>
+        &amp; Mentor
+        <a href="https://meta.wikimedia.org/wiki/User:Suyash.dwivedi" target="_blank" rel="noopener noreferrer" class="wm-footer-link">Suyash Dwivedi</a>
+        &middot; Powered by Wikimedia APIs
+        <span class="wm-footer-badge-mit ms-1">MIT</span>
       </p>
-      <p class="mb-2 text-muted small">
-        Powered by official Wikimedia APIs: Wikidata API, Wikipedia MediaWiki API, Wikimedia MinT MT Engine &amp; Sister Projects. Open Source under <strong>MIT License</strong>.
+
+      <p id="betaNoticeBanner" class="mb-1 text-muted no-print" style="font-size: 0.78rem;">
+        Active Testing Preview &mdash; Suggestions welcome on GitLab, GitHub, or Meta-Wiki.
       </p>
-      <p id="betaNoticeBanner" class="mb-2 text-muted small no-print">
-        Work in Progress (Testing Preview &mdash; Not Final): Still building and refining WikiSyllabus. If you have any suggestions, let us know:
-        <a href="https://gitlab.wikimedia.org/toolforge-repos/wikisyllabus" target="_blank" rel="noopener noreferrer" class="text-decoration-none fw-semibold">Wikimedia GitLab</a> &middot;
-        <a href="https://github.com/gkm563/wikisyllabus/issues" target="_blank" rel="noopener noreferrer" class="text-decoration-none fw-semibold">Share Suggestion</a> &middot;
-        <a href="https://meta.wikimedia.org/wiki/User_talk:Gkm563" target="_blank" rel="noopener noreferrer" class="text-decoration-none fw-semibold">Meta-Wiki Talk</a>
-      </p>
-      <p id="academicDisclaimer" class="mb-0 text-muted mx-auto" style="font-size: 0.78rem; max-width: 780px; line-height: 1.45;">
-        <strong>Disclaimer:</strong> WikiSyllabus is built only to help you search and read Wikipedia and Wikimedia articles related to your syllabus. Neither this tool nor Wikipedia guarantees exam rankings, top marks, or academic success &mdash; always study alongside prescribed textbooks and educators.
+
+      <p id="academicDisclaimer" class="mb-0 text-muted mx-auto" style="font-size: 0.75rem; max-width: 720px; line-height: 1.4;">
+        <strong>Disclaimer:</strong> Built to help discover Wikimedia articles for your syllabus; does not guarantee exam marks or rankings.
       </p>
     </div>
   </footer>
