@@ -11,17 +11,18 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 [![Toolcounter Views](https://toolcounter.toolforge.org/badge.php?tool=wikisyllabus&page=index)](https://toolcounter.toolforge.org/dashboard.php?tool=wikisyllabus)
 [![Python Version](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-3776AB.svg?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
-[![Wikimedia Toolforge](https://img.shields.io/badge/Wikimedia-Toolforge%20Ready-990000.svg?style=for-the-badge&logo=wikipedia&logoColor=white)](https://wikisyllabus.toolforge.org)
+[![Wikimedia Toolforge](https://img.shields.io/badge/Wikimedia-Toolforge%20Live-990000.svg?style=for-the-badge&logo=wikipedia&logoColor=white)](https://wikisyllabus.toolforge.org)
+[![Wikimedia GitLab](https://img.shields.io/badge/Wikimedia-GitLab%20Repo-FC6D26.svg?style=for-the-badge&logo=gitlab&logoColor=white)](https://gitlab.wikimedia.org/toolforge-repos/wikisyllabus)
 [![EduWiki Hub Cohort 2](https://img.shields.io/badge/EduWiki%20Hub-Mentorship%20Cohort%202-00af89.svg?style=for-the-badge&logo=wikimediafoundation&logoColor=white)](https://meta.wikimedia.org/wiki/Wikipedia_%26_Education_User_Group/EduWiki_Hub/Mentorship_program/Cohort_2)
 [![Lead Developer](https://img.shields.io/badge/Developer-Gautam%20Kumar%20Maurya-0052cc.svg?style=for-the-badge&logo=wikipedia)](https://meta.wikimedia.org/wiki/User:Gkm563)
 [![Project Mentor](https://img.shields.io/badge/Mentor-Suyash%20Dwivedi-blueviolet.svg?style=for-the-badge&logo=wikipedia)](https://meta.wikimedia.org/wiki/User:Suyash.dwivedi)
 [![Vercel Mirror](https://img.shields.io/badge/Live%20Demo-Vercel-000000.svg?style=for-the-badge&logo=vercel&logoColor=white)](https://wikisyllabus.vercel.app)
-[![Status: Public Testing](https://img.shields.io/badge/Status-Testing%20Phase%20%7C%20Feedback%20Welcome-f59e0b.svg?style=for-the-badge)](https://github.com/gkm563/wikisyllabus/issues)
+[![Status: Public Testing](https://img.shields.io/badge/Status-Testing%20Phase%20%7C%20Feedback%20Welcome-f59e0b.svg?style=for-the-badge)](https://gitlab.wikimedia.org/toolforge-repos/wikisyllabus/-/issues)
 
 </div>
 
 > [!NOTE]
-> **Active Testing Phase — Still in Development (Not Final):** WikiSyllabus is currently a work in progress and undergoing active testing. If you have any suggestions, feature ideas, syllabus edge cases, or bug reports, please share them via [GitHub Issues](https://github.com/gkm563/wikisyllabus/issues) or on Meta-Wiki ([`User_talk:Gkm563`](https://meta.wikimedia.org/wiki/User_talk:Gkm563) · [`User:Suyash.dwivedi`](https://meta.wikimedia.org/wiki/User:Suyash.dwivedi)).
+> **Active Testing Phase — Still in Development (Not Final):** WikiSyllabus is currently a work in progress and undergoing active testing. If you have any suggestions, feature ideas, syllabus edge cases, or bug reports, please share them via [Wikimedia GitLab Issues](https://gitlab.wikimedia.org/toolforge-repos/wikisyllabus/-/issues), [GitHub Issues](https://github.com/gkm563/wikisyllabus/issues), or on Meta-Wiki ([`User_talk:Gkm563`](https://meta.wikimedia.org/wiki/User_talk:Gkm563) · [`User:Suyash.dwivedi`](https://meta.wikimedia.org/wiki/User:Suyash.dwivedi)).
 
 ---
 
@@ -137,9 +138,11 @@ flowchart TD
 
 ### Local Installation
 
-1. **Clone the repository**:
+1. **Clone the repository** (from Wikimedia GitLab or GitHub):
    ```bash
-   git clone https://github.com/gkm563/wikisyllabus.git
+   git clone https://gitlab.wikimedia.org/toolforge-repos/wikisyllabus.git
+   # Or GitHub mirror:
+   # git clone https://github.com/gkm563/wikisyllabus.git
    cd wikisyllabus
    ```
 
@@ -165,7 +168,7 @@ flowchart TD
 
 ### Running Automated Tests
 
-Run the 18-test unit, parser, security, pagination, and HTTP server test suite (runs offline/deterministically without external API flakiness):
+Run the 21-test unit, parser, security, pagination, and HTTP server test suite (runs offline/deterministically without external API flakiness):
 
 ```bash
 python test_wikisyllabus.py
@@ -181,12 +184,14 @@ RUN_LIVE_TESTS=1 python test_wikisyllabus.py
 
 ## Wikimedia Toolforge & Container Deployment
 
-WikiSyllabus is configured for both **Wikimedia Toolforge** and containerized **Docker** deployments:
+WikiSyllabus is live on **Wikimedia Toolforge** ([wikisyllabus.toolforge.org](https://wikisyllabus.toolforge.org)) with its official source repository on [Wikimedia GitLab](https://gitlab.wikimedia.org/toolforge-repos/wikisyllabus), and also supports containerized **Docker** deployments:
 
+- **Toolforge WSGI (`app.py`)**: Exposes PEP 3333 `app` and `application` callables for Kubernetes `python3.13` uWSGI webservices (`webservice` / `toolforge jobs`).
+- **CI Pipelines**: Configured for both Wikimedia GitLab CI (`.gitlab-ci.yml`) and GitHub Actions (`.github/workflows/ci.yml`).
 - **`Procfile`**: Launches `web: python3 app.py` listening on `0.0.0.0:$PORT` (default `8000`).
 - **`Dockerfile`**: Runs as non-root user `wikisyllabus` on Python 3.12-slim with built-in health probe (`GET /api/health`).
-- **`toolinfo.json`**: Toolforge metadata targeting `https://wikisyllabus.toolforge.org`.
-- **Wikimedia API Etiquette**: Sends explicit `User-Agent` headers on outbound Wikimedia requests, uses bounded worker pools and batched 50-item API requests, and bounds in-memory caches (`<= 2500` entries) for stable long-running Toolforge pods.
+- **`toolinfo.json`**: Toolforge metadata targeting `https://wikisyllabus.toolforge.org` and `https://gitlab.wikimedia.org/toolforge-repos/wikisyllabus`.
+- **Wikimedia API Etiquette**: Sends explicit Toolforge `User-Agent` headers on outbound Wikimedia requests, uses bounded worker pools and batched 50-item API requests, and bounds in-memory caches (`<= 2500` entries) for stable long-running Toolforge pods.
 
 ### Running with Docker / Docker Compose
 
@@ -262,7 +267,7 @@ See [SECURITY.md](SECURITY.md) for responsible vulnerability reporting details.
 
 ## Contributing
 
-WikiSyllabus is currently in its **active testing phase**, and all community feedback is welcome! Whether you encounter a tricky syllabus format, PDF/OCR layout, missing language code, or UI improvement idea, please open an issue on [GitHub Issues](https://github.com/gkm563/wikisyllabus/issues). For code contributions, please review [CONTRIBUTING.md](CONTRIBUTING.md) for development guidelines, test expectations, and Wikimedia Gerrit commit formatting rules.
+WikiSyllabus is currently in its **active testing phase**, and all community feedback is welcome! Whether you encounter a tricky syllabus format, PDF/OCR layout, missing language code, or UI improvement idea, please open an issue on [Wikimedia GitLab Issues](https://gitlab.wikimedia.org/toolforge-repos/wikisyllabus/-/issues) or [GitHub Issues](https://github.com/gkm563/wikisyllabus/issues). For code contributions, please review [CONTRIBUTING.md](CONTRIBUTING.md) for development guidelines, test expectations, and Wikimedia Gerrit commit formatting rules.
 
 ---
 

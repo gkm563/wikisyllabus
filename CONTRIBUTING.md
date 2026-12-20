@@ -26,7 +26,9 @@ All contributors are expected to uphold the [Contributor Covenant Code of Conduc
 
 1. **Fork and Clone the Repository**:
    ```bash
-   git clone https://github.com/gkm563/wikisyllabus.git
+   git clone https://gitlab.wikimedia.org/toolforge-repos/wikisyllabus.git
+   # Or GitHub mirror:
+   # git clone https://github.com/gkm563/wikisyllabus.git
    cd wikisyllabus
    ```
 

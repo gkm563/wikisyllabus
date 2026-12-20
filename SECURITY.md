@@ -15,7 +15,7 @@ WikiSyllabus actively receives security updates and vulnerability patches on the
 
 The WikiSyllabus team takes the security of our application and our users very seriously. If you discover a security vulnerability, we appreciate your help in disclosing it to us responsibly.
 
-**Please do not report security vulnerabilities through public GitHub issues.**
+**Please do not report security vulnerabilities through public GitLab or GitHub issues.**
 
 Instead, please send an encrypted or direct email to the project lead:
 
